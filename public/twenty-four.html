@@ -11,16 +11,28 @@
     body { margin: 0; color: var(--db-ink); font: 16px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif; }
     main { width: min(100%, 560px); margin: clamp(24px, 5vh, 58px) auto; padding-bottom: 16px; }
     .back { color: var(--db-muted); font-size: .875rem; text-underline-offset: .2em; }
-    .game-heading { margin: 12px 0 0; font: 900 clamp(42px, 8vw, 68px)/1.15 SimSun, "Songti SC", serif; }
+    .game-heading { margin: 12px 0 0; font: 900 clamp(42px, 8vw, 68px)/1.15 SimSun, "Songti SC", serif; text-wrap: balance; }
     .game-heading span { color: var(--db-red); }
-    .game-rules { margin: 6px 0 18px; color: var(--db-muted); }
+    .game-rules { margin: 6px 0 18px; color: var(--db-muted); text-wrap: pretty; }
     .game { padding: clamp(12px, 4vw, 24px); border: 1px solid var(--db-line); background: #f9f4e7; }
+    .visually-hidden { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
+    .mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
+    .mode-option { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-inline-size: 0; min-block-size: 48px; padding: 8px 12px; border: 1px solid var(--db-line); background: #fffbf1; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; }
+    .mode-option:hover { border-color: var(--db-red); }
+    .mode-option strong { font-size: .95rem; line-height: 1.25; color: var(--db-ink); }
+    .mode-option small { font-size: .78rem; line-height: 1.3; color: var(--db-muted); }
+    .mode-option:has(input:checked) { border-color: var(--db-red); background: #f5e3d1; box-shadow: inset 0 -2px 0 var(--db-red); }
+    .mode-option:has(input:checked) strong { color: #952a22; }
+    .mode-option:has(input:focus-visible) { outline: 2px solid var(--db-red); outline-offset: 2px; }
+    @media (pointer: coarse) {
+      .mode-option { min-block-size: 52px; }
+    }
     .numbers, .operators, .actions { display: grid; gap: 8px; }
     .numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 14px; }
-    button { min-width: 0; min-height: 44px; border: 1px solid var(--db-line); background: #fffbf1; color: inherit; font: inherit; cursor: pointer; }
+    button { min-inline-size: 0; min-block-size: 44px; border: 1px solid var(--db-line); background: #fffbf1; color: inherit; font: inherit; cursor: pointer; }
     button:hover:not(:disabled) { border-color: var(--db-red); color: #952a22; }
     button:focus-visible, input:focus-visible { outline: 2px solid var(--db-red); outline-offset: 2px; }
-    .numbers button { position: relative; min-height: 66px; border-bottom: 3px solid var(--db-red); font: 700 clamp(1.4rem, 5.5vw, 2rem)/1 Georgia, serif; }
+    .numbers button { position: relative; min-block-size: 66px; border-bottom: 3px solid var(--db-red); font: 700 clamp(1.4rem, 5.5vw, 2rem)/1 Georgia, serif; }
     .numbers button:disabled { border-bottom-color: var(--db-line); color: var(--db-muted); opacity: .58; cursor: default; }
     .numbers button[aria-pressed="true"] { border-color: var(--db-red); background: #f5e3d1; }
     .numbers button[data-order]::after { content: attr(data-order); position: absolute; top: 4px; right: 5px; color: #952a22; font: 700 .75rem/1 sans-serif; }
@@ -28,15 +40,15 @@
     .selection-prompt { margin: 0 0 8px; font-size: .875rem; color: var(--db-muted); }
     .operators { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 12px; }
     [hidden] { display: none !important; }
-    .operators button { min-height: 54px; padding: 5px; line-height: 1.2; }
+    .operators button { min-block-size: 54px; padding: 5px; line-height: 1.2; }
     .operators span, .operators strong { display: block; }
     .operators strong { margin-top: 3px; font-size: 1.05rem; }
     .operators button:disabled, .actions button:disabled { opacity: .55; cursor: default; }
     .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .primary { background: #9c3529; border-color: #9c3529; color: #fff; }
     .primary:hover:not(:disabled) { background: #7b2b22; color: #fff; }
-    .feedback { display: flex; align-items: center; gap: 12px; min-height: 30px; margin-top: 10px; }
-    .result { margin: 0; overflow-wrap: anywhere; }
+    .feedback { display: flex; align-items: center; gap: 12px; min-block-size: 30px; margin-top: 10px; }
+    .result { margin: 0; overflow-wrap: break-word; }
     .seal { flex: none; padding: 4px 7px; border: 2px solid currentColor; color: #952a22; font: 900 1.1rem/1.1 SimSun, serif; transform: rotate(-7deg); animation: stamp 340ms cubic-bezier(.18,.72,.33,1) both; }
     .moves { margin: 4px 0 0; padding-left: 1.4em; color: var(--db-muted); font-size: .875rem; }
     @keyframes settle { from { transform: scale(.94); } to { transform: scale(1); } }
@@ -46,10 +58,10 @@
       100% { opacity: 1; transform: rotate(-7deg) scale(1); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .numbers .merged, .seal { animation: none; }
+      .numbers .merged, .seal, .mode-option { animation: none; transition: none; }
     }
   </style>
-  <script src="assets/twenty-four.js?v=cards" defer></script>
+  <script src="assets/twenty-four.js?v=modes2" defer></script>
   <script src="assets/resume-browsing.js" defer></script>
 </head>
 <body class="db-secondary">
@@ -66,8 +78,21 @@
     <main>
       <a class="back" href="play.html">回到一起玩</a>
       <h1 class="game-heading"><span>24</span> 点</h1>
-      <p class="game-rules">每次选两张牌，合成一张。让最后一张牌等于 24。</p>
+      <p class="game-rules" id="game-rules">每次选两张牌，合成一张。当前为初版（纯整数运算，无分数），让最后一张牌等于 24。</p>
       <div class="game">
+        <fieldset class="mode-switch" id="mode-switch">
+          <legend class="visually-hidden">选择 24 点难度版本</legend>
+          <label class="mode-option" for="mode-basic">
+            <input type="radio" id="mode-basic" name="game-mode" value="basic" class="visually-hidden" checked>
+            <strong>初版</strong>
+            <small>纯整数 · 仅整除</small>
+          </label>
+          <label class="mode-option" for="mode-advanced">
+            <input type="radio" id="mode-advanced" name="game-mode" value="advanced" class="visually-hidden">
+            <strong>进阶版</strong>
+            <small>含分数 · 高难挑战</small>
+          </label>
+        </fieldset>
         <p class="selection-prompt" id="selection-prompt" aria-live="polite"></p>
         <div class="numbers" id="numbers" role="group" aria-label="当前数字牌"></div>
         <div class="operators" id="operators" role="group" aria-label="选择合并结果" hidden>

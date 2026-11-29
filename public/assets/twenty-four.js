@@ -1,11 +1,34 @@
 (() => {
-  const puzzles = [
-    [1, 2, 3, 4], [2, 2, 6, 6], [1, 3, 4, 6], [3, 3, 8, 8],
-    [1, 5, 5, 5], [2, 3, 4, 5], [2, 5, 5, 9], [3, 4, 6, 8],
-    [1, 2, 7, 8], [2, 2, 3, 9], [4, 4, 7, 7], [1, 6, 6, 8],
-    [2, 3, 5, 7], [3, 5, 7, 9], [4, 5, 6, 7], [1, 3, 7, 9]
-  ];
+  const MODES = {
+    basic: {
+      label: '初版',
+      allowFractions: false,
+      rules: '每次选两张牌，合成一张。当前为初版（纯整数运算，仅允许整除、不出现分数），让最后一张牌等于 24。',
+      puzzles: [
+        [1, 2, 3, 4], [2, 2, 6, 6], [2, 3, 4, 5], [2, 5, 5, 9],
+        [3, 4, 6, 8], [1, 2, 7, 8], [2, 2, 3, 9], [2, 3, 5, 7],
+        [3, 5, 7, 9], [4, 5, 6, 7], [1, 3, 7, 9], [2, 4, 6, 8],
+        [3, 3, 6, 6], [3, 4, 4, 8], [4, 4, 8, 8], [1, 2, 6, 9],
+        [2, 3, 6, 9], [2, 4, 7, 8], [3, 5, 6, 8], [1, 4, 6, 8],
+        [3, 6, 6, 9], [4, 6, 6, 8], [1, 2, 4, 8], [2, 3, 4, 6]
+      ]
+    },
+    advanced: {
+      label: '进阶版',
+      allowFractions: true,
+      rules: '每次选两张牌，合成一张。当前为进阶版（允许分数运算，含经典高难题），让最后一张牌等于 24。',
+      puzzles: [
+        [1, 3, 4, 6], [3, 3, 8, 8], [1, 5, 5, 5], [4, 4, 7, 7],
+        [1, 6, 6, 8], [1, 4, 5, 6], [3, 3, 7, 7], [2, 2, 6, 6],
+        [1, 2, 3, 4], [2, 3, 4, 5], [2, 5, 5, 9], [3, 4, 6, 8],
+        [1, 2, 7, 8], [2, 2, 3, 9], [2, 3, 5, 7], [3, 5, 7, 9],
+        [4, 5, 6, 7], [1, 3, 7, 9]
+      ]
+    }
+  };
+
   const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+  const STORAGE_KEY = 'db-24-mode';
 
   function simplify(numerator, denominator) {
     let a = Math.abs(numerator);
@@ -15,12 +38,17 @@
     return [numerator / divisor, denominator / divisor];
   }
 
-  function calculate([a, b], op, [c, d]) {
+  function calculate([a, b], op, [c, d], allowFractions) {
     switch (op) {
       case '+': return simplify(a * d + b * c, b * d);
       case '-': return simplify(a * d - b * c, b * d);
       case '*': return simplify(a * c, b * d);
-      case '/': return c === 0 ? null : simplify(a * d, b * c);
+      case '/': {
+        if (c === 0) return null;
+        const result = simplify(a * d, b * c);
+        if (!allowFractions && result[1] !== 1) return null;
+        return result;
+      }
     }
   }
 
@@ -28,7 +56,7 @@
   const equals24 = ([n, d]) => n === 24 * d;
   const stepText = (left, op, right) => display(left) + ' ' + symbols[op] + ' ' + display(right);
 
-  function solve(cards, firstStep = '') {
+  function solve(cards, allowFractions, firstStep = '') {
     if (cards.length === 1) {
       return equals24(cards[0].value) ? { firstStep, expression: cards[0].expression } : null;
     }
@@ -37,10 +65,14 @@
         if (i === j) continue;
         const rest = cards.filter((_, index) => index !== i && index !== j);
         for (const op of Object.keys(symbols)) {
-          const value = calculate(left.value, op, right.value);
+          const value = calculate(left.value, op, right.value, allowFractions);
           if (!value) continue;
           const expression = '(' + left.expression + symbols[op] + right.expression + ')';
-          const solution = solve([...rest, { value, expression }], firstStep || stepText(left.value, op, right.value));
+          const solution = solve(
+            [...rest, { value, expression }],
+            allowFractions,
+            firstStep || stepText(left.value, op, right.value)
+          );
           if (solution) return solution;
         }
       }
@@ -48,6 +80,8 @@
     return null;
   }
 
+  const modeSwitch = document.getElementById('mode-switch');
+  const gameRules = document.getElementById('game-rules');
   const tiles = document.getElementById('numbers');
   const operators = document.getElementById('operators');
   const prompt = document.getElementById('selection-prompt');
@@ -57,16 +91,47 @@
   const next = document.getElementById('next');
   const seal = document.getElementById('win-seal');
   const moves = document.getElementById('moves');
-  const remaining = [];
+
+  const remainingByMode = { basic: [], advanced: [] };
+  const currentByMode = { basic: -1, advanced: -1 };
   const history = [];
-  let current = -1;
+  let mode = resolveInitialMode();
   let cards = [];
   let selected = [];
   let feedback = '';
   let hintShown = false;
   let mergedIndex = -1;
 
+  function resolveInitialMode() {
+    const param = new URLSearchParams(window.location.search).get('mode');
+    if (param === 'basic' || param === 'advanced') return param;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === 'basic' || saved === 'advanced') return saved;
+    } catch (_) {}
+    return 'basic';
+  }
+
+  function syncModeUI() {
+    const config = MODES[mode];
+    if (gameRules) gameRules.textContent = config.rules;
+    if (modeSwitch) {
+      for (const radio of modeSwitch.querySelectorAll('input[name="game-mode"]')) {
+        radio.checked = radio.value === mode;
+      }
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, mode);
+    } catch (_) {}
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', mode);
+      window.history.replaceState(null, '', url);
+    } catch (_) {}
+  }
+
   function render() {
+    const allowFractions = MODES[mode].allowFractions;
     const finished = cards.length === 1;
     const won = finished && equals24(cards[0].value);
     tiles.replaceChildren(...cards.map((card, index) => {
@@ -91,10 +156,16 @@
     if (right) {
       for (const button of operators.children) {
         const op = button.dataset.op;
-        const value = calculate(left.value, op, right.value);
+        const value = calculate(left.value, op, right.value, allowFractions);
         button.disabled = !value;
         button.querySelector('span').textContent = stepText(left.value, op, right.value);
-        button.querySelector('strong').textContent = value ? '= ' + display(value) : '除数为 0';
+        if (value) {
+          button.querySelector('strong').textContent = '= ' + display(value);
+        } else if (op === '/' && right.value[0] === 0) {
+          button.querySelector('strong').textContent = '除数为 0';
+        } else {
+          button.querySelector('strong').textContent = '不能整除';
+        }
       }
     }
 
@@ -122,12 +193,30 @@
   }
 
   function nextPuzzle() {
-    if (!remaining.length) remaining.push(...puzzles.map((_, i) => i).filter(i => i !== current));
-    [current] = remaining.splice(Math.floor(Math.random() * remaining.length), 1);
-    cards = puzzles[current].map(number => ({ value: [number, 1], expression: String(number) }));
+    const puzzles = MODES[mode].puzzles;
+    const remaining = remainingByMode[mode];
+    const current = currentByMode[mode];
+    if (!remaining.length) {
+      remaining.push(...puzzles.map((_, i) => i).filter(i => i !== current));
+    }
+    const [picked] = remaining.splice(Math.floor(Math.random() * remaining.length), 1);
+    currentByMode[mode] = picked;
+    cards = puzzles[picked].map(number => ({ value: [number, 1], expression: String(number) }));
     history.length = 0;
     clearSelection();
     render();
+  }
+
+  if (modeSwitch) {
+    modeSwitch.addEventListener('change', event => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || target.name !== 'game-mode') return;
+      if (target.value !== 'basic' && target.value !== 'advanced') return;
+      if (target.value === mode) return;
+      mode = target.value;
+      syncModeUI();
+      nextPuzzle();
+    });
   }
 
   tiles.addEventListener('click', event => {
@@ -148,7 +237,8 @@
     if (!button || button.disabled || selected.length !== 2) return;
     const [left, right] = selected.map(index => cards[index]);
     const op = button.dataset.op;
-    const value = calculate(left.value, op, right.value);
+    const value = calculate(left.value, op, right.value, MODES[mode].allowFractions);
+    if (!value) return;
     const index = Math.min(...selected);
     history.push({ cards, label: stepText(left.value, op, right.value) + ' = ' + display(value) });
     cards = cards.filter((_, position) => !selected.includes(position));
@@ -166,9 +256,11 @@
     render();
     if (!history.length && document.activeElement === undo) tiles.firstElementChild.focus();
   });
+
   next.addEventListener('click', nextPuzzle);
+
   hint.addEventListener('click', () => {
-    const solution = solve(cards);
+    const solution = solve(cards, MODES[mode].allowFractions);
     if (!solution) {
       feedback = '这条路凑不到 24，撤销一步再试试。';
     } else if (hintShown) {
@@ -181,5 +273,6 @@
     render();
   });
 
+  syncModeUI();
   nextPuzzle();
 })();
