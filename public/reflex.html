@@ -98,6 +98,24 @@
   }
   .best b { color: var(--cinnabar); }
 
+  .age {
+    margin-top: 14px;
+    max-width: min(88vw, 420px);
+    text-align: center;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .age b { color: var(--cinnabar); font-size: 1.15em; }
+  .age small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: rgba(22,19,15,0.5);
+  }
+
   .attempts {
     position: fixed;
     bottom: 4vh;
@@ -119,6 +137,7 @@
   <div class="status" id="status">眼明手快</div>
   <div class="hint" id="hint">点击任意处开始</div>
   <div class="score-display" id="scoreDisplay" style="display:none"></div>
+  <div class="age" id="age" style="display:none" aria-live="polite"></div>
   <div class="best" id="best"></div>
 </div>
 
@@ -131,6 +150,28 @@
   const scoreDisplay = document.getElementById('scoreDisplay');
   const bestEl = document.getElementById('best');
   const attemptsEl = document.getElementById('attempts');
+  const ageEl = document.getElementById('age');
+
+  // 浏览器单击视觉反应时的大致年龄参照（含屏幕与设备延迟，约 +40~80ms）
+  // 依据：简单视觉反应时在 20 岁前后最快，此后约每十年慢 10~30ms，儿童与高龄明显更慢。
+  const AGE_BANDS = [
+    [150, null, '快得离谱，可能是预判抢到了，再来一次验证一下'],
+    [200, '职业电竞 / 短跑起跑级', '同龄人里的极少数'],
+    [240, '约 18–25 岁', '青年巅峰期的正常水平'],
+    [275, '约 25–35 岁', '成年人的平均水平'],
+    [310, '约 35–45 岁', '中青年的正常水平'],
+    [350, '约 45–55 岁', '中年的正常水平'],
+    [400, '约 55–65 岁', '也接近 8–12 岁孩子的水平'],
+    [460, '约 65–75 岁', '可能刚才分心了'],
+    [Infinity, '约 75 岁以上', '多半走神了，再来一次']
+  ];
+
+  function ageLevel(ms) {
+    const band = AGE_BANDS.find(([max]) => ms < max);
+    const [, age, note] = band;
+    const head = age ? `相当于 <b>${age}</b> 的正常水平` : '<b>超人反应</b>';
+    return `${head}<small>${note} · 浏览器实测含设备延迟，仅供娱乐参考</small>`;
+  }
 
   let state = 'idle'; // idle, waiting, ready, result, tooEarly
   let timeout = null;
@@ -161,6 +202,7 @@
       status.textContent = '等待变红…';
       hint.textContent = '变红的瞬间点击！';
       scoreDisplay.style.display = 'none';
+      ageEl.style.display = 'none';
 
       const delay = 1500 + Math.random() * 3500;
       timeout = setTimeout(() => {
@@ -179,6 +221,7 @@
       status.textContent = '太早了！';
       hint.textContent = '点击重新来过';
       scoreDisplay.style.display = 'none';
+      ageEl.style.display = 'none';
 
     } else if (state === 'ready') {
       // 正常得分
@@ -189,6 +232,8 @@
       hint.textContent = '点击再来一次';
       scoreDisplay.style.display = 'block';
       scoreDisplay.innerHTML = `${elapsed}<span class="ms">ms</span>`;
+      ageEl.innerHTML = ageLevel(elapsed);
+      ageEl.style.display = 'block';
 
       attempts++;
       if (!best || elapsed < best) {
