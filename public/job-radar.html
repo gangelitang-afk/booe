@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>job-radar · 求职机会雷达 Skill｜止一的数字基地</title>
+  <meta name="description" content="从一份简历出发，走完履历解构、意愿×胜率四象限建模、目标公司 ATS 侦察与官网只读增量巡检的开源 AI Agent Skill 与零依赖 Python CLI。">
+  <meta name="theme-color" content="#EFE8D8">
+  <link rel="canonical" href="https://booe.xyz/job-radar.html">
+  <meta property="og:title" content="job-radar · 求职机会雷达 Skill｜止一的数字基地">
+  <meta property="og:description" content="配置驱动的开源 Agent Skill + 零依赖 Python CLI：双维四象限打分、15+ 官方只读 ATS 适配、JD 样板句去噪与 SQLite 增量追踪。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://booe.xyz/job-radar.html">
+  <meta property="og:image" content="https://booe.xyz/assets/studio-v2.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/india.css">
+  <link rel="stylesheet" href="assets/digital-base.css">
+  <style>
+    h1 {
+      font-family: "Noto Serif SC", SimSun, "Songti SC", serif;
+      letter-spacing: -1px;
+    }
+    .hero-diagram {
+      margin: 24px 0 0;
+      border: 1px solid var(--line);
+      background: #f5efe2;
+      padding: 18px 18px 12px;
+    }
+    .hero-diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hero-diagram figcaption {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0 28px;
+    }
+    .stat-box {
+      background: #f5efe2;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      padding: 14px 16px;
+    }
+    .stat-box b {
+      display: block;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 21px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .stat-box span {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0 26px;
+    }
+    .stage-card {
+      background: #f6f0e3;
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--ink);
+      padding: 16px 18px;
+    }
+    .stage-card .stage-tag {
+      display: inline-block;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    .stage-card h3 {
+      margin: 0 0 8px;
+      font-family: "Noto Serif SC", SimSun, serif;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .stage-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #3a342c;
+    }
+    .code-card {
+      margin: 16px 0 22px;
+      border: 1px solid var(--line);
+      background: #23201a;
+      color: #f4eee0;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(244, 238, 224, 0.14);
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 12px;
+      color: #c8beab;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid rgba(244, 238, 224, 0.35);
+      color: #f4eee0;
+      padding: 3px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .copy-btn:hover {
+      border-color: #f4eee0;
+      background: rgba(244, 238, 224, 0.1);
+    }
+    .code-card pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #f4eee0;
+      background: transparent;
+      border: 0;
+    }
+    .callout-green {
+      margin: 20px 0 26px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-left: 3px solid #4c614c;
+      background: #ece5d5;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #2f3b2f;
+    }
+    .table-scroll {
+      container-type: inline-size;
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 78vh);
+      border-top: 2px solid var(--ink);
+      margin: 18px 0 26px;
+    }
+    article table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+    article thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    article tbody th {
+      font-weight: 700;
+      color: var(--ink);
+      background: #efe8d8;
+    }
+    .note-accordion {
+      margin: 22px 0 30px;
+      border-top: 1px solid var(--ink);
+    }
+    .note-accordion details {
+      border-bottom: 1px solid var(--line);
+      background: #f5efe2;
+    }
+    .note-accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 16px;
+      font-family: "Noto Serif SC", SimSun, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .note-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+    .note-accordion summary::before {
+      content: "";
+      inline-size: 0.6em;
+      block-size: 0.6em;
+      flex-shrink: 0;
+      border-inline-end: 2px solid var(--red);
+      border-block-end: 2px solid var(--red);
+      transform: rotate(-45deg);
+      margin-inline-end: 4px;
+      transition: transform 0.2s ease;
+    }
+    .note-accordion details[open] > summary::before {
+      transform: rotate(45deg);
+    }
+    .note-accordion .acc-body {
+      padding: 2px 18px 16px 34px;
+      font-size: 14.5px;
+      line-height: 1.85;
+      color: #3a342c;
+    }
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+    }
+    .ghost-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    @media (max-width: 900px) {
+      .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+    @container (width < 560px) {
+      article table, article thead, article tbody, article tr, article th, article td {
+        display: block;
+        min-width: 0;
+      }
+      article thead { display: none; }
+      article tr { margin-block-end: 12px; border: 1px solid var(--line); background: #f6f0e3; }
+      article tbody th { background: #e4dac8; border-bottom: 1px solid var(--line); padding: 10px 14px; }
+      article td { padding: 8px 14px; border-bottom: 1px dashed var(--line); }
+      article td:last-child { border-bottom: 0; }
+      article td[data-label]::before { content: attr(data-label) "："; font-weight: 700; color: var(--deep); }
+    }
+  </style>
+  <script src="assets/resume-browsing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#report">跳到正文</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <b>数字基地</b>
+      <span>止一<small>BOOE.XYZ</small></span>
+    </a>
+    <nav aria-label="网站导航">
+      <a href="lab.html">实验室</a>
+      <a href="procurement.html">采购看板</a>
+      <a href="https://github.com/gangelitang-afk/job-radar" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-top">
+        <span>实验室 · 开源 AGENT SKILL</span>
+        <span>2026.11.30 / v1.0.0 · MIT</span>
+      </div>
+      <div class="hero-title">
+        <div>
+          <p class="eyebrow">从实战工作流抽离的通用工具</p>
+          <h1 id="page-title">job-radar<em>求职机会雷达</em></h1>
+        </div>
+        <p class="hero-side">从一份真实简历出发，<br>把选岗变成可复跑的工程闭环。</p>
+      </div>
+
+      <figure class="hero-diagram">
+        <svg viewBox="0 0 920 260" role="img" aria-label="job-radar 四阶段架构与意愿乘以胜率四象限示意图">
+          <rect x="0" y="0" width="920" height="260" fill="#f5efe2"/>
+          <!-- Left: 4 Stages Pipeline -->
+          <text x="20" y="28" font-family="Consolas, monospace" font-size="11" fill="#645e52" letter-spacing="1">FOUR-STAGE PIPELINE · CONFIG-DRIVEN</text>
+
+          <rect x="20" y="44" width="132" height="84" fill="#efe8d8" stroke="#211f19" stroke-width="1.2"/>
+          <rect x="20" y="44" width="132" height="4" fill="#b5382c"/>
+          <text x="32" y="68" font-family="Consolas, monospace" font-size="11" fill="#b5382c">STAGE 01</text>
+          <text x="32" y="90" font-family="Noto Serif SC, serif" font-size="15" font-weight="700" fill="#211f19">履历解构</text>
+          <text x="32" y="112" font-size="11" fill="#645e52">profile.json 红线建档</text>
+
+          <line x1="152" y1="86" x2="174" y2="86" stroke="#211f19" stroke-width="1.2"/>
+          <polygon points="174,86 168,82 168,90" fill="#211f19"/>
+
+          <rect x="176" y="44" width="132" height="84" fill="#efe8d8" stroke="#211f19" stroke-width="1.2"/>
+          <rect x="176" y="44" width="132" height="4" fill="#b5382c"/>
+          <text x="188" y="68" font-family="Consolas, monospace" font-size="11" fill="#b5382c">STAGE 02</text>
+          <text x="188" y="90" font-family="Noto Serif SC, serif" font-size="15" font-weight="700" fill="#211f19">双维建模</text>
+          <text x="188" y="112" font-size="11" fill="#645e52">意愿 × 胜率 四象限</text>
+
+          <line x1="308" y1="86" x2="330" y2="86" stroke="#211f19" stroke-width="1.2"/>
+          <polygon points="330,86 324,82 324,90" fill="#211f19"/>
+
+          <rect x="332" y="44" width="132" height="84" fill="#efe8d8" stroke="#211f19" stroke-width="1.2"/>
+          <rect x="332" y="44" width="132" height="4" fill="#4c614c"/>
+          <text x="344" y="68" font-family="Consolas, monospace" font-size="11" fill="#4c614c">STAGE 03</text>
+          <text x="344" y="90" font-family="Noto Serif SC, serif" font-size="15" font-weight="700" fill="#211f19">ATS 侦察</text>
+          <text x="344" y="112" font-size="11" fill="#645e52">probe-ats 自动识别</text>
+
+          <line x1="464" y1="86" x2="486" y2="86" stroke="#211f19" stroke-width="1.2"/>
+          <polygon points="486,86 480,82 480,90" fill="#211f19"/>
+
+          <rect x="488" y="44" width="144" height="84" fill="#efe8d8" stroke="#211f19" stroke-width="1.2"/>
+          <rect x="488" y="44" width="144" height="4" fill="#4c614c"/>
+          <text x="500" y="68" font-family="Consolas, monospace" font-size="11" fill="#4c614c">STAGE 04</text>
+          <text x="500" y="90" font-family="Noto Serif SC, serif" font-size="15" font-weight="700" fill="#211f19">爬取与语义复核</text>
+          <text x="500" y="112" font-size="11" fill="#645e52">去噪 + SQLite + AI裁判</text>
+
+          <!-- Bottom Bar: Engineering Guarantees -->
+          <rect x="20" y="148" width="612" height="90" fill="#efe8d8" stroke="#c7bda9" stroke-width="1"/>
+          <text x="34" y="172" font-family="Consolas, monospace" font-size="11" fill="#645e52">ENGINE GUARANTEES · STDLIB ONLY</text>
+          <text x="34" y="198" font-size="12.5" fill="#211f19">• 15+ 中英文官方只读 ATS（飞书 / 北森 / Greenhouse / Lever / Ashby / 腾讯 / 大疆 / 网易等）</text>
+          <text x="34" y="222" font-size="12.5" fill="#211f19">• 同公司 JD 样板句去噪 + 10 种类型化 Doctor 健康体检 + SQLite WAL/FTS5 增量追踪</text>
+
+          <!-- Right: Four Quadrants Mini Chart -->
+          <rect x="654" y="20" width="246" height="218" fill="#efe8d8" stroke="#211f19" stroke-width="1.2"/>
+          <text x="668" y="42" font-family="Consolas, monospace" font-size="11" fill="#645e52">WILLINGNESS × FIT</text>
+          <line x1="676" y1="136" x2="884" y2="136" stroke="#c7bda9" stroke-dasharray="4 3"/>
+          <line x1="780" y1="54" x2="780" y2="214" stroke="#c7bda9" stroke-dasharray="4 3"/>
+          <text x="790" y="76" font-family="Noto Serif SC, serif" font-size="13" font-weight="700" fill="#4c614c">Q1 主攻</text>
+          <text x="790" y="94" font-size="10.5" fill="#645e52">高意愿 × 高胜率</text>
+          <circle cx="848" cy="84" r="5" fill="#4c614c"/>
+          <circle cx="830" cy="108" r="4" fill="#4c614c" fill-opacity="0.75"/>
+          <circle cx="864" cy="102" r="4.5" fill="#4c614c" fill-opacity="0.85"/>
+
+          <text x="684" y="76" font-family="Noto Serif SC, serif" font-size="13" font-weight="700" fill="#b5382c">Q2 冲刺</text>
+          <text x="684" y="94" font-size="10.5" fill="#645e52">高意愿 × 有缺口</text>
+          <circle cx="728" cy="112" r="4" fill="#b5382c" fill-opacity="0.8"/>
+          <circle cx="752" cy="88" r="3.5" fill="#b5382c" fill-opacity="0.7"/>
+
+          <text x="790" y="160" font-family="Noto Serif SC, serif" font-size="12" font-weight="700" fill="#3a362e">Q3 保底</text>
+          <text x="790" y="177" font-size="10.5" fill="#645e52">高胜率 × 保守档</text>
+          <circle cx="838" cy="192" r="3.5" fill="#3a362e" fill-opacity="0.6"/>
+
+          <text x="684" y="160" font-family="Noto Serif SC, serif" font-size="12" font-weight="700" fill="#645e52">Q4 观察/淘汰</text>
+          <text x="684" y="177" font-size="10.5" fill="#645e52">直接 dismiss 静音</text>
+        </svg>
+        <figcaption>
+          <span>job-radar v1.0.0 架构示意：配置与引擎完全解耦，零个人数据硬编码</span>
+          <span>兼容 Antigravity / Claude Code / Codex / 纯本地 Python CLI</span>
+        </figcaption>
+      </figure>
+
+      <div class="hero-bottom">
+        <p>把之前自己跑顺的一整套求职研究流水线去硬编码、抽成配置驱动的开源 Skill。<br class="desktop-break">换任何行业、任何简历，只需填好 <code>profile.json</code> 与 <code>companies.json</code>，就能稳定复跑增量巡检与 AI 语义研判。</p>
+        <div class="hero-actions">
+          <a class="button" href="https://github.com/gangelitang-afk/job-radar" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库 <span>↗</span></a>
+          <a class="ghost-btn" href="https://github.com/gangelitang-afk/job-radar/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">v1.0.0 发布说明 ↗</a>
+          <a class="ghost-btn" href="procurement.html">看实战案例：采购看板 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="thesis" aria-label="核心理念">
+      <p class="thesis-label">这个工具最在乎的两条底线</p>
+      <div>
+        <b>不给黑盒总分，也不把失败当零岗位。</b>
+        <p>「想去」和「能拿到」必须分开算，才能分清主攻、冲刺与保底；所有官网抓取严格只读公开接口，限流、鉴权或改版都会在 <code>doctor</code> 里明示，绝不静默掩盖。</p>
+      </div>
+      <span class="thesis-mark" aria-hidden="true">寻</span>
+    </section>
+
+    <div class="reading-bar">
+      <span>六部分 · 约 5 分钟 · MIT 开源</span>
+      <div>
+        <button id="font-toggle" type="button" aria-pressed="false">大字阅读</button>
+        <button id="copy-link" type="button">复制章节链接</button>
+      </div>
+    </div>
+
+    <div class="reading-layout">
+      <aside class="sidebar">
+        <details id="contents" open>
+          <summary>页面目录 <span>＋</span></summary>
+          <nav aria-label="页面章节">
+            <a href="#overview" class="nav-link">概览与核心特性</a>
+            <a href="#why" class="nav-link"><span>01</span>为什么沉淀这个 Skill</a>
+            <a href="#pipeline" class="nav-link"><span>02</span>4 阶段完整闭环</a>
+            <a href="#quadrants" class="nav-link"><span>03</span>意愿 × 胜率四象限</a>
+            <a href="#install" class="nav-link"><span>04</span>30 秒安装与 CLI 速查</a>
+            <a href="#adapters" class="nav-link"><span>05</span>支持的官方只读 ATS</a>
+            <a href="#boundaries" class="nav-link"><span>06</span>隐私边界与常见问答</a>
+          </nav>
+          <p class="sidebar-foot">代码与规范完全公开。<br>个人简历与数据库留在本地。</p>
+        </details>
+      </aside>
+
+      <article id="report">
+        <section class="opening" id="overview">
+          <h2>概览：把一次求职研究变成可复用的 Skill</h2>
+          <p>之前在实验室做了 <a href="procurement.html">采购机会看板</a>，实际用下来发现最值钱的并不是某一份岗位清单，而是背后那套<strong>“从简历出发 → 双维打分 → 摸排目标公司与 ATS → 增量去噪巡检”</strong>的通用方法论。</p>
+          <p>于是我把整套工程脚本彻底去掉了行业关键词与个人数据，封装成符合 <code>SKILL.md</code> 规范的开源技能包 <strong>job-radar v1.0.0</strong>，既可以让 AI Agent 接管端到端流程，也可以作为纯本地 Python CLI 独立运行。</p>
+          <div class="stat-strip" aria-label="项目关键指标">
+            <div class="stat-box"><b>4 阶段</b><span>简历 → 模型 → 摸排 → 巡检</span></div>
+            <div class="stat-box"><b>15+ ATS</b><span>国内大厂 + 海外通用只读接口</span></div>
+            <div class="stat-box"><b>0 依赖</b><span>Python 3.10+ 标准库直跑</span></div>
+            <div class="stat-box"><b>MIT</b><span>零隐私硬编码 · 开源可复用</span></div>
+          </div>
+        </section>
+
+        <section class="chapter" id="why">
+          <div class="chapter-kicker">设计动机 / 01</div>
+          <h2 class="chapter-title">解决求职脚本最常见的四个坑</h2>
+          <ul>
+            <li><strong>单总分黑盒</strong>：很多 AI 选岗只给一个 0–100 综合分，分不清“梦中情司但缺硬技能”和“稳拿但职级降维”。</li>
+            <li><strong>JD 样板句污染</strong>：同公司所有岗位都贴着“AI 赋能、数字化平台、全球视野”，普通关键词打分很容易被公司套话骗过去。<code>job-radar</code> 会自动识别同公司跨 ≥3 个岗位重复出现的句子并在打分前剥离。</li>
+            <li><strong>静默失败冒充没招人</strong>：官网一旦 429 限流、需要登录态或接口结构变化，普通脚本往往返回 0 条。我们内置了 10 种类型化健康状态（<code>ok / partial / rate-limited / auth-failed / schema-drift / never-fetched / skipped-unconfigured</code>），通过 <code>doctor</code> 一眼定位。</li>
+            <li><strong>无状态重复刷屏</strong>：底层采用 SQLite WAL + FTS5 持久化，完整记录 <code>first_seen</code>、<code>last_seen</code>、内容变更与 <code>dismissed</code> 永久静音，每周复跑只看真正的新增变化。</li>
+          </ul>
+        </section>
+
+        <section class="chapter" id="pipeline">
+          <div class="chapter-kicker">核心架构 / 02</div>
+          <h2 class="chapter-title">4 阶段端到端闭环</h2>
+          <div class="stage-grid">
+            <div class="stage-card">
+              <span class="stage-tag">STAGE 01 · PROFILE</span>
+              <h3>履历解构与红线建档</h3>
+              <p>从 PDF/DOCX/MD 简历抽出背调安全时间线、核心细分领域、可迁移能力组、未证实的硬门槛触发器，以及防编造红线边界，沉淀为本地 <code>profile.json</code>。</p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-tag">STAGE 02 · SCORING</span>
+              <h3>意愿 × 胜率双维建模</h3>
+              <p>规则初筛与 AI 复核严格分离。初筛刻意设置封顶（意愿 ≤84、胜率 ≤88），防止未经完整阅读的启发式命中越级盖过人工/AI 深度复核岗位。</p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-tag">STAGE 03 · DISCOVERY</span>
+              <h3>目标公司分层与 ATS 侦察</h3>
+              <p>搭建 T1/T2/T3 分层公司池，既可 <code>init --presets</code> 一键拉取 17 家已验证官网，也可用 <code>probe-ats --url</code> 自动探测任意新公司的 ATS 类型并写入 <code>companies.json</code>。</p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-tag">STAGE 04 · RADAR LOOP</span>
+              <h3>只读爬取、去噪与 AI 语义裁判</h3>
+              <p><code>fetch</code> 入库 → <code>nominate</code> 导出剥离套话后的高潜候选包 → 宿主 AI 按统一 Schema 写出 <code>judgments.json</code> → <code>report</code> 输出四象限 Markdown、零 CDN 交互看板与本地跟进台账。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter" id="quadrants">
+          <div class="chapter-kicker">决策模型 / 03</div>
+          <h2 class="chapter-title">意愿度 × 成功可能性：四象限怎么用</h2>
+          <div class="callout-green">
+            <strong>默认阈值 75 / 75（可在 <code>profile.json</code> 自由调整）：</strong><br>
+            • <strong>Q1 主攻（高意愿 × 高胜率）</strong>：直接进入投递与内推主战场，自动收录进本地 <code>pipeline_tracker.json</code>。<br>
+            • <strong>Q2 冲刺（高意愿 × 有明确缺口）</strong>：重点审视缺口是“可讲通的跨界差距”还是“硬性一票否决”，再决定是否针对性补齐案例。<br>
+            • <strong>Q3 保底（高胜率 × 意愿/层级保守）</strong>：留作面试热身、市场定薪校准或安全垫。<br>
+            • <strong>Q4 观察 / 淘汰</strong>：用 <code>dismiss</code> 永久静音，后续增量巡检不再打扰。
+          </div>
+        </section>
+
+        <section class="chapter" id="install">
+          <div class="chapter-kicker">快速上手 / 04</div>
+          <h2 class="chapter-title">30 秒安装与常用命令</h2>
+          <p>支持直接作为 <strong>Antigravity / Claude Code / Codex</strong> 的 Agent Skill 安装，也支持脱离 Agent 直接跑 Python CLI：</p>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>安装为全局 Agent Skill（Antigravity 示例）</span>
+              <button type="button" class="copy-btn" data-copy="cmd-install">复制命令</button>
+            </div>
+            <pre id="cmd-install"># macOS / Linux
+git clone https://github.com/gangelitang-afk/job-radar.git ~/.gemini/config/skills/job-radar
+
+# Windows (PowerShell)
+git clone https://github.com/gangelitang-afk/job-radar.git "$env:USERPROFILE\.gemini\config\skills\job-radar"</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>独立 CLI 全流程（数据默认隔离在 ./job_radar_data）</span>
+              <button type="button" class="copy-btn" data-copy="cmd-cli">复制命令</button>
+            </div>
+            <pre id="cmd-cli"># 1. 初始化配置并拉取内置预置公司
+python scripts/job_radar_cli.py --data-dir ./job_radar_data init \
+  --presets 字节跳动 腾讯 网易 DeepSeek Anthropic
+
+# 2. 自动探测新公司的官方 ATS 类型并追加到 companies.json
+python scripts/job_radar_cli.py --data-dir ./job_radar_data probe-ats \
+  --url "https://boards.greenhouse.io/stripe" --company "Stripe" --tier 1 --add
+
+# 3. 并发只读抓取官网岗位 + 类型化来源体检
+python scripts/job_radar_cli.py --data-dir ./job_radar_data fetch --workers 6
+python scripts/job_radar_cli.py --data-dir ./job_radar_data doctor
+
+# 4. 导出样板句去噪候选包 -> AI 产出 judgments.json -> 渲染报告与零 CDN 交互看板
+python scripts/job_radar_cli.py --data-dir ./job_radar_data nominate --limit 35 --unreviewed
+python scripts/job_radar_cli.py --data-dir ./job_radar_data apply-judgments
+python scripts/job_radar_cli.py --data-dir ./job_radar_data report</pre>
+          </div>
+        </section>
+
+        <section class="chapter" id="adapters">
+          <div class="chapter-kicker">生态覆盖 / 05</div>
+          <h2 class="chapter-title">已内置的官方公开只读 ATS 适配器</h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>类别</th>
+                  <th>适配器标识</th>
+                  <th>适用平台 / 代表公司</th>
+                  <th>工程特性</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">海外通用 ATS</th>
+                  <td data-label="适配器"><code>greenhouse</code> / <code>lever</code> / <code>ashby</code></td>
+                  <td data-label="代表公司">Anthropic、Stripe、OpenAI 及数百家海外科技/AI 公司</td>
+                  <td data-label="特性">官方公开 JSON API，零第三方依赖</td>
+                </tr>
+                <tr>
+                  <th scope="row">国内通用 ATS</th>
+                  <td data-label="适配器"><code>feishu</code></td>
+                  <td data-label="代表公司">字节跳动、影石、MiniMax、零一万物、智元机器人等 <code>*.jobs.feishu.cn</code></td>
+                  <td data-label="特性">自动 CSRF + 429 指数退避 + 可配限速</td>
+                </tr>
+                <tr>
+                  <th scope="row">国内通用 ATS</th>
+                  <td data-label="适配器"><code>beisen</code></td>
+                  <td data-label="代表公司"><code>*.zhiye.com</code> 及北森定制门户</td>
+                  <td data-label="特性">自动提取 <code>PortalId</code>，支持全量拉取兜底</td>
+                </tr>
+                <tr>
+                  <th scope="row">国内官网直连</th>
+                  <td data-label="适配器"><code>tencent</code> / <code>dji</code> / <code>netease</code> / <code>jd</code> / <code>xiaomi</code> / <code>byd</code></td>
+                  <td data-label="代表公司">腾讯、大疆、网易、京东、小米、比亚迪</td>
+                  <td data-label="特性">腾讯自动补抓完整任职要求；大疆可选 <code>cryptography</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">AI 与机器人官网</th>
+                  <td data-label="适配器"><code>deepseek</code> / <code>unitree</code> / <code>huawei</code> / <code>baidu</code></td>
+                  <td data-label="代表公司">DeepSeek、宇树科技、华为、百度</td>
+                  <td data-label="特性">需登录态的接口显式报 <code>auth-failed</code>，不绕过校验</td>
+                </tr>
+                <tr>
+                  <th scope="row">透明兜底</th>
+                  <td data-label="适配器"><code>probe</code></td>
+                  <td data-label="代表公司">暂未接入解析器的企业（如部分 Moka / Workday）</td>
+                  <td data-label="特性">显式记录 <code>skipped-unconfigured</code>，提醒人工抽查</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="chapter" id="boundaries">
+          <div class="chapter-kicker">边界与说明 / 06</div>
+          <h2 class="chapter-title">隐私、合规与常见问答</h2>
+          <div class="note-accordion">
+            <details open>
+              <summary>这个工具会自动帮我投递简历或绕过登录验证码吗？</summary>
+              <div class="acc-body">
+                <p><strong>绝不会。</strong><code>job-radar</code> 严格定位为“只读情报与决策辅助工具”，只请求企业官网的匿名公开接口，不读浏览器 Cookie、不绕过滑块或登录墙、也不提供自动投递功能。</p>
+              </div>
+            </details>
+            <details>
+              <summary>把 Skill 装到电脑上后，我的简历和求职进度会泄露吗？</summary>
+              <div class="acc-body">
+                <p>不会。所有个人数据（<code>profile.json</code>、<code>job_radar.db</code>、<code>judgments.json</code>、<code>pipeline_tracker.json</code> 及报告）都存放在你指定的本地 <code>--data-dir</code> 中，仓库默认 <code>.gitignore</code> 已全面屏蔽个人数据文件。</p>
+              </div>
+            </details>
+            <details>
+              <summary>它和实验室里的《采购机会看板》是什么关系？</summary>
+              <div class="acc-body">
+                <p><a href="procurement.html">采购机会看板</a> 是我用这套方法跑在采购与供应链方向上的一个具体公开切片；而 <strong>job-radar</strong> 是把它彻底抽离行业与个人特征后沉淀出的通用引擎，研发、产品、运营、财务、硬件等任何职能都能直接复用。</p>
+              </div>
+            </details>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <section class="end-card">
+      <span>开源在 GitHub，也在桌面继续打磨。</span>
+      <h2>少刷无意义的列表，把精力留给真正值得聊的岗位。</h2>
+      <p>如果你也在用 AI Agent 搭自己的求职或调研工作流，欢迎去 GitHub 拿走 <code>job-radar</code> 魔改，或者去来信页聊聊你的用法。</p>
+      <a class="button" href="https://github.com/gangelitang-afk/job-radar" target="_blank" rel="noopener noreferrer">前往 GitHub 仓库 <span>↗</span></a>
+      <a class="back-link" href="lab.html">回到实验室 ←</a>
+    </section>
+  </main>
+
+  <footer>
+    <a href="index.html">止一的数字基地 · BOOE.XYZ</a>
+    <span>job-radar v1.0.0 / MIT License</span>
+  </footer>
+  <p class="toast" role="status" aria-live="polite"></p>
+  <script src="assets/india.js"></script>
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        const original = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          btn.textContent = '已复制 ✓';
+        } catch {
+          btn.textContent = '请手动选中复制';
+        }
+        setTimeout(() => { btn.textContent = original; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

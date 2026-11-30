@@ -10,7 +10,8 @@
     "axioms": "43 条决策公理",
     "procurement": "采购机会看板",
     "twenty-four": "24 点",
-    "ink-field": "墨流 · 四时行卷"
+    "ink-field": "墨流 · 四时行卷",
+    "job-radar": "job-radar 求职雷达"
   });
   const currentPage = location.pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, '');
   const isKnownPage = (page) => Object.hasOwn(pages, page);
