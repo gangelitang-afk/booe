@@ -979,12 +979,22 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           <input type="number" id="birth-day" min="1" max="31" value="18" oninput="recomputeChart()">
         </div>
         <div class="field">
-          <label for="birth-hour">出生时刻 (0–23时)</label>
-          <input type="number" id="birth-hour" min="0" max="23" value="14" oninput="recomputeChart()">
+          <label for="birth-hour">出生时刻（时 : 分）</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="number" id="birth-hour" min="0" max="23" value="14" oninput="recomputeChart()" aria-label="出生时（0–23）" style="flex:1;min-width:0;">
+            <span aria-hidden="true">:</span>
+            <input type="number" id="birth-minute" min="0" max="59" value="0" oninput="recomputeChart()" aria-label="出生分（0–59）" style="flex:1;min-width:0;">
+          </div>
+        </div>
+        <div class="field">
+          <label for="birth-city">出生城市（自动填经度）</label>
+          <select id="birth-city" onchange="onCityChange()">
+            <option value="">— 手动填写经度 —</option>
+          </select>
         </div>
         <div class="field">
           <label for="birth-lon">出生地经度 (°E)</label>
-          <input type="number" id="birth-lon" min="70" max="135" step="0.5" value="120" oninput="recomputeChart()">
+          <input type="number" id="birth-lon" min="70" max="135" step="0.01" value="120" oninput="onLonManualInput()">
         </div>
         <div class="field">
           <label for="birth-gender">性别与阴阳</label>
@@ -1555,6 +1565,8 @@ let APP_STATE = {
   month: 3,
   day: 18,
   hour: 14,
+  minute: 0,
+  city: ``,
   lon: 120,
   gender: `M`,
   targetYear: 2026,
@@ -1601,23 +1613,32 @@ async function persistState() {
 // ========================
 function buildZiweiChart(params) {
   const { calType, year, month, day, hour, lon, gender, targetYear } = params;
-  // 真太阳时校正（120°E基准，每度4分钟）
-  const offsetMin = Math.round((lon - 120) * 4);
-  const totalMin = hour * 60 + offsetMin;
+  const minute = Number.isFinite(params.minute) ? params.minute : 0;
+  // 真太阳时 = 北京时间 − 夏令时 + 经度差（120°E 基准，每度 4 分钟）+ 均时差
+  const lonOffset = (lon - 120) * 4;
+  let dstMin = 0, eotMin = 0;
+  if (calType === `solar`) {
+    dstMin = isChinaDST(year, month, day, hour) ? -60 : 0;
+    eotMin = equationOfTime(year, month, day);
+  }
+  const offsetMin = Math.round(lonOffset + eotMin);
+  const totalMin = hour * 60 + minute + dstMin + offsetMin;
   let adjHour = Math.floor(((totalMin % 1440) + 1440) % 1440 / 60);
+  const adjMinute = ((totalMin % 60) + 60) % 60;
   let dayDelta = 0;
   if (totalMin < 0) dayDelta = -1;
   if (totalMin >= 1440) dayDelta = 1;
 
   // 晚子时 23:00-23:59 按前日算（按天纪注：23-24为晚子，0-1为早子）
-  let calcDay = day + dayDelta;
-  if (calcDay < 1) calcDay = 1;
-  if (calcDay > 31) calcDay = 31;
-
   let lunar;
   if (calType === `solar`) {
-    lunar = solarToLunar(year, month, calcDay);
+    // 跨日按真实日历滚动（含月末、年末）
+    const d = new Date(Date.UTC(year, month - 1, day + dayDelta));
+    lunar = solarToLunar(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
   } else {
+    let calcDay = day + dayDelta;
+    if (calcDay < 1) calcDay = 1;
+    if (calcDay > 30) calcDay = 30;
     lunar = { year, month, rawMonth: month, day: calcDay, isLeap: false };
   }
 
@@ -1769,7 +1790,7 @@ function buildZiweiChart(params) {
   const patterns = detectPatterns(palaces, mingZhi, shenZhi);
 
   return {
-    params, lunar, adjHour, offsetMin, hourZhi,
+    params, lunar, adjHour, adjMinute, offsetMin, dstMin, eotMin: Math.round(eotMin), hourZhi,
     yearGan, yearZhi: ZHI[yearZhiIdx], yearZhiIdx,
     isYangMaleOrYinFemale, ju, mingZhi, shenZhi,
     palaces, daxianList, nominalAge, targetYearZhiIdx, activeDaxian, patterns
@@ -2432,6 +2453,9 @@ function readInputsToState() {
   APP_STATE.month = parseInt(document.getElementById('birth-month')?.value || 3, 10);
   APP_STATE.day = parseInt(document.getElementById('birth-day')?.value || 18, 10);
   APP_STATE.hour = parseInt(document.getElementById('birth-hour')?.value || 14, 10);
+  const minRaw = parseInt(document.getElementById('birth-minute')?.value || 0, 10);
+  APP_STATE.minute = Number.isFinite(minRaw) ? Math.min(59, Math.max(0, minRaw)) : 0;
+  APP_STATE.city = document.getElementById('birth-city')?.value || ``;
   APP_STATE.lon = parseFloat(document.getElementById('birth-lon')?.value || 120);
   APP_STATE.gender = document.getElementById('birth-gender')?.value || `M`;
   APP_STATE.targetYear = parseInt(document.getElementById('target-year')?.value || 2026, 10);
@@ -2444,6 +2468,8 @@ function syncInputsFromState() {
   setVal('birth-month', APP_STATE.month);
   setVal('birth-day', APP_STATE.day);
   setVal('birth-hour', APP_STATE.hour);
+  setVal('birth-minute', APP_STATE.minute ?? 0);
+  setVal('birth-city', APP_STATE.city || ``);
   setVal('birth-lon', APP_STATE.lon);
   setVal('birth-gender', APP_STATE.gender);
   setVal('target-year', APP_STATE.targetYear);
@@ -2463,8 +2489,13 @@ function recomputeChart(keepSelected) {
 
   const calMsg = document.getElementById('solar-calibration-msg');
   if (calMsg) {
-    const dir = CURRENT_CHART.offsetMin >= 0 ? `提前` : `推迟`;
-    calMsg.textContent = `真太阳时校准：经度 ${APP_STATE.lon}°E，时间${dir} ${Math.abs(CURRENT_CHART.offsetMin)} 分钟 → 实取 ${ZHI[CURRENT_CHART.hourZhi]}时；对应农历 ${CURRENT_CHART.lunar.year} 年 ${CURRENT_CHART.lunar.month} 月 ${CURRENT_CHART.lunar.day} 日${CURRENT_CHART.lunar.isLeap ? `（闰月按次月论）` : ``}。`;
+    const c = CURRENT_CHART;
+    const pad = (n) => String(n).padStart(2, `0`);
+    const cityName = APP_STATE.city ? `${APP_STATE.city} · ` : ``;
+    const parts = [`经度差 ${Math.round((APP_STATE.lon - 120) * 4) >= 0 ? `+` : ``}${Math.round((APP_STATE.lon - 120) * 4)} 分`];
+    if (APP_STATE.calType === `solar`) parts.push(`均时差 ${c.eotMin >= 0 ? `+` : ``}${c.eotMin} 分`);
+    if (c.dstMin) parts.push(`夏令时 −60 分`);
+    calMsg.textContent = `真太阳时校准：${cityName}${APP_STATE.lon}°E，北京时间 ${pad(APP_STATE.hour)}:${pad(APP_STATE.minute ?? 0)}（${parts.join(`，`)}）→ 真太阳时 ${pad(c.adjHour)}:${pad(c.adjMinute)}，实取 ${ZHI[c.hourZhi]}时；对应农历 ${c.lunar.year} 年 ${c.lunar.month} 月 ${c.lunar.day} 日${c.lunar.isLeap ? `（闰月按次月论）` : ``}。${APP_STATE.calType === `solar` ? `` : `（农历录入时不计均时差与夏令时）`}`;
   }
 
   // 更新顶部天命卡
@@ -2486,11 +2517,11 @@ function recomputeChart(keepSelected) {
 function loadSampleCase(idx) {
   if (idx === 0) {
     // 1957 丁酉 阴男 七杀朝斗参考格
-    Object.assign(APP_STATE, { calType:`solar`, year:1957, month:8, day:16, hour:11, lon:120, gender:`M`, targetYear:2026 });
+    Object.assign(APP_STATE, { calType:`solar`, year:1957, month:8, day:16, hour:11, minute:0, city:``, lon:120, gender:`M`, targetYear:2026 });
     showBanner(`已载入范例命盘：丁酉年生 · 阳刚武职/七杀朝斗参研格。`);
   } else {
     // 1957/1988 女命参考格
-    Object.assign(APP_STATE, { calType:`solar`, year:1988, month:10, day:22, hour:21, lon:116.5, gender:`F`, targetYear:2026 });
+    Object.assign(APP_STATE, { calType:`solar`, year:1988, month:10, day:22, hour:21, minute:0, city:`北京`, lon:116.41, gender:`F`, targetYear:2026 });
     showBanner(`已载入范例命盘：戊辰年生 · 北京真太阳时经度校准范例。`);
   }
   syncInputsFromState();
@@ -2503,7 +2534,7 @@ function exportReport() {
   const mingP = c.palaces[c.mingZhi];
   const txt = [
     `【紫神 · 《天纪》全息命理简报】`,
-    `生辰：${c.params.calType === `solar` ? `公历` : `农历`} ${c.params.year}-${c.params.month}-${c.params.day} ${c.params.hour}时 (经度${c.params.lon}°E)`,
+    `生辰：${c.params.calType === `solar` ? `公历` : `农历`} ${c.params.year}-${c.params.month}-${c.params.day} ${c.params.hour}:${String(c.params.minute ?? 0).padStart(2, `0`)} (${c.params.city ? c.params.city + ` · ` : ``}经度${c.params.lon}°E · 真太阳时 ${String(c.adjHour).padStart(2, `0`)}:${String(c.adjMinute).padStart(2, `0`)})`,
     `农历定盘：${c.lunar.year}年${c.lunar.month}月${c.lunar.day}日 ${ZHI[c.hourZhi]}时 (${c.yearGan}${c.yearZhi}年 · ${c.ju.name})`,
     `命宫：${mingP.gan}${mingP.zhi} (${mingP.majors.map(m=>m.name+m.bright).join(` `) || `借对宫`})`,
     `核心格局：${c.patterns.map(p=>p.text).join(`；`)}`,
@@ -2536,6 +2567,7 @@ async function initApp() {
   } catch (e) { /* 使用默认状态 */ }
 
   initGuaSelectors();
+  populateCitySelect();
   syncInputsFromState();
   recomputeChart(true);
   updateDimaiSim();
@@ -2557,6 +2589,89 @@ async function initApp() {
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
+
+// ========================
+// 出生城市 → 经度；夏令时；均时差
+// ========================
+const CITY_LON = [
+  [`直辖市`, [[`北京`,116.41],[`天津`,117.20],[`上海`,121.47],[`重庆`,106.55]]],
+  [`河北`, [[`石家庄`,114.51],[`唐山`,118.18],[`保定`,115.46],[`邯郸`,114.54]]],
+  [`山西`, [[`太原`,112.55],[`大同`,113.30]]],
+  [`内蒙古`, [[`呼和浩特`,111.75],[`包头`,109.84]]],
+  [`辽宁`, [[`沈阳`,123.43],[`大连`,121.61]]],
+  [`吉林`, [[`长春`,125.32],[`吉林`,126.55]]],
+  [`黑龙江`, [[`哈尔滨`,126.53],[`齐齐哈尔`,123.92]]],
+  [`江苏`, [[`南京`,118.80],[`苏州`,120.59],[`无锡`,120.31],[`徐州`,117.28]]],
+  [`浙江`, [[`杭州`,120.16],[`宁波`,121.55],[`温州`,120.70]]],
+  [`安徽`, [[`合肥`,117.23],[`芜湖`,118.43]]],
+  [`福建`, [[`福州`,119.30],[`厦门`,118.09],[`泉州`,118.68]]],
+  [`江西`, [[`南昌`,115.86],[`赣州`,114.93]]],
+  [`山东`, [[`济南`,117.12],[`青岛`,120.38],[`烟台`,121.45]]],
+  [`河南`, [[`郑州`,113.63],[`洛阳`,112.45]]],
+  [`湖北`, [[`武汉`,114.31],[`宜昌`,111.29]]],
+  [`湖南`, [[`长沙`,112.94],[`衡阳`,112.57]]],
+  [`广东`, [[`广州`,113.26],[`深圳`,114.06],[`汕头`,116.68],[`湛江`,110.36]]],
+  [`广西`, [[`南宁`,108.37],[`桂林`,110.29]]],
+  [`海南`, [[`海口`,110.35],[`三亚`,109.51]]],
+  [`四川`, [[`成都`,104.07],[`绵阳`,104.68]]],
+  [`贵州`, [[`贵阳`,106.63]]],
+  [`云南`, [[`昆明`,102.83],[`大理`,100.27]]],
+  [`西藏`, [[`拉萨`,91.14]]],
+  [`陕西`, [[`西安`,108.94]]],
+  [`甘肃`, [[`兰州`,103.83]]],
+  [`青海`, [[`西宁`,101.78]]],
+  [`宁夏`, [[`银川`,106.23]]],
+  [`新疆`, [[`乌鲁木齐`,87.62],[`喀什`,75.99]]],
+  [`港澳台`, [[`香港`,114.17],[`澳门`,113.54],[`台北`,121.56]]]
+];
+const CITY_MAP = new Map(CITY_LON.flatMap(([, list]) => list));
+
+function populateCitySelect() {
+  const sel = document.getElementById('birth-city');
+  if (!sel || sel.options.length > 1) return;
+  for (const [prov, list] of CITY_LON) {
+    const g = document.createElement('optgroup');
+    g.label = prov;
+    for (const [name, lon] of list) g.append(new Option(`${name}（${lon}°E）`, name));
+    sel.append(g);
+  }
+}
+
+function onCityChange() {
+  const name = document.getElementById('birth-city')?.value;
+  if (name && CITY_MAP.has(name)) {
+    const lonEl = document.getElementById('birth-lon');
+    if (lonEl) lonEl.value = CITY_MAP.get(name);
+  }
+  recomputeChart();
+}
+
+function onLonManualInput() {
+  const sel = document.getElementById('birth-city');
+  const lon = parseFloat(document.getElementById('birth-lon')?.value);
+  if (sel && sel.value && CITY_MAP.get(sel.value) !== lon) sel.value = ``;
+  recomputeChart();
+}
+
+// 中国 1986–1991 年夏令时：4 月 11 日后首个周日 2:00 起，9 月 11 日后首个周日 2:00 止（钟表拨快 1 小时）
+function isChinaDST(y, m, d, h) {
+  if (y < 1986 || y > 1991) return false;
+  const sundayOnOrAfter = (mon, day) => {
+    const dt = new Date(Date.UTC(y, mon - 1, day));
+    return day + ((7 - dt.getUTCDay()) % 7);
+  };
+  const start = y === 1986 ? [5, 4] : [4, sundayOnOrAfter(4, 11)];
+  const end = [9, sundayOnOrAfter(9, 11)];
+  const key = m * 10000 + d * 100 + h;
+  return key >= start[0] * 10000 + start[1] * 100 + 2 && key < end[0] * 10000 + end[1] * 100 + 2;
+}
+
+// 均时差（分钟），误差约 ±1 分钟：真太阳时 = 平太阳时 + E
+function equationOfTime(y, m, d) {
+  const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
+  const b = 2 * Math.PI * (n - 81) / 364;
+  return 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+}
 </script>
 <script src="assets/resume-browsing.js" defer></script>
 </body>
