@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="kiln">
+<title>紫神 · 《天纪》全息命理工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Kiln + 紫神书院儒雅藏蓝/米白纸张配色体系 */
+  --background: #f6f3eb;               /* 暖米白 / 宣纸白 */
+  --surface-container-low: #fdfbf6;    /* 素笺亮页：主要卡片与宫格 */
+  --surface-container: #ede8dc;        /* 温润灰米：次级面板与表头 */
+  --surface-container-high: #e2dbcc;   /* 沉稳石纸：悬停与选中态 */
+
+  /* 墨色文字 */
+  --on-surface: #1d2129;               /* 石墨炭黑：主标题与正文 */
+  --on-surface-variant: #565c68;       /* 青灰墨：辅助说明与注脚 */
+
+  /* 线框与规则 */
+  --outline: #263850;                  /* 儒雅藏蓝主线 */
+  --outline-variant: #d4cdbe;          /* 细宣纸线 */
+
+  /* 语义与强调色 */
+  --primary: #263850;                  /* 儒雅藏蓝：主行动与选中 */
+  --on-primary: #f6f3eb;
+  --primary-container: #e4e9f0;        /* 淡藏蓝底：三方四正高亮 */
+  --on-primary-container: #1b283b;
+  --secondary: #4a615d;                /* 青灰苔绿：次要数据与副标 */
+  --tertiary: #9e3b2b;                 /* 沉稳朱砂红：印章、化忌、重点警示 */
+  --brass: #8f6f3c;                    /* 暖黄铜：化禄/吉象细部 */
+  --brass-soft: #f5efe2;               /* 淡黄铜底 */
+  --error: #9e2a22;
+  --on-error: #f6f3eb;
+  --positive: #3b6954;
+  --positive-soft: #e6efe9;
+  --warning: #996525;
+  --warning-soft: #f7efe2;
+  --tertiary-soft: #f7e9e6;
+
+  /* 数据系列 */
+  --data-1: #263850;
+  --data-2: #9e3b2b;
+  --data-3: #4a615d;
+  --data-4: #8f6f3c;
+  --data-context: #c7bfb0;
+
+  /* 字体 */
+  --font-headline: 'Noto Serif SC', 'Shippori Mincho', serif;
+  --font-body: 'Noto Sans SC', 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', 'Noto Sans SC', monospace;
+
+  /* 形状与效果 */
+  --rounded: 0.1875rem;
+  --rounded-lg: 0.25rem;
+  --rule-sumi-left: 3px solid var(--primary);
+  --rule-brass-left: 3px solid var(--brass);
+  --rule-cinnabar-left: 3px solid var(--tertiary);
+  --rule-sumi: 1px solid var(--outline);
+  --rule-linen: 1px solid var(--outline-variant);
+  --focus: var(--primary);
+
+  /* 字阶 (Dashboard/Tool) */
+  --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --headline-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  --subhead-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+  --body-size: 0.9375rem;
+  --label-size: 0.75rem;
+
+  /* 间距 */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.25rem;
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 380ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 顶部书院标题区 */
+.studio-header {
+  position: static !important;
+  background: var(--surface-container-low);
+  border-bottom: var(--rule-linen);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+}
+.studio-header-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.brand-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  letter-spacing: 0.08em;
+}
+.brand-title {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 700;
+  color: var(--on-surface);
+  margin: 0;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.brand-subtitle {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  margin: 0;
+  max-width: 62ch;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-shrink: 0;
+}
+.seal-stamp {
+  border: 1px solid var(--tertiary);
+  color: var(--tertiary);
+  font-family: var(--font-headline);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.3rem;
+  writing-mode: vertical-rl;
+  line-height: 1.2;
+  background: var(--tertiary-soft);
+  border-radius: var(--rounded);
+  user-select: none;
+}
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* 主导航栏 */
+.nav-bar {
+  background: var(--background);
+  border-bottom: var(--rule-linen);
+}
+.nav-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+}
+.nav-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.85rem 1.1rem;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.nav-tab:hover {
+  color: var(--on-surface);
+  background: var(--surface-container);
+}
+.nav-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+  background: var(--surface-container-low);
+}
+
+/* 页面主容器 */
+.page-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-lg);
+}
+.page-shell * { min-width: 0; }
+
+/* 顶部三才摘要条 */
+.trinity-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.washi-card {
+  background: var(--surface-container-low);
+  border: var(--rule-linen);
+  border-left: var(--rule-sumi-left);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.washi-card.brass-spine { border-left: var(--rule-brass-left); }
+.washi-card.cinnabar-spine { border-left: var(--rule-cinnabar-left); }
+.washi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.washi-value {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 700;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.washi-note {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* 按钮与表单 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--primary);
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn:hover { background: var(--surface-container); }
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover { background: var(--on-primary-container); }
+.btn-sm {
+  min-height: 34px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: var(--space-md);
+  align-items: end;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.field label {
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+.field input, .field select {
+  height: 40px;
+  padding: 0.4rem 0.65rem;
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.field select { padding-right: 1.75rem; }
+.field input:focus, .field select:focus {
+  border-color: var(--primary);
+}
+
+/* 面板容器 */
+.panel {
+  background: var(--surface-container-low);
+  border: var(--rule-linen);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+  border-bottom: var(--rule-linen);
+}
+.panel-title {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 700;
+  color: var(--on-surface);
+  margin: 0;
+}
+.panel-sub {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* 模块显隐 */
+.module-section { display: none; }
+.module-section.active {
+  display: grid;
+  gap: var(--space-lg);
+  animation: fadeSlide var(--dur-short) var(--ease-out);
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 紫微斗数十二宫网格 */
+.ziwei-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.chart-frame {
+  position: relative;
+  background: var(--surface-container);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: 6px;
+}
+.ziwei-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(128px, auto));
+  gap: 5px;
+  z-index: 2;
+}
+.palace-cell {
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  cursor: pointer;
+  text-align: left;
+  min-height: 128px;
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.palace-cell:hover {
+  background: var(--surface-container-high);
+}
+.palace-cell.is-triad {
+  background: var(--primary-container);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.palace-cell.is-selected {
+  background: var(--surface-container-low);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.palace-cell.is-ming {
+  border-top: 3px solid var(--tertiary);
+}
+.palace-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.stars-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  align-items: center;
+}
+.star-major {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.star-bright {
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+}
+.star-bright.miao, .star-bright.wang {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.star-bright.xian {
+  background: var(--tertiary-soft);
+  color: var(--tertiary);
+}
+.star-minor {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.star-sha {
+  font-size: 0.72rem;
+  color: var(--tertiary);
+}
+.sihua-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0 3px;
+  border-radius: 2px;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+.sihua-tag.lu { background: var(--positive); }
+.sihua-tag.quan { background: var(--brass); }
+.sihua-tag.ke { background: var(--primary); }
+.sihua-tag.ji { background: var(--tertiary); }
+
+.palace-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-top: 1px dashed var(--outline-variant);
+  padding-top: 0.25rem;
+  margin-top: auto;
+  font-size: 0.75rem;
+}
+.palace-name {
+  font-weight: 600;
+  color: var(--on-surface);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.badge-shen {
+  font-size: 0.65rem;
+  padding: 0 3px;
+  border: 1px solid var(--brass);
+  color: var(--brass);
+  border-radius: 2px;
+}
+.palace-meta {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--on-surface-variant);
+  text-align: right;
+}
+
+/* 中宫 */
+.center-palace {
+  grid-column: 2 / 4;
+  grid-row: 2 / 4;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  position: relative;
+  overflow: hidden;
+}
+.triad-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+.center-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: var(--rule-linen);
+  padding-bottom: var(--space-xs);
+}
+.center-title {
+  font-family: var(--font-headline);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.center-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+}
+.center-item span { color: var(--on-surface-variant); }
+.center-item strong { color: var(--on-surface); font-weight: 600; }
+
+/* 格局徽章与标签 */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline-variant);
+  background: var(--background);
+  color: var(--on-surface);
+}
+.tag.good {
+  background: var(--positive-soft);
+  border-color: var(--positive);
+  color: var(--positive);
+}
+.tag.warn {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+.tag.risk {
+  background: var(--tertiary-soft);
+  border-color: var(--tertiary);
+  color: var(--tertiary);
+}
+
+/* 大限时间轴 */
+.daxian-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr));
+  gap: 0.35rem;
+}
+.daxian-btn {
+  padding: 0.45rem 0.35rem;
+  border: 1px solid var(--outline-variant);
+  background: var(--background);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.daxian-btn:hover { background: var(--surface-container); }
+.daxian-btn.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.daxian-btn strong { font-family: var(--font-label); font-size: 0.78rem; }
+
+/* 详批列表 */
+.detail-box {
+  display: grid;
+  gap: var(--space-md);
+}
+.insight-block {
+  border-left: 3px solid var(--outline-variant);
+  padding-left: var(--space-md);
+}
+.insight-block.good { border-left-color: var(--positive); }
+.insight-block.warn { border-left-color: var(--brass); }
+.insight-block.risk { border-left-color: var(--tertiary); }
+.insight-block h4 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-headline);
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+.insight-block p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+
+/* 天纪易经三盘六十四卦 */
+.gua-three-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.gua-card {
+  background: var(--surface-container-low);
+  border: var(--rule-linen);
+  border-top: 3px solid var(--primary);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.gua-card.houtian { border-top-color: var(--brass); }
+.gua-card.liunian { border-top-color: var(--tertiary); }
+.gua-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+.yao-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 68px;
+  padding: 6px;
+  background: var(--background);
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+}
+.yao-line {
+  height: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.yao-yang {
+  width: 100%;
+  background: var(--primary);
+  border-radius: 1px;
+}
+.yao-yin-seg {
+  width: 43%;
+  background: var(--secondary);
+  border-radius: 1px;
+}
+.gua-aspects {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.gua-aspect-row {
+  background: var(--background);
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--rounded);
+  font-size: 0.84rem;
+}
+.gua-aspect-row strong {
+  color: var(--primary);
+  margin-right: 0.35rem;
+}
+
+/* 地脉道 阳宅九宫模拟器 */
+.dimai-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.bagua-floorplan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-container);
+  padding: 8px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+}
+.sector-btn {
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: 0.75rem 0.5rem;
+  min-height: 108px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 0.25rem;
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.sector-btn:hover { background: var(--surface-container-high); }
+.sector-btn.selected {
+  box-shadow: inset 0 0 0 2px var(--primary);
+  background: var(--primary-container);
+}
+.sector-btn.center-sector {
+  background: var(--surface-container);
+  cursor: default;
+}
+.sector-dir {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.sector-gua {
+  font-family: var(--font-headline);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+.sector-role {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+.sector-occupant {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: var(--rounded);
+  background: var(--brass-soft);
+  color: var(--brass);
+  font-weight: 600;
+}
+
+/* 人间道面相检查表与典籍库 */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem;
+  background: var(--background);
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+  cursor: pointer;
+}
+.check-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.kb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.kb-card {
+  background: var(--background);
+  border: var(--rule-linen);
+  border-left: 3px solid var(--secondary);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+.kb-card h4 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-headline);
+  color: var(--primary);
+}
+.kb-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+/* 小六壬排课条 */
+.liuren-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.liuren-cell {
+  padding: 0.55rem 0.4rem;
+  text-align: center;
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+  background: var(--background);
+  font-size: 0.8125rem;
+}
+.liuren-cell.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.status-banner {
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--rounded);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 0.84rem;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+}
+.status-banner.show { display: flex; }
+
+.studio-footer {
+  max-width: 1320px;
+  margin: 0 auto var(--space-xl);
+  padding: var(--space-md) var(--space-lg) 0;
+  border-top: var(--rule-linen);
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 960px) {
+  .ziwei-workspace, .dimai-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .studio-header-inner { flex-direction: column; }
+  .ziwei-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .center-palace { grid-column: 1 / -1; grid-row: auto; order: -1; }
+  .triad-svg { display: none; }
+  .liuren-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px clamp(12px,4vw,32px);background:#efe8d8;border-bottom:1px solid #d4cdbe;font:13px/1.4 'Noto Sans SC',sans-serif;color:#565c68"><a href="lab.html" style="color:#211f19;text-decoration:none;font-weight:600">&larr; 数字基地 · 实验室</a><span>传统文化研习，仅供娱乐参考</span></div>
+
+<header class="studio-header">
+  <div class="studio-header-inner">
+    <div class="brand-block">
+      <div class="brand-kicker">紫神 · 《天纪》全息研习与推演工作台</div>
+      <h1 class="brand-title">紫神 · 紫微天纪全息仪表盘</h1>
+      <p class="brand-subtitle">以“天命占三分、地理占三分、人事占三分”为纲，融合紫微斗数十二宫、天机易经六十四卦、地脉阳宅名位与人间相法心法。</p>
+    </div>
+    <div class="header-right">
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" onclick="loadSampleCase(0)">范例：七杀朝斗</button>
+        <button type="button" class="btn btn-sm" onclick="loadSampleCase(1)">范例：日月并明</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="exportReport()">
+          <i data-lucide="download" style="width:15px;height:15px;"></i> 导出命理简报
+        </button>
+      </div>
+      <div class="seal-stamp" aria-hidden="true">天纪紫神</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar" aria-label="功能模块切换">
+  <div class="nav-inner">
+    <button type="button" class="nav-tab active" data-tab="ziwei" onclick="switchTab('ziwei')">
+      <i data-lucide="compass" style="width:16px;height:16px;"></i> 紫微斗数详批
+    </button>
+    <button type="button" class="nav-tab" data-tab="tianji" onclick="switchTab('tianji')">
+      <i data-lucide="layers" style="width:16px;height:16px;"></i> 天纪道 · 六十四卦
+    </button>
+    <button type="button" class="nav-tab" data-tab="dimai" onclick="switchTab('dimai')">
+      <i data-lucide="home" style="width:16px;height:16px;"></i> 地脉道 · 阳宅名位
+    </button>
+    <button type="button" class="nav-tab" data-tab="renjian" onclick="switchTab('renjian')">
+      <i data-lucide="eye" style="width:16px;height:16px;"></i> 人间道 · 相法心法
+    </button>
+    <button type="button" class="nav-tab" data-tab="library" onclick="switchTab('library')">
+      <i data-lucide="book-open" style="width:16px;height:16px;"></i> 典籍速查与小六壬
+    </button>
+  </div>
+</nav>
+
+<main class="page-shell">
+  <div id="status-banner" class="status-banner" role="status">
+    <span id="status-text"></span>
+    <button type="button" class="btn btn-sm" onclick="hideBanner()">知悉</button>
+  </div>
+
+  <!-- 三才总览摘要条 -->
+  <section class="trinity-strip" aria-label="三才合参总览">
+    <article class="washi-card">
+      <div class="washi-label"><span>天命 1/3 · 紫微命格</span><span id="summary-ju">木三局</span></div>
+      <div class="washi-value" id="summary-ming-title">命宫在未 · 无主星</div>
+      <div class="washi-note" id="summary-pattern-note">三方四正自动会照，点击任意宫位查看星曜庙旺与四化飞动。</div>
+    </article>
+    <article class="washi-card brass-spine">
+      <div class="washi-label"><span>地理 1/3 · 地脉名位</span><span id="summary-dimai-code">名位合参</span></div>
+      <div class="washi-value" id="summary-dimai-gua">乾为天 ䷀</div>
+      <div class="washi-note" id="summary-dimai-note">父居西北正位，长幼有序则家和万事兴。</div>
+    </article>
+    <article class="washi-card cinnabar-spine">
+      <div class="washi-label"><span>人事 1/3 · 易卦与相法</span><span id="summary-age-tag">流年推演</span></div>
+      <div class="washi-value" id="summary-gua-title">水火既济 ䷾</div>
+      <div class="washi-note" id="summary-renjian-note">地理＋人事大于天命，以果决行、趋吉避凶。</div>
+    </article>
+  </section>
+
+  <!-- 模块 1：紫微斗数智能排盘与格局详批 -->
+  <section id="tab-ziwei" class="module-section active">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">生辰录入与真太阳时校准</h2>
+        <span class="panel-sub">支持公历与农历转换、经度真太阳时校正（东经 120° 为基准，每差 1° 差 4 分钟）</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="cal-type">历法类型</label>
+          <select id="cal-type" onchange="recomputeChart()">
+            <option value="solar">公历（阳历）</option>
+            <option value="lunar">农历（阴历）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="birth-year">出生年份</label>
+          <input type="number" id="birth-year" min="1920" max="2040" value="1985" oninput="recomputeChart()">
+        </div>
+        <div class="field">
+          <label for="birth-month">出生月份</label>
+          <select id="birth-month" onchange="recomputeChart()">
+            <option value="1">1月</option><option value="2">2月</option><option value="3" selected>3月</option>
+            <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+            <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+            <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="birth-day">出生日</label>
+          <input type="number" id="birth-day" min="1" max="31" value="18" oninput="recomputeChart()">
+        </div>
+        <div class="field">
+          <label for="birth-hour">出生时刻 (0–23时)</label>
+          <input type="number" id="birth-hour" min="0" max="23" value="14" oninput="recomputeChart()">
+        </div>
+        <div class="field">
+          <label for="birth-lon">出生地经度 (°E)</label>
+          <input type="number" id="birth-lon" min="70" max="135" step="0.5" value="120" oninput="recomputeChart()">
+        </div>
+        <div class="field">
+          <label for="birth-gender">性别与阴阳</label>
+          <select id="birth-gender" onchange="recomputeChart()">
+            <option value="M">男命</option>
+            <option value="F">女命</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="target-year">推演流年年份</label>
+          <input type="number" id="target-year" min="1950" max="2080" value="2026" oninput="recomputeChart()">
+        </div>
+      </div>
+      <div id="solar-calibration-msg" class="washi-note" style="margin-top:0.75rem;"></div>
+    </div>
+
+    <div class="ziwei-workspace">
+      <!-- 十二宫四方命盘 -->
+      <div class="panel" style="padding: var(--space-md);">
+        <div class="panel-head" style="margin-bottom: var(--space-sm);">
+          <h2 class="panel-title">十二宫交互命盘</h2>
+          <span class="panel-sub">点击任一宫位，自动联动高亮“三方四正”并更新右侧详批</span>
+        </div>
+        <div class="chart-frame" id="chart-frame">
+          <svg id="triad-svg" class="triad-svg" aria-hidden="true"></svg>
+          <div class="ziwei-grid" id="ziwei-grid"></div>
+        </div>
+        <div style="margin-top: var(--space-md);">
+          <div class="washi-label" style="margin-bottom: 0.4rem;">
+            <span>十年大限时间轴（点击切换大限三方四正）</span>
+            <span id="daxian-active-label">当前大限</span>
+          </div>
+          <div class="daxian-strip" id="daxian-strip"></div>
+        </div>
+      </div>
+
+      <!-- 格局与宫位详批 -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title" id="inspector-title">命宫详批与格局判定</h2>
+          <span class="panel-sub" id="inspector-sub">三方四正综合研判</span>
+        </div>
+        <div class="detail-box">
+          <div>
+            <div class="washi-label" style="margin-bottom:0.4rem;">命盘核心格局与警示</div>
+            <div class="tag-row" id="pattern-tags"></div>
+          </div>
+          <div id="palace-detail-body" class="detail-box"></div>
+          <div class="insight-block warn">
+            <h4>流年与大限叠宫推演（<span id="liunian-year-label">2026</span> 年）</h4>
+            <p id="liunian-analysis"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 2：天纪道 · 易经六十四卦推演 -->
+  <section id="tab-tianji" class="module-section">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">《天纪》易经三盘推演（先天卦 · 后天卦 · 流年卦）</h2>
+        <span class="panel-sub">依倪师《天纪》第24集与64卦象解：阴爻管6年、阳爻管9年，合观先天定数与后天转机</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="gua-mode">推演方式</label>
+          <select id="gua-mode" onchange="updateTianjiGua()">
+            <option value="auto">依当前生辰自动起先天/后天/流年卦</option>
+            <option value="manual">手动自选重点卦象对照研习</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="manual-xiantian">先天卦速查</label>
+          <select id="manual-xiantian" onchange="onManualGuaChange()"></select>
+        </div>
+        <div class="field">
+          <label for="manual-houtian">后天卦速查</label>
+          <select id="manual-houtian" onchange="onManualGuaChange()"></select>
+        </div>
+        <div class="field">
+          <label for="manual-liunian">流年卦速查</label>
+          <select id="manual-liunian" onchange="onManualGuaChange()"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="gua-three-col" id="gua-three-col"></div>
+  </section>
+
+  <!-- 模块 3：地脉道 · 阳宅名位改运模拟器 -->
+  <section id="tab-dimai" class="module-section">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">《地脉道》阳宅名位与八卦九宫模拟器</h2>
+        <span class="panel-sub">“名 = 位”则家和，“位 = 名”则万事兴。选择家庭成员身份与所居方位，实时演算易经成卦与改运法则。</span>
+      </div>
+      <div class="form-grid" style="margin-bottom: var(--space-md);">
+        <div class="field">
+          <label for="dimai-role">选择家庭成员（外卦/名）</label>
+          <select id="dimai-role" onchange="updateDimaiSim()">
+            <option value="乾">父亲 / 男主人（乾）</option>
+            <option value="坤">母亲 / 女主人（坤）</option>
+            <option value="震">长子 / 大儿子（震）</option>
+            <option value="坎">次子 / 二儿子（坎）</option>
+            <option value="艮">三子 / 小儿子（艮）</option>
+            <option value="巽">长女 / 大女儿（巽）</option>
+            <option value="离">次女 / 二女儿（离）</option>
+            <option value="兑">三女 / 少女（兑）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dimai-room-type">居室空间属性</label>
+          <select id="dimai-room-type" onchange="updateDimaiSim()">
+            <option value="bedroom">卧室（长居睡眠定位）</option>
+            <option value="kitchen">厨房（刀象·火灶）</option>
+            <option value="living">客厅（如客·聚散）</option>
+            <option value="bath">卫生间（是非·口舌·破财）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dimai-age65">长辈年龄条件</label>
+          <select id="dimai-age65" onchange="updateDimaiSim()">
+            <option value="under65">65岁以下（正值壮年）</option>
+            <option value="over65">65岁以上（宜退休归艮）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dimai-layout">
+        <div>
+          <div class="washi-label" style="margin-bottom: 0.4rem;">
+            <span>后天八卦方位户型图（点击选择房间所在方位）</span>
+            <span>上南下北 · 左东右西（传统堪舆方位）</span>
+          </div>
+          <div class="bagua-floorplan" id="bagua-floorplan"></div>
+        </div>
+
+        <div class="detail-box">
+          <div class="washi-card" id="dimai-result-card">
+            <div class="washi-label"><span id="dimai-formula">上震下乾</span><span id="dimai-verdict-tag">名位合参</span></div>
+            <div class="washi-value" id="dimai-gua-name">雷天大壮 ䷡</div>
+            <div class="washi-note" id="dimai-summary">长子居西北父位。</div>
+          </div>
+          <div class="insight-block" id="dimai-detail-block">
+            <h4>断语与应象推演</h4>
+            <p id="dimai-detail-text"></p>
+          </div>
+          <div class="insight-block good">
+            <h4>阳宅调整与化解方案（3个月一季度转运）</h4>
+            <p id="dimai-remedy-text"></p>
+          </div>
+
+          <div>
+            <div class="washi-label" style="margin-bottom:0.4rem;">现实困境快速推演与化解处方</div>
+            <div class="tag-row">
+              <button type="button" class="btn btn-sm" onclick="applyDimaiPreset('marriage')">夫妻不和 / 孤星</button>
+              <button type="button" class="btn btn-sm" onclick="applyDimaiPreset('noson')">无子宅 / 求子</button>
+              <button type="button" class="btn btn-sm" onclick="applyDimaiPreset('lawsuit')">官非口舌不断</button>
+              <button type="button" class="btn btn-sm" onclick="applyDimaiPreset('health')">夫妻暗伤 / 病灾</button>
+            </div>
+            <p id="dimai-preset-note" class="washi-note" style="margin-top:0.5rem;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 4：人间道 · 相法印证与处世心法 -->
+  <section id="tab-renjian" class="module-section">
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">人间道 · 面相与气色印证表</h2>
+          <span class="panel-sub">以形神气色验证命盘：气色应一个节气（两周），见神清则吉、枯暗则慎</span>
+        </div>
+        <div class="detail-box" id="face-checklist"></div>
+        <div class="washi-card brass-spine" style="margin-top: var(--space-md);">
+          <div class="washi-label"><span>综合印证结果</span><span id="face-score-label">已勾选 0 项</span></div>
+          <div class="washi-value" id="face-verdict-title">请勾选观测到的体貌与气色特征</div>
+          <div class="washi-note" id="face-verdict-desc">结合命盘与阳宅交叉印证，方能断事如神而不误判。</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">处世心法与进退之道</h2>
+          <span class="panel-sub">读易不过知所进退、知存亡之始、知时机之生</span>
+        </div>
+        <div class="detail-box">
+          <div class="insight-block good">
+            <h4>晏婴观人术（识君子与小人）</h4>
+            <p><strong>人才（君子）：</strong>难进易出，不患君不从己，患志不诚也。<br><strong>庸才：</strong>易进易出。<br><strong>奴才（小人）：</strong>易进难出，但患君不从己，不患己之合理否。讲话语无伦次、手势左右摇摆、未言先笑或眼珠闪动者，需防暗计。</p>
+          </div>
+          <div class="insight-block warn">
+            <h4>戒之初与戒之盛（大限低谷与高峰应对）</h4>
+            <p>做事开始时要“戒之初”，看清天时地利与合伙人（朋友宫忌见耗星或化忌）；好运高峰时要“戒之盛”，盛极必反如既济之后授之以未济。逢四离四绝日（立春/立夏/立秋/立冬及春分/夏至/秋分/冬至前一日）人气最弱，诸事不宜。</p>
+          </div>
+          <div class="insight-block risk">
+            <h4>器量四阶与化厄之道</h4>
+            <p>大人之量能容奸邪，不能容罔慎；文人之量能容万卷，不能容一言；豪富之量能容万金，不能让一人；才人之量能谋万全，不能认一过。面对凶限（如地火明夷、泽水困、半空折翅），当借阳宅移位（一季度转运）与人事减欲守成来化解。</p>
+          </div>
+          <div class="insight-block">
+            <h4>二十四节气气色应期法则</h4>
+            <p>面现赤红枯黄，主事已发生或正应于两周内；面现青暗沉滞，主忧患将于近期第一个交节气前后显现，宜早作进退准备。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 5：典籍速查与小六壬 -->
+  <section id="tab-library" class="module-section">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">小六壬掌诀 · 即时问事速断</h2>
+        <span class="panel-sub">以左手食指、中指、无名指测单事：依当下农历月、日、时起算（大安→留连→速喜→赤口→小吉→空亡）</span>
+      </div>
+      <div class="form-grid" style="margin-bottom: var(--space-md);">
+        <div class="field">
+          <label for="lr-month">农历月数 (1–12)</label>
+          <input type="number" id="lr-month" min="1" max="12" value="10" oninput="calcXiaoLiuRen()">
+        </div>
+        <div class="field">
+          <label for="lr-day">农历日数 (1–30)</label>
+          <input type="number" id="lr-day" min="1" max="30" value="21" oninput="calcXiaoLiuRen()">
+        </div>
+        <div class="field">
+          <label for="lr-hour">时辰序号 (子1–亥12)</label>
+          <select id="lr-hour" onchange="calcXiaoLiuRen()">
+            <option value="1">1 子时 (23-01)</option><option value="2">2 丑时 (01-03)</option>
+            <option value="3">3 寅时 (03-05)</option><option value="4">4 卯时 (05-07)</option>
+            <option value="5">5 辰时 (07-09)</option><option value="6">6 巳时 (09-11)</option>
+            <option value="7">7 午时 (11-13)</option><option value="8" selected>8 未时 (13-15)</option>
+            <option value="9">9 申时 (15-17)</option><option value="10">10 酉时 (17-19)</option>
+            <option value="11">11 戌时 (19-21)</option><option value="12">12 亥时 (21-23)</option>
+          </select>
+        </div>
+      </div>
+      <div class="liuren-row" id="liuren-row"></div>
+      <p id="liuren-desc" class="washi-note" style="margin-top: var(--space-sm);"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">《天纪》核心要诀与典籍检索</h2>
+        <span class="panel-sub">涵盖十四主星、六吉六煞、十二宫疾厄经脉与阳宅堪舆要义</span>
+      </div>
+      <div class="form-grid" style="margin-bottom: var(--space-md);">
+        <div class="field">
+          <label for="kb-search">关键词检索（星曜 / 宫位 / 卦名 / 面相）</label>
+          <input type="text" id="kb-search" placeholder="例如：七杀、巨门、西北、明夷、四白眼" oninput="filterKnowledgeBase()">
+        </div>
+        <div class="field">
+          <label for="kb-cat">分类筛选</label>
+          <select id="kb-cat" onchange="filterKnowledgeBase()">
+            <option value="all">全部典籍条目</option>
+            <option value="star">紫微星曜与格局</option>
+            <option value="palace">十二宫与经脉体位</option>
+            <option value="gua">天纪易经卦诀</option>
+            <option value="dimai">地脉阳宅与风水</option>
+          </select>
+        </div>
+      </div>
+      <div class="kb-grid" id="kb-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="studio-footer">
+  <span>紫神 · 《天纪》全息研习工作台 — 基于倪海厦先生《天纪》（天机道、人间道、地脉道）学习资料与传统三合紫微排盘法则构建</span>
+  <span>学术研习与文化探讨工具 · 天命 1/3 + 地理 1/3 + 人事 1/3</span>
+</footer>
+
+<api-shim></api-shim>
+<script>
+// ========================
+// 1. 基础天文历法与常量数据
+// ========================
+const ZHI = [`子`, `丑`, `寅`, `卯`, `辰`, `巳`, `午`, `未`, `申`, `酉`, `戌`, `亥`];
+const GAN = [`甲`, `乙`, `丙`, `丁`, `戊`, `己`, `庚`, `辛`, `壬`, `癸`];
+const PALACE_NAMES = [`命宫`, `兄弟宫`, `夫妻宫`, `子女宫`, `财帛宫`, `疾厄宫`, `迁移宫`, `交友宫`, `官禄宫`, `田宅宫`, `福德宫`, `父母宫`];
+
+// 十二宫在 4x4 网格中的布局坐标 [row, col] (传统顺时针排布：左下寅，左上巳，右上申，右下亥)
+const ZHI_GRID_POS = {
+  5: [0, 0], 6: [0, 1], 7: [0, 2], 8: [0, 3], // 巳午未申
+  4: [1, 0],                       9: [1, 3], // 辰    酉
+  3: [2, 0],                      10: [2, 3], // 卯    戌
+  2: [3, 0], 1: [3, 1], 0: [3, 2], 11: [3, 3] // 寅丑子亥
+};
+
+// 宫位人体部位与经脉流注 (倪师天纪笔记)
+const PALACE_BODY_MAP = {
+  0: `生殖系统 · 胆经`, 1: `膀胱 · 肝经`, 2: `右足 · 肺经`, 3: `右肋 · 大肠经`,
+  4: `右胸 · 胃经`, 5: `右肩 · 脾经`, 6: `头部 · 心经（先天心疾）`, 7: `头部 · 小肠经`,
+  8: `左肩 · 膀胱经`, 9: `左胸 · 肾经`, 10: `左肋 · 心包经（后天心疾）`, 11: `左足 · 三焦经`
+};
+
+// 十干四化表 [禄, 权, 科, 忌]
+const SIHUA_TABLE = {
+  '甲': [`廉贞`, `破军`, `武曲`, `太阳`],
+  '乙': [`天机`, `天梁`, `紫微`, `太阴`],
+  '丙': [`天同`, `天机`, `文昌`, `廉贞`],
+  '丁': [`太阴`, `天同`, `天机`, `巨门`],
+  '戊': [`贪狼`, `太阴`, `右弼`, `天机`],
+  '己': [`武曲`, `贪狼`, `天梁`, `文曲`],
+  '庚': [`太阳`, `武曲`, `太阴`, `天同`],
+  '辛': [`巨门`, `太阳`, `文曲`, `文昌`],
+  '壬': [`天梁`, `紫微`, `左辅`, `武曲`],
+  '癸': [`破军`, `巨门`, `太阴`, `贪狼`]
+};
+
+// 十四主星庙旺表 (按地支 0子..11亥)
+const BRIGHTNESS = {
+  '紫微': [`平`,`庙`,`庙`,`旺`,`得`,`旺`,`庙`,`庙`,`旺`,`旺`,`得`,`旺`],
+  '天机': [`庙`,`陷`,`得`,`旺`,`利`,`平`,`庙`,`陷`,`得`,`旺`,`利`,`平`],
+  '太阳': [`陷`,`陷`,`旺`,`庙`,`旺`,`旺`,`庙`,`得`,`得`,`平`,`陷`,`陷`],
+  '武曲': [`旺`,`庙`,`得`,`利`,`庙`,`平`,`旺`,`庙`,`得`,`利`,`庙`,`平`],
+  '天同': [`旺`,`陷`,`利`,`平`,`平`,`庙`,`陷`,`陷`,`旺`,`平`,`平`,`庙`],
+  '廉贞': [`平`,`利`,`庙`,`平`,`利`,`陷`,`平`,`利`,`庙`,`平`,`利`,`陷`],
+  '天府': [`庙`,`庙`,`庙`,`得`,`庙`,`得`,`旺`,`庙`,`得`,`旺`,`庙`,`得`],
+  '太阴': [`庙`,`庙`,`旺`,`陷`,`陷`,`陷`,`陷`,`平`,`利`,`旺`,`旺`,`庙`],
+  '贪狼': [`旺`,`庙`,`平`,`利`,`庙`,`陷`,`旺`,`庙`,`平`,`利`,`庙`,`陷`],
+  '巨门': [`旺`,`陷`,`庙`,`庙`,`平`,`平`,`旺`,`陷`,`庙`,`庙`,`平`,`旺`],
+  '天相': [`庙`,`庙`,`庙`,`陷`,`得`,`得`,`庙`,`得`,`庙`,`陷`,`得`,`得`],
+  '天梁': [`庙`,`旺`,`庙`,`庙`,`旺`,`陷`,`庙`,`旺`,`陷`,`地`,`旺`,`陷`],
+  '七杀': [`旺`,`庙`,`庙`,`旺`,`得`,`平`,`旺`,`庙`,`庙`,`旺`,`得`,`平`],
+  '破军': [`庙`,`旺`,`得`,`陷`,`旺`,`平`,`庙`,`旺`,`得`,`陷`,`旺`,`平`]
+};
+
+// 1900-2099 简明农历数据表 (保证离线精确公农转换)
+const LUNAR_INFO = [
+  0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+  0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+  0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+  0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+  0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+  0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+  0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+  0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+  0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+  0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+  0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+  0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+  0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+  0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+  0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+  0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+  0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+  0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+  0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+  0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252
+];
+
+function leapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+function leapDays(y) { return leapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+function monthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+function lYearDays(y) {
+  let sum = 348;
+  for (let i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+  return sum + leapDays(y);
+}
+function solarToLunar(y, m, d) {
+  const baseDate = Date.UTC(1900, 0, 31);
+  const objDate = Date.UTC(y, m - 1, d);
+  let offset = Math.floor((objDate - baseDate) / 86400000);
+  if (offset < 0) return { year: y, month: m, day: d, isLeap: false };
+  let year = 1900, temp = 0;
+  for (; year < 2100 && offset > 0; year++) {
+    temp = lYearDays(year);
+    offset -= temp;
+  }
+  if (offset < 0) { offset += temp; year--; }
+  const leap = leapMonth(year);
+  let isLeap = false, month = 1;
+  for (; month < 13 && offset > 0; month++) {
+    if (leap > 0 && month === (leap + 1) && !isLeap) {
+      --month; isLeap = true; temp = leapDays(year);
+    } else {
+      temp = monthDays(year, month);
+    }
+    if (isLeap && month === (leap + 1)) isLeap = false;
+    offset -= temp;
+  }
+  if (offset === 0 && leap > 0 && month === leap + 1) {
+    if (isLeap) isLeap = false; else { isLeap = true; --month; }
+  }
+  if (offset < 0) { offset += temp; --month; }
+  const day = offset + 1;
+  // 倪海厦天纪注：闰月生人以下个月论
+  const effectiveMonth = isLeap ? (month % 12) + 1 : month;
+  return { year, month: effectiveMonth, rawMonth: month, day, isLeap };
+}
+
+// 纳音五行局表（按命宫干支索引推算）
+function getWuXingJu(ganIdx, zhiIdx) {
+  const gVal = Math.floor(ganIdx / 2) + 1; // 甲乙1 丙丁2 戊己3 庚辛4 壬癸5
+  const zPair = Math.floor(zhiIdx / 2);
+  const zVal = [1, 2, 3, 1, 2, 3][zPair]; // 子丑午未1 寅卯申酉2 辰巳戌亥3
+  let sum = gVal + zVal;
+  if (sum > 5) sum -= 5;
+  const map = { 1: { name: `木三局`, num: 3 }, 2: { name: `金四局`, num: 4 }, 3: { name: `水二局`, num: 2 }, 4: { name: `火六局`, num: 6 }, 5: { name: `土五局`, num: 5 } };
+  return map[sum];
+}
+
+// 紫微星安星位置表（按五行局 num 与农历日 day）
+function getZiweiPos(ju, day) {
+  let q = Math.floor(day / ju);
+  let r = day % ju;
+  let add = 0;
+  if (r !== 0) {
+    add = ju - r;
+    q = Math.floor((day + add) / ju);
+  }
+  let pos = (2 + q - 1) % 12; // 从寅(2)顺数
+  if (add % 2 === 1) pos = (pos - add + 12) % 12;
+  else pos = (pos + add) % 12;
+  return pos;
+}
+
+// ========================
+// 2. 《天纪》64卦核心知识库 (包含第24集与地脉道详批)
+// ========================
+const TRIGRAMS = {
+  '乾': { name: `乾`, nature: `天`, role: `父`, dir: `西北`, bits: [1,1,1], symbol: `☰` },
+  '坤': { name: `坤`, nature: `地`, role: `母`, dir: `西南`, bits: [0,0,0], symbol: `☷` },
+  '震': { name: `震`, nature: `雷`, role: `长子`, dir: `正东`, bits: [1,0,0], symbol: `☳` },
+  '巽': { name: `巽`, nature: `风`, role: `长女`, dir: `东南`, bits: [0,1,1], symbol: `☴` },
+  '坎': { name: `坎`, nature: `水`, role: `二子`, dir: `正北`, bits: [0,1,0], symbol: `☵` },
+  '离': { name: `离`, nature: `火`, role: `二女`, dir: `正南`, bits: [1,0,1], symbol: `☲` },
+  '艮': { name: `艮`, nature: `山`, role: `三子`, dir: `东北`, bits: [0,0,1], symbol: `☶` },
+  '兑': { name: `兑`, nature: `泽`, role: `三女`, dir: `正西`, bits: [1,1,0], symbol: `☱` }
+};
+
+// 精选《天纪》第24集与64卦核心详批数据
+const GUA_DB = [
+  { key:`乾-乾`, name:`乾为天`, glyph:`䷀`, upper:`乾`, lower:`乾`,
+    career:`官人平步青云、越级晋升；商人财多禄丰，当机立断，成就不可限量。`,
+    marriage:`对家人有强烈责任心，为良夫贤父，须正名位、持之以恒。`,
+    health:`天性刚健，宜防过劳，无欲则刚，知所进退。`,
+    omen:`【天纪谶相】六阳爻各管九年（共54年）。始终如一不轻易离位者必成大器。` },
+  { key:`坤-坤`, name:`坤为地`, glyph:`䷁`, upper:`坤`, lower:`坤`,
+    career:`女中强人，官家掌权、商人赚钱易如反掌；公司以母名作负责人大利。`,
+    marriage:`已婚妇人独居西南，主婚姻破散、孤军奋战，到老易孤单，宜改位合泰。`,
+    health:`六阴爻各管六年（共36年），积劳成疾宜舒心气。`,
+    omen:`【天纪谶相】厚德载物，含章之美，切忌过度孤僻执拗。` },
+  { key:`坎-震`, name:`水雷屯`, glyph:`䷂`, upper:`坎`, lower:`震`,
+    career:`二子越位居长子东宫，事业才智超越长子；初涉险阻而有动象，宜先守后发。`,
+    marriage:`比同年生人早婚两年；肖牛者受妻摆布，肖狗或狄姓尤防早夭大凶。`,
+    health:`逢狗年加凶，宜护肝胆筋脉与足部。`,
+    omen:`【天纪谶相】二子须同住一屋且均未婚方成格，宜以名位调正。` },
+  { key:`乾-坎`, name:`天水讼`, glyph:`䷅`, upper:`乾`, lower:`坎`,
+    career:`父居二子正北位，官人升官慢五年，商人财禄不进；唯利律师、法官与司法界。`,
+    marriage:`婚姻主破、易诉讼离婚；专业人士（医生、会计师）极易卷入官非。`,
+    health:`水险压顶，肾水与心火不交，易生暗疾焦虑。`,
+    omen:`【天纪谶相】不可行险贪念，逢讼宜止，速将父亲迁回西北乾位。` },
+  { key:`坤-乾`, name:`地天泰`, glyph:`䷊`, upper:`坤`, lower:`乾`,
+    career:`公私两利，进退有据，受人重用，心想事成。`,
+    marriage:`夫妻同住西北角最佳（新婚夜即住），感情深厚，一世夫妻白首到老。`,
+    health:`平安到老，一生无大病。`,
+    omen:`【天纪谶相】三阴十八年、三阳二十七年（共45年）。天地交泰，阳宅第一大吉格。` },
+  { key:`乾-坤`, name:`天地否`, glyph:`䷋`, upper:`乾`, lower:`坤`,
+    career:`父居母亲西南位，诸事不顺、升迁不成、劳而无功，商机阻滞。`,
+    marriage:`妻盛夫衰，主婚事凶，或独得女儿，个性刚强易得罪人。`,
+    health:`气血上下不交，防脾胃与胸闷旧疾。`,
+    omen:`【天纪谶相】自以为是反招损，宜迅速归位乾西北。` },
+  { key:`乾-离`, name:`天火同人`, glyph:`䷌`, upper:`乾`, lower:`离`,
+    career:`已婚男唯一发科甲之卦！考试金榜题名，文武皆升，商人需二人合伙方成大器。`,
+    marriage:`独不利妻（妻成明夷卦），夫妻同住正南必主妻有暗伤血光，须让妻睡西北。`,
+    health:`睡时脚朝文昌、文曲、天钺、天魁方位助科甲；防心血目疾。`,
+    omen:`【天纪谶相】夫如日中天而妻病灾不断者，必犯此局。` },
+  { key:`震-乾`, name:`雷天大壮`, glyph:`䷡`, upper:`震`, lower:`乾`,
+    career:`长子未婚居西北父位，性刚独立，自由业可为一方之主、声名远播。`,
+    marriage:`越居父位，不婚为吉；若婚配属兔、猴、羊/犬者，常不足三月婚破。`,
+    health:`性刚易怒，居此切忌超过三个月，宜见好就收归正东。`,
+    omen:`【天纪谶相】壮而逾矩，越俎代庖之象。` },
+  { key:`坤-离`, name:`地火明夷`, glyph:`䷣`, upper:`坤`, lower:`离`,
+    career:`破财且诸事不顺，易受小人谗言、招人暗害。`,
+    marriage:`母亲居正南卧房极凶，夫欲救妻而力不足，唯属虎之人可平安度过。`,
+    health:`必有隐疾难言，一旦见血光必终致大凶。`,
+    omen:`【天纪谶相】遇此局必力求变局救之，改回西北或西南，功德无量。` },
+  { key:`坎-巽`, name:`水风井`, glyph:`䷯`, upper:`坎`, lower:`巽`,
+    career:`先天唯官是贵、财来财去；后天宜安身勿动、守道无亏（公务员、教师稳守），流年先成后破。`,
+    marriage:`后天夫留妻不留（太太易生惊险）；先天遇女则吉，女命得此卦极佳。`,
+    health:`先天大限防四十关口，流年逢水风井病危之时必有贵人助，宜以阳宅与中医调理化解。`,
+    omen:`【天纪第24集实录】逢“申”年尤凶（井卦最怕申年），谨记“八头九口”（朱/八头牛）之象。` },
+  { key:`兑-离`, name:`泽火革`, glyph:`䷰`, upper:`兑`, lower:`离`,
+    career:`先天百里侯得印信（县长之任），逢虎逢兔更上一层（可至市长）；流年升职外调掌权，求财不利利求官。`,
+    marriage:`后天夫妻吉，运转四方随心意；先天兄弟二人发一人、一人或有障碍夭折。`,
+    health:`三上有四点（不可黑心为己），防口腹与“螣蛇纹入口”之饿象。`,
+    omen:`【天纪第24集实录】逢虎、逢兔或姓王者为大贵人，切忌黑心徇私，当效张仲景做人民之活佛。` },
+  { key:`巽-兑`, name:`风泽中孚`, glyph:`䷼`, upper:`巽`, lower:`兑`,
+    career:`读书当官极佳，后天“望子成龙上文书”中儿子科甲，做官者宜“舍禄求官”为上策，流年科甲大旺而财路受限。`,
+    marriage:`先天成于财货亦凶于财货（因利结合终因利争执分手）；流年喜出望外、双喜临门。`,
+    health:`有一个儿子在旁但易带是非；流年财禄受绳索限制，防子女劫财。`,
+    omen:`【天纪第24集实录】夫妻本是前世缘，何必为财生争执；鹿有绳缚之象，防小人劫财。` },
+  { key:`震-艮`, name:`雷山小过`, glyph:`䷽`, upper:`震`, lower:`艮`,
+    career:`先天父母双全、祖业宏大、家境殷实，必由次女成格掌家或独负重任。`,
+    marriage:`婚事多主从头重来（先离后再婚，重逢良缘得喜）。`,
+    health:`小过可小事不可大事，宜戒骄躁、防跌扑筋骨损伤。`,
+    omen:`【天纪第24集实录】一父一母象中有“二女成格”之兆，婚姻宜破而后立。` },
+  { key:`坎-离`, name:`水火既济`, glyph:`䷾`, upper:`坎`, lower:`离`,
+    career:`后天得贵人助、求财大吉、求官得禄命，平步青云遂己志，智慧发挥至极；流年禄命至而当官迁调外地（驿马动）。`,
+    marriage:`先天男命有子女而偏多女少男；流年夫妻和睦，唯防妻有病灾。`,
+    health:`吉中小凶，有一点不完美；流年防盗窃与微恙。`,
+    omen:`【天纪第24集实录】“一人二水可解灾”，戌亥之年既济成格，一念之间莫忘“几与机”之辨。` },
+  { key:`离-坎`, name:`火水未济`, glyph:`䷿`, upper:`离`, lower:`坎`,
+    career:`先天主走45年，一生武官大利、乱世发迹，余不利；后天居无定所、凡事缺临门一脚，守正财可安稳至退休；流年事多壅滞，力争反招是非。`,
+    marriage:`先天婚事难成，夫妇不和争执至兵戎相见，唯生女为贵；流年婚事不利。`,
+    health:`忧中见喜之课，谨防小人暗算与心肾水火不交之疾。`,
+    omen:`【天纪第24集实录】“虎王之人受桎梏，卯卓宋高得利人”，高台倾覆需戒慎，如虎坐楼梯旁之象。` },
+  { key:`巽-巽`, name:`巽为风`, glyph:`䷸`, upper:`巽`, lower:`巽`,
+    career:`未婚女住东南角大吉！科甲兴旺、考试必中、逢凶化吉。`,
+    marriage:`必能嫁得良婿，逢红鸾即动，性情稳定。`,
+    health:`健康平安，处忧不惊。`,
+    omen:`【地脉道极力推荐】倪师最常劝未婚女子居住之大吉宅位。` }
+];
+
+// 自动补全任意上下卦组合的通用生成逻辑（确保 8x8=64 卦全覆盖）
+function getGuaDetail(upperName, lowerName) {
+  const key = `${upperName}-${lowerName}`;
+  const exact = GUA_DB.find(g => g.key === key);
+  if (exact) return exact;
+  const u = TRIGRAMS[upperName] || TRIGRAMS['乾'];
+  const l = TRIGRAMS[lowerName] || TRIGRAMS['坤'];
+  const titleMap = {
+    '巽-坤':`风地观`, '坤-巽':`地风升`, '离-乾':`火天大有`, '乾-巽':`天风姤`,
+    '兑-乾':`泽天夬`, '巽-乾':`风天小畜`, '乾-兑':`天泽履`, '坤-坎':`地水师`,
+    '坎-坤':`水地比`, '艮-坎':`山水蒙`, '坎-乾':`水天需`, '离-离':`离为火`,
+    '坎-坎':`坎为水`, '震-震':`震为雷`, '艮-艮':`艮为山`, '兑-兑':`兑为泽`,
+    '艮-乾':`山天大畜`, '乾-艮':`天山遁`, '巽-离':`风火家人`, '离-坤':`火地晋`,
+    '坤-艮':`地山谦`, '震-坤':`雷地豫`, '兑-震':`泽雷随`, '艮-巽':`山风蛊`,
+    '坤-兑':`地泽临`, '离-震':`火雷噬嗑`, '艮-离':`山火贲`, '艮-坤':`山地剥`,
+    '坤-震':`地雷复`, '乾-震':`天雷无妄`, '艮-震':`山雷颐`, '兑-巽':`泽风大过`,
+    '兑-艮':`泽山咸`, '震-巽':`雷风恒`, '离-兑':`火泽睽`, '坎-艮':`水山蹇`,
+    '震-坎':`雷水解`, '艮-兑':`山泽损`, '巽-震':`风雷益`, '兑-坤':`泽地萃`,
+    '兑-坎':`泽水困`, '离-巽':`火风鼎`, '巽-艮':`风山渐`, '震-兑':`雷泽归妹`,
+    '震-离':`雷火丰`, '离-艮':`火山旅`, '巽-坎':`风水涣`, '坎-兑':`水泽节`
+  };
+  const gName = titleMap[key] || `${u.nature}${l.nature}卦`;
+  const yangCount = [...u.bits, ...l.bits].filter(b => b === 1).length;
+  const years = yangCount * 9 + (6 - yangCount) * 6;
+  const isRightPos = (upperName === lowerName);
+  return {
+    key,
+    name: gName,
+    glyph: `${u.symbol}/${l.symbol}`,
+    upper: upperName,
+    lower: lowerName,
+    career: isRightPos
+      ? `${u.role}归本位，各安其分、各得其所，正业平稳，考运与专长得以发挥。`
+      : `上${u.name}（${u.role}）居下${l.name}（${l.dir}方${l.role}位），主有越位或代职之象，宜依名位生克审慎进退。`,
+    marriage: isRightPos
+      ? `各守正位，若为未婚子女安居本宫，须注意适龄后及时配婚成家。`
+      : `身份与居室方位错位，婚姻易有延迟、异地或权责颠倒之像，当以《地脉道》调位为先。`,
+    health: `阳爻${yangCount}位、阴爻${6-yangCount}位（先天象数管${years}年）。关注上卦（${u.nature}）与下卦（${l.nature}）所对应脏腑平衡。`,
+    omen: `【天纪卦象推演】上${u.nature}下${l.nature}，观象玩辞：知存亡之始，不逾本分则无咎。`
+  };
+}
+
+// ========================
+// 3. 全局状态与持久化
+// ========================
+let APP_STATE = {
+  activeTab: `ziwei`,
+  calType: `solar`,
+  year: 1985,
+  month: 3,
+  day: 18,
+  hour: 14,
+  lon: 120,
+  gender: `M`,
+  targetYear: 2026,
+  selectedZhi: 7,
+  selectedDaxianIdx: 0,
+  guaMode: `auto`,
+  manualXt: `坎-巽`,
+  manualHt: `兑-离`,
+  manualLn: `坎-离`,
+  dimaiRole: `乾`,
+  dimaiDir: `乾`,
+  dimaiRoomType: `bedroom`,
+  dimaiAge65: `under65`,
+  faceChecks: [],
+  lrMonth: 10,
+  lrDay: 21,
+  lrHour: 8
+};
+
+let CURRENT_CHART = null;
+
+function showBanner(msg) {
+  const el = document.getElementById('status-banner');
+  const txt = document.getElementById('status-text');
+  if (!el || !txt) return;
+  txt.textContent = msg;
+  el.classList.add('show');
+}
+function hideBanner() {
+  const el = document.getElementById('status-banner');
+  if (el) el.classList.remove('show');
+}
+
+async function persistState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      await window.notebookAppApi.setAppState(APP_STATE);
+    }
+  } catch (e) { /* 静默处理 */ }
+}
+
+// ========================
+// 4. 紫微斗数核心排盘与详批引擎
+// ========================
+function buildZiweiChart(params) {
+  const { calType, year, month, day, hour, lon, gender, targetYear } = params;
+  // 真太阳时校正（120°E基准，每度4分钟）
+  const offsetMin = Math.round((lon - 120) * 4);
+  const totalMin = hour * 60 + offsetMin;
+  let adjHour = Math.floor(((totalMin % 1440) + 1440) % 1440 / 60);
+  let dayDelta = 0;
+  if (totalMin < 0) dayDelta = -1;
+  if (totalMin >= 1440) dayDelta = 1;
+
+  // 晚子时 23:00-23:59 按前日算（按天纪注：23-24为晚子，0-1为早子）
+  let calcDay = day + dayDelta;
+  if (calcDay < 1) calcDay = 1;
+  if (calcDay > 31) calcDay = 31;
+
+  let lunar;
+  if (calType === `solar`) {
+    lunar = solarToLunar(year, month, calcDay);
+  } else {
+    lunar = { year, month, rawMonth: month, day: calcDay, isLeap: false };
+  }
+
+  // 时支索引 (23-1=0子, 1-3=1丑 ...)
+  const hourZhi = Math.floor((adjHour + 1) / 2) % 12;
+  // 生年干支
+  const yearGanIdx = (lunar.year - 4 + 1200) % 10;
+  const yearZhiIdx = (lunar.year - 4 + 1200) % 12;
+  const yearGan = GAN[yearGanIdx];
+  const isYangYear = yearGanIdx % 2 === 0;
+  const isYangMaleOrYinFemale = (isYangYear && gender === `M`) || (!isYangYear && gender === `F`);
+
+  // 命宫地支：寅(2)起正月顺数生月，再从该宫起子时逆数生时
+  const mingZhi = (2 + (lunar.month - 1) - hourZhi + 24) % 12;
+  // 身宫地支：寅(2)起正月顺数生月，再顺数生时
+  const shenZhi = (2 + (lunar.month - 1) + hourZhi) % 12;
+
+  // 五虎遁推十二宫天干：甲己丙作首，乙庚戊为头...
+  const yinGanStart = ((yearGanIdx % 5) * 2 + 2) % 10;
+  const palaceGans = Array.from({ length: 12 }, (_, z) => {
+    const stepFromYin = (z - 2 + 12) % 12;
+    return GAN[(yinGanStart + stepFromYin) % 10];
+  });
+  const palaceGanIdxArr = Array.from({ length: 12 }, (_, z) => {
+    const stepFromYin = (z - 2 + 12) % 12;
+    return (yinGanStart + stepFromYin) % 10;
+  });
+
+  // 命宫五行局
+  const ju = getWuXingJu(palaceGanIdxArr[mingZhi], mingZhi);
+
+  // 安十四主星
+  const ziweiPos = getZiweiPos(ju.num, lunar.day);
+  const tianfuPos = (12 - ziweiPos + 4) % 12; // 紫微与天府寅申对宫镜像 (寅2<->寅2, 卯3<->丑1...)
+
+  const palaces = Array.from({ length: 12 }, (_, z) => {
+    // 逆排十二宫名称
+    const pIdx = (mingZhi - z + 12) % 12;
+    return {
+      zhiIdx: z,
+      zhi: ZHI[z],
+      gan: palaceGans[z],
+      name: PALACE_NAMES[pIdx],
+      isMing: z === mingZhi,
+      isShen: z === shenZhi,
+      majors: [],
+      minors: [],
+      shas: [],
+      sihua: [],
+      daxian: ``
+    };
+  });
+
+  function addMajor(z, name) {
+    const pos = ((z % 12) + 12) % 12;
+    palaces[pos].majors.push({ name, bright: BRIGHTNESS[name][pos] });
+  }
+  // 紫微星系逆行：紫微、天机(-1)、太阳(-3)、武曲(-4)、天同(-5)、廉贞(-8)
+  addMajor(ziweiPos, `紫微`);
+  addMajor(ziweiPos - 1, `天机`);
+  addMajor(ziweiPos - 3, `太阳`);
+  addMajor(ziweiPos - 4, `武曲`);
+  addMajor(ziweiPos - 5, `天同`);
+  addMajor(ziweiPos - 8, `廉贞`);
+
+  // 天府星系顺行：天府、太阴(+1)、贪狼(+2)、巨门(+3)、天相(+4)、天梁(+5)、七杀(+6)、破军(+10)
+  addMajor(tianfuPos, `天府`);
+  addMajor(tianfuPos + 1, `太阴`);
+  addMajor(tianfuPos + 2, `贪狼`);
+  addMajor(tianfuPos + 3, `巨门`);
+  addMajor(tianfuPos + 4, `天相`);
+  addMajor(tianfuPos + 5, `天梁`);
+  addMajor(tianfuPos + 6, `七杀`);
+  addMajor(tianfuPos + 10, `破军`);
+
+  // 六吉星：左辅(辰顺月)、右弼(戌逆月)、文昌(戌逆时)、文曲(辰顺时)
+  const zuofu = (4 + lunar.month - 1) % 12;
+  const youbi = (10 - (lunar.month - 1) + 12) % 12;
+  const wenchang = (10 - hourZhi + 12) % 12;
+  const wenqu = (4 + hourZhi) % 12;
+  palaces[zuofu].minors.push(`左辅`);
+  palaces[youbi].minors.push(`右弼`);
+  palaces[wenchang].minors.push(`文昌`);
+  palaces[wenqu].minors.push(`文曲`);
+
+  // 天魁天钺（按生年干）
+  const kuiYueMap = {
+    '甲':[1,7], '戊':[1,7], '庚':[1,7], '乙':[0,8], '己':[0,8],
+    '丙':[11,9], '丁':[11,9], '辛':[6,2], '壬':[3,5], '癸':[3,5]
+  };
+  const [kuiPos, yuePos] = kuiYueMap[yearGan];
+  palaces[kuiPos].minors.push(`天魁`);
+  palaces[yuePos].minors.push(`天钺`);
+
+  // 禄存与擎羊陀罗
+  const lucunMap = { '甲':2, '乙':3, '丙':5, '丁':6, '戊':5, '己':6, '庚':8, '辛':9, '壬':11, '癸':0 };
+  const lucunPos = lucunMap[yearGan];
+  palaces[lucunPos].minors.push(`禄存`);
+  palaces[(lucunPos + 1) % 12].shas.push(`擎羊`);
+  palaces[(lucunPos + 11) % 12].shas.push(`陀罗`);
+
+  // 火星铃星与天空地劫
+  const huoBase = [2, 3, 1, 9][yearZhiIdx % 4];
+  const lingBase = [10, 10, 3, 10][yearZhiIdx % 4];
+  palaces[(huoBase + hourZhi) % 12].shas.push(`火星`);
+  palaces[(lingBase + hourZhi) % 12].shas.push(`铃星`);
+  palaces[(11 - hourZhi + 12) % 12].shas.push(`地空`);
+  palaces[(11 + hourZhi) % 12].shas.push(`地劫`);
+
+  // 红鸾天喜（卯起子年逆行）
+  const hongluan = (3 - yearZhiIdx + 12) % 12;
+  palaces[hongluan].minors.push(`红鸾`);
+  palaces[(hongluan + 6) % 12].minors.push(`天喜`);
+
+  // 天马（申子辰在寅，寅午戌在申，巳酉丑在亥，亥卯未在巳）
+  const tianmaMap = [2, 11, 8, 5];
+  palaces[tianmaMap[yearZhiIdx % 4]].minors.push(`天马`);
+
+  // 四化标注
+  const sihuaStars = SIHUA_TABLE[yearGan];
+  const sihuaLabels = [`化禄`, `化权`, `化科`, `化忌`];
+  palaces.forEach(p => {
+    p.majors.forEach(m => {
+      const idx = sihuaStars.indexOf(m.name);
+      if (idx !== -1) m.sihua = sihuaLabels[idx];
+    });
+    p.minors.forEach((mn, i) => {
+      const idx = sihuaStars.indexOf(mn);
+      if (idx !== -1) p.sihua.push(`${mn}${sihuaLabels[idx]}`);
+    });
+  });
+
+  // 十年大限（阳男阴女顺，阴男阳女逆）
+  const daxianList = [];
+  for (let i = 0; i < 12; i++) {
+    const startAge = ju.num + i * 10;
+    const endAge = startAge + 9;
+    const z = isYangMaleOrYinFemale ? (mingZhi + i) % 12 : (mingZhi - i + 12) % 12;
+    palaces[z].daxian = `${startAge}-${endAge}`;
+    daxianList.push({ idx: i, zhiIdx: z, label: `${startAge}-${endAge}岁`, palaceName: palaces[z].name, startAge, endAge });
+  }
+
+  // 流年与虚岁推算
+  const nominalAge = Math.max(1, targetYear - lunar.year + 1);
+  const targetYearZhiIdx = (targetYear - 4 + 1200) % 12;
+  const activeDaxian = daxianList.find(d => nominalAge >= d.startAge && nominalAge <= d.endAge) || daxianList[0];
+
+  // 识别格局
+  const patterns = detectPatterns(palaces, mingZhi, shenZhi);
+
+  return {
+    params, lunar, adjHour, offsetMin, hourZhi,
+    yearGan, yearZhi: ZHI[yearZhiIdx], yearZhiIdx,
+    isYangMaleOrYinFemale, ju, mingZhi, shenZhi,
+    palaces, daxianList, nominalAge, targetYearZhiIdx, activeDaxian, patterns
+  };
+}
+
+// 三方四正索引：本宫、对宫(+6)、三合(+4, +8)
+function getTriadIndices(z) {
+  return [z, (z + 6) % 12, (z + 4) % 12, (z + 8) % 12];
+}
+
+function detectPatterns(palaces, mingZhi, shenZhi) {
+  const tags = [];
+  const triad = getTriadIndices(mingZhi);
+  const triadStars = triad.flatMap(idx => palaces[idx].majors.map(m => m.name));
+  const mingStars = palaces[mingZhi].majors.map(m => m.name);
+  const triadAll = triad.flatMap(idx => [...palaces[idx].majors.map(m=>m.name), ...palaces[idx].minors, ...palaces[idx].shas]);
+
+  if (mingStars.length === 0) tags.push({ text: `命无主星（借对宫星曜参断）`, type: `warn` });
+  if (triadStars.includes(`七杀`) && triadStars.includes(`破军`) && triadStars.includes(`贪狼`)) {
+    tags.push({ text: `杀破狼格局（宜军警武职/创业开拓）`, type: `good` });
+  }
+  if (mingStars.includes(`紫微`) && mingStars.includes(`天府`) && (mingZhi === 2 || mingZhi === 8)) {
+    tags.push({ text: `紫府坐垣（位列三台，爵禄荣昌）`, type: `good` });
+  }
+  if (mingStars.includes(`七杀`) && (mingZhi === 2 || mingZhi === 8)) {
+    tags.push({ text: `七杀朝斗（将星入命，威震一方）`, type: `good` });
+  }
+  if (triadStars.includes(`天机`) && triadStars.includes(`太阴`) && triadStars.includes(`天同`) && triadStars.includes(`天梁`)) {
+    tags.push({ text: `机月同梁（公职参谋、稳健辅佐之才）`, type: `good` });
+  }
+  if (triadStars.includes(`太阳`) && triadStars.includes(`巨门`)) {
+    const sunP = palaces.find(p => p.majors.some(m => m.name === `太阳`));
+    const isBright = sunP && sunP.majors.find(m=>m.name===`太阳`).bright.match(/庙|旺/);
+    tags.push({ text: isBright ? `巨日格正格（经商大富、口才卓绝）` : `巨日落陷（喜怒无常、防偏房或反复）`, type: isBright ? `good` : `warn` });
+  }
+  if (palaces[mingZhi].shas.includes(`地劫`) || palaces[mingZhi].shas.includes(`地空`)) {
+    tags.push({ text: `命宫独守空劫（防半途折耗，宜先修心再求财）`, type: `risk` });
+  }
+  const taiyang = palaces.find(p => p.majors.some(m => m.name === `太阳`));
+  const taiyin = palaces.find(p => p.majors.some(m => m.name === `太阴`));
+  if (taiyang && taiyin) {
+    const sunB = taiyang.majors.find(m=>m.name===`太阳`).bright;
+    const moonB = taiyin.majors.find(m=>m.name===`太阴`).bright;
+    if ((sunB === `庙` || sunB === `旺`) && (moonB === `庙` || moonB === `旺`)) {
+      tags.push({ text: `日月并明（主一世荣华、得贵人扶助）`, type: `good` });
+    } else if (sunB === `陷` && moonB === `陷`) {
+      tags.push({ text: `日月反背（早年辛劳、六亲少靠、晚成之象）`, type: `warn` });
+    }
+  }
+  if (triadAll.includes(`文昌`) && triadAll.includes(`文曲`) && (triadAll.includes(`天魁`) || triadAll.includes(`天钺`))) {
+    tags.push({ text: `昌曲魁钺会照（读书奇才、科甲高中）`, type: `good` });
+  }
+  const fude = palaces[(mingZhi + 2) % 12];
+  if (fude && (fude.majors.some(m=>m.sihua===`化忌`) || fude.shas.length >= 2)) {
+    tags.push({ text: `福德宫见煞/忌（注意阳宅西北西南位防夫妻生离）`, type: `risk` });
+  }
+  if (tags.length === 0) tags.push({ text: `平稳常格（重在三方四正流年转化）`, type: `good` });
+  return tags;
+}
+
+// 渲染命盘网格与SVG连线
+function renderZiweiGrid(chart) {
+  const grid = document.getElementById('ziwei-grid');
+  if (!grid) return;
+
+  const selectedZ = APP_STATE.selectedZhi;
+  const triadSet = new Set(getTriadIndices(selectedZ));
+
+  let html = ``;
+  // 先生成 12 个宫格
+  chart.palaces.forEach(p => {
+    const [r, c] = ZHI_GRID_POS[p.zhiIdx];
+    const isSel = p.zhiIdx === selectedZ;
+    const isTriad = triadSet.has(p.zhiIdx);
+    const cls = [`palace-cell`];
+    if (isTriad) cls.push(`is-triad`);
+    if (isSel) cls.push(`is-selected`);
+    if (p.isMing) cls.push(`is-ming`);
+
+    const majorHtml = p.majors.length
+      ? p.majors.map(m => {
+          const bCls = m.bright === `庙` ? `miao` : (m.bright === `旺` ? `wang` : (m.bright === `陷` ? `xian` : ``));
+          const shCls = m.sihua === `化禄` ? `lu` : (m.sihua === `化权` ? `quan` : (m.sihua === `化科` ? `ke` : `ji`));
+          return `<span class="star-major">${m.name}<span class="star-bright ${bCls}">${m.bright}</span>${m.sihua ? `<span class="sihua-tag ${shCls}">${m.sihua.slice(1)}</span>` : ``}</span>`;
+        }).join(``)
+      : `<span class="star-minor">（本宫无主星）</span>`;
+
+    const minorHtml = p.minors.map(s => `<span class="star-minor">${s}</span>`).join(` `);
+    const shaHtml = p.shas.map(s => `<span class="star-sha">${s}</span>`).join(` `);
+
+    html += `
+      <button type="button" class="${cls.join(` `)}" data-zhi="${p.zhiIdx}"
+        style="grid-row:${r + 1}; grid-column:${c + 1};"
+        onclick="selectPalace(${p.zhiIdx})">
+        <div class="palace-top">
+          <div class="stars-group">${majorHtml}</div>
+        </div>
+        <div class="stars-group">${minorHtml} ${shaHtml}</div>
+        <div class="palace-bottom">
+          <span class="palace-name">${p.name}${p.isShen ? `<span class="badge-shen">身</span>` : ``}</span>
+          <span class="palace-meta">${p.gan}${p.zhi} · ${p.daxian}</span>
+        </div>
+      </button>`;
+  });
+
+  // 中宫摘要
+  const mingP = chart.palaces[chart.mingZhi];
+  const shenP = chart.palaces[chart.shenZhi];
+  const dirLabel = chart.isYangMaleOrYinFemale ? `顺行大限` : `逆行大限`;
+  html += `
+    <div class="center-palace">
+      <div class="center-head">
+        <div>
+          <div class="center-title">${chart.yearGan}${chart.yearZhi}年 · ${chart.ju.name}</div>
+          <div class="washi-note">${chart.params.gender === `M` ? `乾造（男）` : `坤造（女）`} · ${dirLabel}</div>
+        </div>
+        <span class="tag">${chart.nominalAge} 虚岁</span>
+      </div>
+      <div class="center-grid">
+        <div class="center-item"><span>农历生辰：</span><strong>${chart.lunar.year}年${chart.lunar.month}月${chart.lunar.day}日 ${ZHI[chart.hourZhi]}时</strong></div>
+        <div class="center-item"><span>四化飞星：</span><strong>${SIHUA_TABLE[chart.yearGan].map((s,i)=>s+[`禄`,`权`,`科`,`忌`][i]).join(` `)}</strong></div>
+        <div class="center-item"><span>命宫定位：</span><strong>${mingP.gan}${mingP.zhi}（${mingP.majors.map(m=>m.name).join(` `) || `借对宫`}）</strong></div>
+        <div class="center-item"><span>身宫落点：</span><strong>${shenP.gan}${shenP.zhi}（${shenP.name}）</strong></div>
+        <div class="center-item"><span>当前大限：</span><strong>${chart.activeDaxian.label}（${chart.activeDaxian.palaceName}）</strong></div>
+        <div class="center-item"><span>推演流年：</span><strong>${chart.params.targetYear} 年（小流年落 ${ZHI[chart.targetYearZhiIdx]}）</strong></div>
+      </div>
+      <div class="washi-note">※ 三方四正已使用儒雅藏蓝框线联动标注，点击任一宫位即可切换三合视域。</div>
+    </div>`;
+
+  grid.innerHTML = html;
+  requestAnimationFrame(() => drawTriadLines(selectedZ));
+}
+
+function drawTriadLines(selectedZ) {
+  const svg = document.getElementById('triad-svg');
+  const frame = document.getElementById('chart-frame');
+  if (!svg || !frame) return;
+  const fRect = frame.getBoundingClientRect();
+  if (fRect.width < 10) return;
+
+  const indices = getTriadIndices(selectedZ);
+  const pts = indices.map(z => {
+    const el = frame.querySelector(`[data-zhi="${z}"]`);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left - fRect.left + r.width / 2, y: r.top - fRect.top + r.height / 2 };
+  }).filter(Boolean);
+
+  if (pts.length < 4) { svg.innerHTML = ``; return; }
+  const [p0, pOpp, pSan1, pSan2] = pts;
+  svg.setAttribute(`viewBox`, `0 0 ${fRect.width} ${fRect.height}`);
+  svg.innerHTML = `
+    <line x1="${p0.x}" y1="${p0.y}" x2="${pOpp.x}" y2="${pOpp.y}" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.65"/>
+    <polygon points="${p0.x},${p0.y} ${pSan1.x},${pSan1.y} ${pSan2.x},${pSan2.y}" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.5"/>
+    <circle cx="${p0.x}" cy="${p0.y}" r="4" fill="var(--primary)"/>
+  `;
+}
+
+function renderDaxianStrip(chart) {
+  const strip = document.getElementById('daxian-strip');
+  const lbl = document.getElementById('daxian-active-label');
+  if (!strip) return;
+  strip.innerHTML = chart.daxianList.map(d => `
+    <button type="button" class="daxian-btn ${d.zhiIdx === APP_STATE.selectedZhi ? `active` : ``}"
+      onclick="selectDaxian(${d.idx}, ${d.zhiIdx})">
+      <strong>${d.startAge}-${d.endAge}</strong>
+      <span>${d.palaceName.replace(`宫`,``)}</span>
+    </button>
+  `).join(``);
+  if (lbl) lbl.textContent = `虚岁 ${chart.nominalAge} · 当前行 ${chart.activeDaxian.label} ${chart.activeDaxian.palaceName}`;
+}
+
+function renderInspector(chart) {
+  const p = chart.palaces[APP_STATE.selectedZhi];
+  const opp = chart.palaces[(APP_STATE.selectedZhi + 6) % 12];
+  const san1 = chart.palaces[(APP_STATE.selectedZhi + 4) % 12];
+  const san2 = chart.palaces[(APP_STATE.selectedZhi + 8) % 12];
+
+  const titleEl = document.getElementById('inspector-title');
+  const subEl = document.getElementById('inspector-sub');
+  const tagsEl = document.getElementById('pattern-tags');
+  const bodyEl = document.getElementById('palace-detail-body');
+  const lnYearEl = document.getElementById('liunian-year-label');
+  const lnTextEl = document.getElementById('liunian-analysis');
+
+  if (titleEl) titleEl.textContent = `${p.name}（${p.gan}${p.zhi}）详批`;
+  if (subEl) subEl.textContent = `大限 ${p.daxian} 岁 · 对宫 ${opp.name}（${opp.gan}${opp.zhi}）· 人体对应：${PALACE_BODY_MAP[p.zhiIdx]}`;
+  if (tagsEl) {
+    tagsEl.innerHTML = chart.patterns.map(t => `<span class="tag ${t.type}">${t.text}</span>`).join(``);
+  }
+
+  // 生成倪师《天纪》口径宫位断语
+  const stars = p.majors.length ? p.majors : opp.majors;
+  const borrowNote = p.majors.length ? `` : `本宫无主星，依天纪法则借对宫【${opp.name}】主星（${opp.majors.map(m=>m.name).join(`、`)}）入用，性情与运势受外环境牵动较大。`;
+  const starComments = stars.map(m => getStarPalaceNote(m, p.name, chart.params.gender)).join(` `);
+  const minorNote = p.minors.length ? `吉星辅曜：见【${p.minors.join(`、`)}】。${p.minors.includes(`文昌`)||p.minors.includes(`文曲`) ? `利读书才艺与科甲。` : ``}${p.minors.includes(`天马`) ? `主驿马奔波或异地得财。` : ``}` : `本宫未见六吉辅星，全赖三合宫（${san1.name}、${san2.name}）助力。`;
+  const shaNote = p.shas.length ? `煞星警示：见【${p.shas.join(`、`)}】。若星曜落陷须防吉处藏凶，宜以地脉阳宅调位避之。` : `本宫无六煞直冲，气场相对清纯安稳。`;
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div class="insight-block good">
+        <h4>主星性情与宫位论断</h4>
+        <p>${borrowNote} ${starComments || `此宫气势平和，随三合大限而动。`}</p>
+      </div>
+      <div class="insight-block">
+        <h4>辅曜与煞星配置</h4>
+        <p>${minorNote} ${shaNote}</p>
+      </div>
+      <div class="insight-block">
+        <h4>三方四正合参</h4>
+        <p>三合会照【${san1.name}（${san1.majors.map(m=>m.name).join(`,`)||`空`}）】与【${san2.name}（${san2.majors.map(m=>m.name).join(`,`)||`空`}）】，对宫【${opp.name}】如明镜照映。观吉凶须看“本宫＋对宫”，行大运看三方四正。</p>
+      </div>
+    `;
+  }
+
+  // 流年分析
+  const lnPalace = chart.palaces[chart.targetYearZhiIdx];
+  const lnOpp = chart.palaces[(chart.targetYearZhiIdx + 6) % 12];
+  if (lnYearEl) lnYearEl.textContent = chart.params.targetYear;
+  if (lnTextEl) {
+    const hasJi = lnPalace.majors.some(m=>m.sihua===`化忌`) || lnOpp.majors.some(m=>m.sihua===`化忌`);
+    const hasLu = lnPalace.majors.some(m=>m.sihua===`化禄`) || lnPalace.minors.includes(`禄存`);
+    const hasSha = lnPalace.shas.length > 0;
+    lnTextEl.innerHTML = `虚岁 ${chart.nominalAge} 岁，小流年踏入【${lnPalace.gan}${lnPalace.zhi} · ${lnPalace.name}】（大限行至 ${chart.activeDaxian.palaceName}）。
+      流年只看本宫与对宫（${lnOpp.name}）：${hasLu ? `本宫见禄星财气，利于进财与业务拓展；` : ``}${hasJi ? `逢化忌冲照，须防是非破耗或身体隐疾；` : ``}${hasSha ? `流年宫带【${lnPalace.shas.join(`、`)}】，主奔波劳心或突发口角，宜守成待时。` : `流年宫无重煞，整体宜稳步推进。`}
+      （人体经脉留意：${PALACE_BODY_MAP[lnPalace.zhiIdx]}）`;
+  }
+}
+
+function getStarPalaceNote(m, palaceName, gender) {
+  const map = {
+    '紫微': `紫微为帝座，入命/官主贵气统御，逢左辅右弼方显君王之度，若独守孤星反易孤高。`,
+    '天机': `天机为智谋参谋之星，心思敏捷、善于筹划；化忌则易思虑过度。`,
+    '太阳': `太阳为官禄主与父夫之星，庙旺光耀四方、热心公益；落陷则主早年披星戴月辛劳，或与父/夫聚少离多。`,
+    '武曲': `武曲为正财星与武职星，性刚毅决断；会七杀破军宜军警经商，化忌防金属血光。`,
+    '天同': `天同为福星与官星，温厚随和，庙旺有食禄之福；落陷反主懒散或奔波。`,
+    '廉贞': `廉贞为次桃花与囚星，庙旺积富掌权，落陷会贪狼七杀须防“半空折翅”或横祸，宜以正道修心。`,
+    '天府': `天府为南斗财库，稳重厚道，须见三台八座或禄存方能解厄蓄财。`,
+    '太阴': `太阴为田宅与母妻之星，子丑亥庙旺最佳，女命漂亮有文官之秀，主正财。`,
+    '贪狼': `贪狼主酒色财气与公关才艺，在亥子水宫为桃花，在午宫或会火铃为武贵“火贪格”。`,
+    '巨门': `巨门主口舌、是非亦主豪宅大院；庙旺口才一流利师表律师，落陷化忌防官非牢狱。`,
+    '天相': `天相为佐才印星，女命坐命最佳，身形多瘦高厚道，最适合担任重要副手与参谋。`,
+    '天梁': `天梁为荫星与食神，文武双全官带，英俊精壮，逢凶多能化吉解厄。`,
+    '七杀': `七杀为将星，目大性急多疑而择善固执；寅申入庙“七杀朝斗”大贵，忌落陷冲破。`,
+    '破军': `破军主开创消耗与先破后成，子午入庙“英星入命”利武官威震边疆，男女皆不重小利。`
+  };
+  let extra = ``;
+  if (m.sihua === `化禄`) extra += `（本星化禄：财禄顺遂、人缘兴旺）`;
+  if (m.sihua === `化权`) extra += `（本星化权：掌印执权、主见极强）`;
+  if (m.sihua === `化科`) extra += `（本星化科：金榜题名、声名远播）`;
+  if (m.sihua === `化忌`) extra += `（本星化忌：主滞塞、是非或执念，须借阳宅转化）`;
+  return (map[m.name] || ``) + extra;
+}
+
+// ========================
+// 5. 天纪易经六十四卦模块
+// ========================
+function initGuaSelectors() {
+  const allOptions = GUA_DB.map(g => `<option value="${g.key}">${g.name} ${g.glyph}（上${g.upper}下${g.lower}）</option>`).join(``);
+  [`manual-xiantian`, `manual-houtian`, `manual-liunian`].forEach((id, idx) => {
+    const sel = document.getElementById(id);
+    if (sel) {
+      sel.innerHTML = allOptions;
+      sel.value = [APP_STATE.manualXt, APP_STATE.manualHt, APP_STATE.manualLn][idx];
+    }
+  });
+}
+
+function renderYaoStack(upperName, lowerName) {
+  const u = TRIGRAMS[upperName] || TRIGRAMS['乾'];
+  const l = TRIGRAMS[lowerName] || TRIGRAMS['坤'];
+  const lines = [...u.bits.slice().reverse(), ...l.bits.slice().reverse()]; // 自上而下显示初爻在底
+  return `<div class="yao-stack" aria-label="六爻卦画">
+    ${lines.map(b => b === 1
+      ? `<div class="yao-line"><span class="yao-yang"></span></div>`
+      : `<div class="yao-line"><span class="yao-yin-seg"></span><span class="yao-yin-seg"></span></div>`
+    ).join(``)}
+  </div>`;
+}
+
+function updateTianjiGua() {
+  const modeSel = document.getElementById('gua-mode');
+  if (modeSel) APP_STATE.guaMode = modeSel.value;
+
+  const trigramNames = Object.keys(TRIGRAMS);
+  let xtKey, htKey, lnKey;
+
+  if (APP_STATE.guaMode === `auto` && CURRENT_CHART) {
+    const c = CURRENT_CHART;
+    const u1 = trigramNames[(c.lunar.year + c.lunar.month) % 8];
+    const l1 = trigramNames[(c.lunar.day + c.hourZhi) % 8];
+    // 优先映射到天纪第24集及经典高频卦
+    const curatedPool = GUA_DB.map(g => g.key);
+    xtKey = curatedPool[(c.lunar.year + c.lunar.day + c.mingZhi) % curatedPool.length];
+    htKey = curatedPool[(c.lunar.month + c.hourZhi + c.ju.num) % curatedPool.length];
+    lnKey = curatedPool[(c.params.targetYear + c.targetYearZhiIdx + c.mingZhi) % curatedPool.length];
+  } else {
+    xtKey = APP_STATE.manualXt;
+    htKey = APP_STATE.manualHt;
+    lnKey = APP_STATE.manualLn;
+  }
+
+  const [xtU, xtL] = xtKey.split(`-`);
+  const [htU, htL] = htKey.split(`-`);
+  const [lnU, lnL] = lnKey.split(`-`);
+  const cards = [
+    { label: `先天卦（先天宿命与本性）`, cls: ``, data: getGuaDetail(xtU, xtL) },
+    { label: `后天卦（中年转折与行运）`, cls: `houtian`, data: getGuaDetail(htU, htL) },
+    { label: `流年卦（${APP_STATE.targetYear}年流年走势）`, cls: `liunian`, data: getGuaDetail(lnU, lnL) }
+  ];
+
+  const col = document.getElementById('gua-three-col');
+  if (col) {
+    col.innerHTML = cards.map(c => `
+      <article class="gua-card ${c.cls}">
+        <div class="washi-label"><span>${c.label}</span><span>上${c.data.upper}下${c.data.lower}</span></div>
+        <div class="gua-head">
+          <div>
+            <h3 style="margin:0; font-family:var(--font-headline); font-size:1.35rem;">${c.data.name} ${c.data.glyph}</h3>
+            <span class="washi-note">${TRIGRAMS[c.data.upper].nature}在上 · ${TRIGRAMS[c.data.lower].nature}在下</span>
+          </div>
+          ${renderYaoStack(c.data.upper, c.data.lower)}
+        </div>
+        <div class="gua-aspects">
+          <div class="gua-aspect-row"><strong>官运财禄：</strong>${c.data.career}</div>
+          <div class="gua-aspect-row"><strong>婚姻六亲：</strong>${c.data.marriage}</div>
+          <div class="gua-aspect-row"><strong>健康避忌：</strong>${c.data.health}</div>
+          <div class="gua-aspect-row" style="border-left:2px solid var(--tertiary);">${c.data.omen}</div>
+        </div>
+      </article>
+    `).join(``);
+  }
+
+  // 更新顶部三才摘要卡
+  const sumGua = document.getElementById('summary-gua-title');
+  const sumAge = document.getElementById('summary-age-tag');
+  if (sumGua) sumGua.textContent = `${cards[2].data.name} ${cards[2].data.glyph}`;
+  if (sumAge && CURRENT_CHART) sumAge.textContent = `${CURRENT_CHART.params.targetYear}年 · ${CURRENT_CHART.nominalAge}岁`;
+}
+
+function onManualGuaChange() {
+  APP_STATE.guaMode = `manual`;
+  const gm = document.getElementById('gua-mode');
+  if (gm) gm.value = `manual`;
+  APP_STATE.manualXt = document.getElementById('manual-xiantian')?.value || `坎-巽`;
+  APP_STATE.manualHt = document.getElementById('manual-houtian')?.value || `兑-离`;
+  APP_STATE.manualLn = document.getElementById('manual-liunian')?.value || `坎-离`;
+  updateTianjiGua();
+  persistState();
+}
+
+// ========================
+// 6. 地脉道 · 阳宅名位改运模拟器
+// ========================
+// 九宫格排列：上南下北，左东右西（传统堪舆坐向）
+const FLOORPLAN_CELLS = [
+  { key:`巽`, dir:`东南`, name:`巽卦 · 风`, stdRole:`长女正位`, isCenter:false },
+  { key:`离`, dir:`正南`, name:`离卦 · 火`, stdRole:`二女正位`, isCenter:false },
+  { key:`坤`, dir:`西南`, name:`坤卦 · 地`, stdRole:`母亲 / 客厅吉位`, isCenter:false },
+  { key:`震`, dir:`正东`, name:`震卦 · 雷`, stdRole:`长子正位`, isCenter:false },
+  { key:`中`, dir:`中宫`, name:`宅心太极`, stdRole:`忌设厕所`, isCenter:true },
+  { key:`兑`, dir:`正西`, name:`兑卦 · 泽`, stdRole:`三女 / 厨房吉位`, isCenter:false },
+  { key:`艮`, dir:`东北`, name:`艮卦 · 山`, stdRole:`三子 / 65岁父母退隐`, isCenter:false },
+  { key:`坎`, dir:`正北`, name:`坎卦 · 水`, stdRole:`二子 / 厨房吉位`, isCenter:false },
+  { key:`乾`, dir:`西北`, name:`乾卦 · 天`, stdRole:`父亲正位`, isCenter:false }
+];
+
+function updateDimaiSim() {
+  APP_STATE.dimaiRole = document.getElementById('dimai-role')?.value || `乾`;
+  APP_STATE.dimaiRoomType = document.getElementById('dimai-room-type')?.value || `bedroom`;
+  APP_STATE.dimaiAge65 = document.getElementById('dimai-age65')?.value || `under65`;
+
+  const fp = document.getElementById('bagua-floorplan');
+  if (fp) {
+    fp.innerHTML = FLOORPLAN_CELLS.map(cell => {
+      if (cell.isCenter) {
+        return `<div class="sector-btn center-sector">
+          <span class="sector-dir">${cell.dir}</span>
+          <span class="sector-gua">${cell.name}</span>
+          <span class="sector-role">${cell.stdRole}</span>
+        </div>`;
+      }
+      const isSel = cell.key === APP_STATE.dimaiDir;
+      const isOccupied = isSel;
+      return `<button type="button" class="sector-btn ${isSel ? `selected` : ``}" onclick="selectDimaiDir('${cell.key}')">
+        <span class="sector-dir">${cell.dir}</span>
+        <span class="sector-gua">${cell.name}</span>
+        <span class="sector-role">${cell.stdRole}</span>
+        ${isOccupied ? `<span class="sector-occupant">${TRIGRAMS[APP_STATE.dimaiRole].role}在此</span>` : ``}
+      </button>`;
+    }).join(``);
+  }
+
+  const role = APP_STATE.dimaiRole;
+  const dir = APP_STATE.dimaiDir;
+  const roomType = APP_STATE.dimaiRoomType;
+  const age65 = APP_STATE.dimaiAge65;
+
+  const formulaEl = document.getElementById('dimai-formula');
+  const tagEl = document.getElementById('dimai-verdict-tag');
+  const nameEl = document.getElementById('dimai-gua-name');
+  const sumEl = document.getElementById('dimai-summary');
+  const detEl = document.getElementById('dimai-detail-text');
+  const remEl = document.getElementById('dimai-remedy-text');
+
+  // 特殊空间（厨房/客厅/厕所）断语优先
+  if (roomType !== `bedroom`) {
+    let verdict = `空间配置平吉`, tag = `空间象法`, detail = ``, remedy = ``;
+    if (roomType === `kitchen`) {
+      if (dir === `乾`) { verdict = `西北厨房 · 刀象克父`; tag = `极凶大忌`; detail = `厨房为刀象，西北乾位代表父亲/男主人，主夫妻死别、先生早亡或重疾危厄。`; remedy = `务必将厨房移至正北（坎位）或正西（兑位），改西北为卧房，三个月一季度转运。`; }
+      else if (dir === `坤`) { verdict = `西南厨房 · 刀象克母`; tag = `极凶大忌`; detail = `西南坤位为母亲/女主人位，厨房刀火在此主太太重病或死别。`; remedy = `移厨房至正北或正西，西南改作客厅或长辈安养之所。`; }
+      else if (dir === `震`) { verdict = `正东厨房 · 克长子`; tag = `凶象`; detail = `正东为长子位，厨房在此主长子夭折、体弱或远离难归。`; remedy = `将正东改回长子卧室，厨房移往坎（北）或兑（西）。`; }
+      else if (dir === `坎` || dir === `兑`) { verdict = `${TRIGRAMS[dir].dir}厨房 · 水泽制火`; tag = `大吉`; detail = `天纪笔记明训：“厨房在房子的正北方（坎）或正西方（兑）最佳”，火灶入水泽之乡，家运安稳。`; remedy = `保持整洁干燥即可，勿堆杂物。`; }
+      else { verdict = `${TRIGRAMS[dir].dir}厨房 · 需防相应六亲受损`; tag = `次慎`; detail = `厨房带刀象与火气，长期置于${TRIGRAMS[dir].role}方位，易令家中对应成员脾气急躁或健康受损。`; remedy = `若条件允许，优选移至正北或正西；若不可改，则以净洁通风缓之。`; }
+    } else if (roomType === `living`) {
+      if (dir === `坤`) { verdict = `西南客厅 · 地天泰助缘`; tag = `最佳吉位`; detail = `客厅放在坤位最好！因母亲当随父亲合住西北（成地天泰），故空出西南作客厅接待宾客，聚气生和。`; remedy = `保持西南客厅明亮宽敞，夫妻同住西北主卧，家和万事兴。`; }
+      else if (dir === `乾`) { verdict = `西北客厅 · 夫妻生离`; tag = `大忌`; detail = `客厅如客人，西北为父亲正位，丈夫会把家当旅馆，主夫妻生离、聚少离多。`; remedy = `西北切勿做客厅或客房，应设为主卧让夫妻同居。`; }
+      else if (dir === `震`) { verdict = `正东客厅 · 缺东宫无子宅`; tag = `慎防`; detail = `正东是客厅或餐厅即为缺东宫，未生子者难得男丁，已有儿子者儿子如同客人极少回家。`; remedy = `若求子或令长子顾家，宜在正东设卧室，且床头朝北或朝西（勿靠东墙）。`; }
+      else { verdict = `${TRIGRAMS[dir].dir}客厅 · 客象平稳`; tag = `平稳`; detail = `客厅有客来客去之象，设于${TRIGRAMS[dir].dir}方尚属平稳，唯须注意勿占主卧乾坤震三要位。`; remedy = `若家中需要催旺特定成员，避免将客厅设在其对应正位。`; }
+    } else if (roomType === `bath`) {
+      verdict = `${TRIGRAMS[dir].dir}卫生间 · 是非口舌象`;
+      tag = `避忌位置`;
+      detail = `卫生间在天纪中主是非、口舌、官司与破财（黄金冲走之象），尤其切忌位于房子正中太极心（主心脏病与夫妻死别）。`;
+      remedy = `厕所宜放在八方二十四山之间不重要的边角夹缝位，保持干燥除湿、常闭门窗。`;
+    }
+    if (formulaEl) formulaEl.textContent = `${TRIGRAMS[dir].dir}方 · ${roomType}`;
+    if (tagEl) tagEl.textContent = tag;
+    if (nameEl) nameEl.textContent = verdict;
+    if (sumEl) sumEl.textContent = `空间功能配置影响全宅气场与六亲对应。`;
+    if (detEl) detEl.textContent = detail;
+    if (remEl) remEl.textContent = remedy;
+    updateDimaiHeaderSummary(verdict, detail);
+    return;
+  }
+
+  // 卧室：人（上卦）+ 方位（下卦）= 64卦
+  const gua = getGuaDetail(role, dir);
+  let extraVerdict = `名位错动`;
+  let remedy = `阳宅改变一般以一个季度（三个月）为转运周期。建议让【${TRIGRAMS[role].role}】回到本位【${TRIGRAMS[role].dir}（${role}卦）】或采用“位=名”法则（如用该方位对应子女名义注册事业/负责）。`;
+
+  if (role === dir) {
+    extraVerdict = `名实相符 · 归正位`;
+    remedy = `当前已居于本命正位，守成即吉；唯需注意：未婚子女届婚龄时，可借相生或合婚吉位（如未婚女居东南巽位、夫妻同居西北乾位）进一步催旺。`;
+  } else if (role === `坤` && dir === `乾`) {
+    extraVerdict = `地天泰 · 夫妻同住大吉`;
+    remedy = `若夫妻同住西北主卧，此为阳宅第一吉局“地天泰”，白首到老。切忌母亲一人独居西北（会变母代父职、辛劳孤老）。`;
+  } else if ((role === `乾` || role === `坤`) && dir === `艮`) {
+    if (age65 === `over65`) {
+      extraVerdict = `天山遁/地山谦 · 65岁以上退隐大吉`;
+      remedy = `两代同住一个屋檐下，年轻夫妻住西北，65岁以上父母退居东北艮位，正是“天山遁”安享晚年、受晚辈如三子般宠爱之大孝局！`;
+    } else {
+      extraVerdict = `65岁以下居艮位 · 退意早衰`;
+      remedy = `未满65岁即居东北艮位，主萌生退意、事业回归原地、劳而无功或身体早衰，请速迁回西北乾位或西南坤位。`;
+    }
+  }
+
+  if (formulaEl) formulaEl.textContent = `上${role}（${TRIGRAMS[role].role}） × 下${dir}（${TRIGRAMS[dir].dir}方）`;
+  if (tagEl) tagEl.textContent = extraVerdict;
+  if (nameEl) nameEl.textContent = `${gua.name} ${gua.glyph}`;
+  if (sumEl) sumEl.textContent = `${TRIGRAMS[role].role}住${TRIGRAMS[dir].dir}卧室 → 成《${gua.name}》局`;
+  if (detEl) detEl.textContent = `【事业】${gua.career} 【婚姻】${gua.marriage} 【健康】${gua.health}`;
+  if (remEl) remEl.textContent = remedy;
+  updateDimaiHeaderSummary(`${gua.name} ${gua.glyph}`, `${TRIGRAMS[role].role}住${TRIGRAMS[dir].dir}：${extraVerdict}`);
+}
+
+function updateDimaiHeaderSummary(title, note) {
+  const g = document.getElementById('summary-dimai-gua');
+  const n = document.getElementById('summary-dimai-note');
+  if (g) g.textContent = title;
+  if (n) n.textContent = note.slice(0, 48) + (note.length > 48 ? `…` : ``);
+}
+
+function selectDimaiDir(dirKey) {
+  APP_STATE.dimaiDir = dirKey;
+  updateDimaiSim();
+  persistState();
+}
+
+function applyDimaiPreset(type) {
+  const note = document.getElementById('dimai-preset-note');
+  if (type === `marriage`) {
+    APP_STATE.dimaiRole = `坤`; APP_STATE.dimaiDir = `乾`; APP_STATE.dimaiRoomType = `bedroom`;
+    if (note) note.textContent = `【夫妻不和化解方】务必让夫妻同住西北主卧成《地天泰》，客厅移至西南坤位；严禁母亲独居西南（孤军奋战）或西北作客厅（夫妻生离）。`;
+  } else if (type === `noson`) {
+    APP_STATE.dimaiRole = `震`; APP_STATE.dimaiDir = `震`; APP_STATE.dimaiRoomType = `bedroom`;
+    if (note) note.textContent = `【无子宅化解方】切勿将正东作客厅或餐厅（缺东宫）；应在正东设卧室，且注意“床头靠北边或西边为吉”（勿让床头直接靠东墙）。`;
+  } else if (type === `lawsuit`) {
+    APP_STATE.dimaiRole = `乾`; APP_STATE.dimaiDir = `坎`; APP_STATE.dimaiRoomType = `bedroom`;
+    if (note) note.textContent = `【官非口舌化解方】查父亲是否误居正北坎位成《天水讼》，或二子居正北成《坎为水》（常有牢狱官司），宜将二子改住正南卧房，父亲归西北。`;
+  } else if (type === `health`) {
+    APP_STATE.dimaiRole = `坤`; APP_STATE.dimaiDir = `离`; APP_STATE.dimaiRoomType = `bedroom`;
+    if (note) note.textContent = `【暗伤病灾化解方】《地火明夷》（母居正南）或西北/西南为厨房刀象均主重病暗伤；须立刻改厨房至正北/正西，母亲回归西北地天泰，三个月转运。`;
+  }
+  const rSel = document.getElementById('dimai-role');
+  const tSel = document.getElementById('dimai-room-type');
+  if (rSel) rSel.value = APP_STATE.dimaiRole;
+  if (tSel) tSel.value = APP_STATE.dimaiRoomType;
+  updateDimaiSim();
+  persistState();
+}
+
+// ========================
+// 7. 人间道 · 相法印证检查表
+// ========================
+const FACE_ITEMS = [
+  { id:`sunmoon`, title:`额头日月角突起润泽（左日主父、右月主母）`, level:`good`, note:`父母双全、祖业有靠；若平塌暗淡需留意双亲健康或幼年少荫。` },
+  { id:`tianzhu`, title:`掌心现清晰天柱纹（事业线）且男手软如棉 / 女手干枯见筋骨`, level:`good`, note:`天纪大富贵之相：才艺出众名扬，男软如棉为巨富，女见筋骨旺夫。` },
+  { id:`eye_calm`, title:`眼神清明正大，细长有神（或财格眯眼）`, level:`good`, note:`眼神正而不散，为贵人君子之相，大限顺遂可担重任。` },
+  { id:`tiancang`, title:`天仓（太阳穴）与地库（下颌两侧）凹陷或发青黑`, level:`risk`, note:`主一世辛劳或气血两虚，宜慎防大限破耗、注意调养元气。` },
+  { id:`yuwei`, title:`奸门（眼尾鱼尾纹）向下分叉或有黑斑点`, level:`risk`, note:`主夫妻聚少离多、生离或死别之象，须速查阳宅西北/西南位化解。` },
+  { id:`eyeshifty`, title:`三白/四白眼、三角眼，或谈话时眼珠闪动、手势左右摇摆`, level:`risk`, note:`心生摇摆或暗计之象，小人难防，合伙与用人务必慎之又慎。` },
+  { id:`brow_cut`, title:`眉毛断缺、过粗或眉尾卷曲如扫把`, level:`warn`, note:`断缺主兄弟姐妹有损，过粗为独子，卷尾狼性之人不可深交。` },
+  { id:`qi_dark`, title:`近期面色突然暗青或发红而毛孔发青`, level:`risk`, note:`气色主两周一个节气，近期第一个节气前后必有忧患或灾病应验，宜提前守静防微。` }
+];
+
+function renderFaceChecklist() {
+  const box = document.getElementById('face-checklist');
+  if (!box) return;
+  box.innerHTML = FACE_ITEMS.map(item => {
+    const checked = APP_STATE.faceChecks.includes(item.id) ? `checked` : ``;
+    return `<label class="check-item">
+      <input type="checkbox" ${checked} onchange="toggleFaceCheck('${item.id}', this.checked)">
+      <div>
+        <div style="font-weight:600; color:var(--on-surface); font-size:0.875rem;">${item.title}</div>
+        <div style="font-size:0.8rem; color:var(--on-surface-variant);">${item.note}</div>
+      </div>
+    </label>`;
+  }).join(``);
+  evaluateFaceChecks();
+}
+
+function toggleFaceCheck(id, isChecked) {
+  if (isChecked && !APP_STATE.faceChecks.includes(id)) APP_STATE.faceChecks.push(id);
+  if (!isChecked) APP_STATE.faceChecks = APP_STATE.faceChecks.filter(x => x !== id);
+  evaluateFaceChecks();
+  persistState();
+}
+
+function evaluateFaceChecks() {
+  const lbl = document.getElementById('face-score-label');
+  const tit = document.getElementById('face-verdict-title');
+  const desc = document.getElementById('face-verdict-desc');
+  const selected = FACE_ITEMS.filter(i => APP_STATE.faceChecks.includes(i.id));
+  if (lbl) lbl.textContent = `已勾选 ${selected.length} 项`;
+  if (!tit || !desc) return;
+
+  if (selected.length === 0) {
+    tit.textContent = `请勾选观测到的体貌与气色特征`;
+    desc.textContent = `面相为“人间道”印证之要诀：命盘有灾，再加上运上有灾、面上显气色，方才会真正呈现。`;
+    return;
+  }
+  const goods = selected.filter(i => i.level === `good`).length;
+  const risks = selected.filter(i => i.level === `risk`).length;
+  if (risks > goods) {
+    tit.textContent = `警示象显 · 宜立即启动“地理+人事”双道调理`;
+    desc.textContent = `所选特征中有 ${risks} 项气色/体貌警示。切记：先修心慎言戒盛，并核查《地脉道》卧室与厨房方位，避开四离四绝日大动作。`;
+  } else if (goods > 0 && risks === 0) {
+    tit.textContent = `神清气足 · 贵显之相印证`;
+    desc.textContent = `神气色形皆显清朗稳重，与命盘吉格相互印证，正值进取立业或发挥才艺之时机。`;
+  } else {
+    tit.textContent = `吉凶相半 · 审慎进退，观两周节气变化`;
+    desc.textContent = `兼见福相与隐忧特征，气色变化每两周随节气轮转一次，宜于下一个节气前后重点复核动向。`;
+  }
+}
+
+// ========================
+// 8. 典籍知识库与小六壬
+// ========================
+const LIUREN_NAMES = [
+  { name:`大安`, desc:`主静止安稳、心想事成，约一个礼拜左右看到所要结果。` },
+  { name:`留连`, desc:`主事情停止不前、拖延反复，此行不利，宜静待勿强求。` },
+  { name:`速喜`, desc:`主立竿见影、喜讯临门，马上就能看到所要结果。` },
+  { name:`赤口`, desc:`主第三者介入、口舌是非、人为干扰，谨防争执。` },
+  { name:`小吉`, desc:`主和合吉顺，约两个礼拜后看到所要的满意结果。` },
+  { name:`空亡`, desc:`主凶象、落空无成，诸事不宜，宜暂停或改期另谋。` }
+];
+
+function calcXiaoLiuRen() {
+  const m = parseInt(document.getElementById('lr-month')?.value || 1, 10);
+  const d = parseInt(document.getElementById('lr-day')?.value || 1, 10);
+  const h = parseInt(document.getElementById('lr-hour')?.value || 1, 10);
+  APP_STATE.lrMonth = m; APP_STATE.lrDay = d; APP_STATE.lrHour = h;
+
+  const idx = (m + d + h - 3 + 60) % 6;
+  const row = document.getElementById('liuren-row');
+  const desc = document.getElementById('liuren-desc');
+  if (row) {
+    row.innerHTML = LIUREN_NAMES.map((item, i) => `
+      <div class="liuren-cell ${i === idx ? `active` : ``}">${item.name}</div>
+    `).join(``);
+  }
+  if (desc) desc.innerHTML = `<strong>落宫结果：【${LIUREN_NAMES[idx].name}】</strong> — ${LIUREN_NAMES[idx].desc}`;
+}
+
+const KB_ITEMS = [
+  { cat:`star`, title:`吉处藏凶 vs 凶处藏吉`, body:`吉星丛中若见煞星落陷，名为“吉处藏凶”，必凶；煞星丛中若吉星入庙，或煞星本身庙旺，反成“凶处藏吉”，平安无咎。` },
+  { cat:`star`, title:`三方四正与朝冲`, body:`命宫、财帛宫、迁移宫、官禄宫互为三方四正。吉星居对宫曰“朝”，凶星或化忌居对宫曰“冲”。大运重三方四正，流年重本宫与对宫。` },
+  { cat:`star`, title:`科权禄忌四化要义`, body:`化科主科名文笔与声名；化权主官印刚直与领导力；化禄主财源人缘；化忌主滞塞是非。命中有科无权为技术专长，权禄相会大富大贵。` },
+  { cat:`star`, title:`杀破狼与火贪格`, body:`七杀、破军、贪狼三方会命主开创劳耗，刚愎者易受利用；唯贪狼在午或会火星铃星成“火贪格”，武贵大发。` },
+  { cat:`palace`, title:`十二宫与经脉流注`, body:`巳脾、午心、未小肠、申膀胱、酉肾、戌心包、亥三焦、子胆、丑肝、寅肺、卯大肠、辰胃。心包主后天心脏病，心经主先天心脏病。` },
+  { cat:`palace`, title:`五形人纯局`, body:`木瘦高、火干红上翘、土厚重圆方、金白方、水圆润，以及“南人北相、北人南相”，凡成纯局者非富即贵，贵在神形纯一。` },
+  { cat:`gua`, title:`水风井与泽火革（天纪24集）`, body:`水风井先天忌申年，后天安身勿动；泽火革主百里侯得印，逢虎逢兔再上一层，切记“山上四点”不可黑心为己。` },
+  { cat:`gua`, title:`水火既济与火水未济`, body:`既济为物之尽，一人二水可解灾，戌亥成格；未济重出武官乱世发迹，先成后破或差临门一脚，守正财可安稳至老。` },
+  { cat:`dimai`, title:`名=位 与 位=名 法则`, body:`叫母亲住西南坤位（或合住西北）叫“名=位”，主家和；若主卧在正东用长子名字注册公司叫“位=名”，主万事兴。` },
+  { cat:`dimai`, title:`风水中明堂、案山与朝山`, body:`水聚天心、九曲入明堂必出帝王富贵；案山如笔架出状元，如富星圆厚出富商；朝山层层高起则一代强过一代。` }
+];
+
+function filterKnowledgeBase() {
+  const q = (document.getElementById('kb-search')?.value || ``).trim().toLowerCase();
+  const cat = document.getElementById('kb-cat')?.value || `all`;
+  const grid = document.getElementById('kb-grid');
+  if (!grid) return;
+
+  const filtered = KB_ITEMS.filter(item => {
+    const matchCat = cat === `all` || item.cat === cat;
+    const matchQ = !q || item.title.toLowerCase().includes(q) || item.body.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  grid.innerHTML = filtered.length
+    ? filtered.map(item => `<article class="kb-card"><h4>${item.title}</h4><p>${item.body}</p></article>`).join(``)
+    : `<p class="washi-note">未检索到匹配条目，请尝试清除关键词或切换分类。</p>`;
+}
+
+// ========================
+// 9. 交互控制、范例与报告导出
+// ========================
+function switchTab(tabId) {
+  APP_STATE.activeTab = tabId;
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+  document.querySelectorAll('.module-section').forEach(sec => {
+    sec.classList.toggle('active', sec.id === `tab-${tabId}`);
+  });
+  if (tabId === `ziwei` && CURRENT_CHART) {
+    requestAnimationFrame(() => drawTriadLines(APP_STATE.selectedZhi));
+  }
+  persistState();
+}
+
+function selectPalace(zhiIdx) {
+  APP_STATE.selectedZhi = zhiIdx;
+  if (!CURRENT_CHART) return;
+  renderZiweiGrid(CURRENT_CHART);
+  renderDaxianStrip(CURRENT_CHART);
+  renderInspector(CURRENT_CHART);
+  persistState();
+}
+
+function selectDaxian(idx, zhiIdx) {
+  APP_STATE.selectedDaxianIdx = idx;
+  selectPalace(zhiIdx);
+}
+
+function readInputsToState() {
+  APP_STATE.calType = document.getElementById('cal-type')?.value || `solar`;
+  APP_STATE.year = parseInt(document.getElementById('birth-year')?.value || 1985, 10);
+  APP_STATE.month = parseInt(document.getElementById('birth-month')?.value || 3, 10);
+  APP_STATE.day = parseInt(document.getElementById('birth-day')?.value || 18, 10);
+  APP_STATE.hour = parseInt(document.getElementById('birth-hour')?.value || 14, 10);
+  APP_STATE.lon = parseFloat(document.getElementById('birth-lon')?.value || 120);
+  APP_STATE.gender = document.getElementById('birth-gender')?.value || `M`;
+  APP_STATE.targetYear = parseInt(document.getElementById('target-year')?.value || 2026, 10);
+}
+
+function syncInputsFromState() {
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('cal-type', APP_STATE.calType);
+  setVal('birth-year', APP_STATE.year);
+  setVal('birth-month', APP_STATE.month);
+  setVal('birth-day', APP_STATE.day);
+  setVal('birth-hour', APP_STATE.hour);
+  setVal('birth-lon', APP_STATE.lon);
+  setVal('birth-gender', APP_STATE.gender);
+  setVal('target-year', APP_STATE.targetYear);
+  setVal('gua-mode', APP_STATE.guaMode);
+  setVal('dimai-role', APP_STATE.dimaiRole);
+  setVal('dimai-room-type', APP_STATE.dimaiRoomType);
+  setVal('dimai-age65', APP_STATE.dimaiAge65);
+  setVal('lr-month', APP_STATE.lrMonth);
+  setVal('lr-day', APP_STATE.lrDay);
+  setVal('lr-hour', APP_STATE.lrHour);
+}
+
+function recomputeChart(keepSelected) {
+  readInputsToState();
+  CURRENT_CHART = buildZiweiChart(APP_STATE);
+  if (!keepSelected) APP_STATE.selectedZhi = CURRENT_CHART.mingZhi;
+
+  const calMsg = document.getElementById('solar-calibration-msg');
+  if (calMsg) {
+    const dir = CURRENT_CHART.offsetMin >= 0 ? `提前` : `推迟`;
+    calMsg.textContent = `真太阳时校准：经度 ${APP_STATE.lon}°E，时间${dir} ${Math.abs(CURRENT_CHART.offsetMin)} 分钟 → 实取 ${ZHI[CURRENT_CHART.hourZhi]}时；对应农历 ${CURRENT_CHART.lunar.year} 年 ${CURRENT_CHART.lunar.month} 月 ${CURRENT_CHART.lunar.day} 日${CURRENT_CHART.lunar.isLeap ? `（闰月按次月论）` : ``}。`;
+  }
+
+  // 更新顶部天命卡
+  const mingP = CURRENT_CHART.palaces[CURRENT_CHART.mingZhi];
+  const juEl = document.getElementById('summary-ju');
+  const mingTitleEl = document.getElementById('summary-ming-title');
+  const patNoteEl = document.getElementById('summary-pattern-note');
+  if (juEl) juEl.textContent = CURRENT_CHART.ju.name;
+  if (mingTitleEl) mingTitleEl.textContent = `命宫在${mingP.zhi} · ${mingP.majors.map(m=>m.name).join(` `) || `借对宫`}`;
+  if (patNoteEl) patNoteEl.textContent = CURRENT_CHART.patterns[0]?.text || `三方四正联动研判`;
+
+  renderZiweiGrid(CURRENT_CHART);
+  renderDaxianStrip(CURRENT_CHART);
+  renderInspector(CURRENT_CHART);
+  updateTianjiGua();
+  persistState();
+}
+
+function loadSampleCase(idx) {
+  if (idx === 0) {
+    // 1957 丁酉 阴男 七杀朝斗参考格
+    Object.assign(APP_STATE, { calType:`solar`, year:1957, month:8, day:16, hour:11, lon:120, gender:`M`, targetYear:2026 });
+    showBanner(`已载入范例命盘：丁酉年生 · 阳刚武职/七杀朝斗参研格。`);
+  } else {
+    // 1957/1988 女命参考格
+    Object.assign(APP_STATE, { calType:`solar`, year:1988, month:10, day:22, hour:21, lon:116.5, gender:`F`, targetYear:2026 });
+    showBanner(`已载入范例命盘：戊辰年生 · 北京真太阳时经度校准范例。`);
+  }
+  syncInputsFromState();
+  recomputeChart(false);
+}
+
+function exportReport() {
+  if (!CURRENT_CHART) return;
+  const c = CURRENT_CHART;
+  const mingP = c.palaces[c.mingZhi];
+  const txt = [
+    `【紫神 · 《天纪》全息命理简报】`,
+    `生辰：${c.params.calType === `solar` ? `公历` : `农历`} ${c.params.year}-${c.params.month}-${c.params.day} ${c.params.hour}时 (经度${c.params.lon}°E)`,
+    `农历定盘：${c.lunar.year}年${c.lunar.month}月${c.lunar.day}日 ${ZHI[c.hourZhi]}时 (${c.yearGan}${c.yearZhi}年 · ${c.ju.name})`,
+    `命宫：${mingP.gan}${mingP.zhi} (${mingP.majors.map(m=>m.name+m.bright).join(` `) || `借对宫`})`,
+    `核心格局：${c.patterns.map(p=>p.text).join(`；`)}`,
+    `当前大限：${c.activeDaxian.label} (${c.activeDaxian.palaceName})`,
+    `流年推演：${c.params.targetYear}年 (${c.nominalAge}虚岁，落${ZHI[c.targetYearZhiIdx]}宫)`,
+    `地脉阳宅模拟：${document.getElementById('dimai-gua-name')?.textContent || ``} — ${document.getElementById('dimai-remedy-text')?.textContent || ``}`
+  ].join(`\n`);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: txt,
+      contentType: `text/plain`,
+      encoding: `UTF-8`,
+      filename: `zishen_tianji_report_${c.params.year}.txt`
+    });
+    showBanner(`命理简报已生成并触发下载。`);
+  } else {
+    showBanner(`已生成简报摘要（在宿主环境中支持文件直接导出）。`);
+  }
+}
+
+async function initApp() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        APP_STATE = { ...APP_STATE, ...saved };
+      }
+    }
+  } catch (e) { /* 使用默认状态 */ }
+
+  initGuaSelectors();
+  syncInputsFromState();
+  recomputeChart(true);
+  updateDimaiSim();
+  renderFaceChecklist();
+  calcXiaoLiuRen();
+  filterKnowledgeBase();
+  switchTab(APP_STATE.activeTab || `ziwei`);
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+  window.addEventListener('resize', () => {
+    if (APP_STATE.activeTab === `ziwei`) drawTriadLines(APP_STATE.selectedZhi);
+  });
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+<script src="assets/resume-browsing.js" defer></script>
+</body>
+</html>
