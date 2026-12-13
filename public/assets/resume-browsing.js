@@ -14,7 +14,8 @@
     "ink-field": "浑天 · 精密天文机芯",
     "job-radar": "job-radar 求职雷达",
     "zishen": "紫神 · 天纪命理",
-    "agent-memory": "Agent Memory 体系与原理"
+    "agent-memory": "Agent Memory 体系与原理",
+    "ai-death-stranding": "AI 使用史 · 死亡搁浅"
   });
   const currentPage = location.pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, '');
   const isKnownPage = (page) => Object.hasOwn(pages, page);

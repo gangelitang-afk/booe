@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>或许正身处死亡搁浅 · 25至26年AI使用史｜止一的数字基地</title>
+  <meta name="description" content="完整无删节归档 sallyn 发布于 LINUX DO 的精华长文《25年至26年，我的AI使用史，和我的感受——或许正身处死亡搁浅》，含全部配图、作者追更（含机甲驾驶员引文）与社区讨论。">
+  <meta name="theme-color" content="#EFE8D8">
+  <link rel="canonical" href="https://booe.xyz/ai-death-stranding.html">
+  <meta property="og:title" content="或许正身处死亡搁浅 · 25至26年AI使用史｜止一的数字基地">
+  <meta property="og:description" content="从 Gemini-3-Pro、Claude Code、opencode、Pi Agent 到 AI Slop 泛滥与创作温度的年度深度随笔，完整归档。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://booe.xyz/ai-death-stranding.html">
+  <meta property="og:image" content="https://booe.xyz/assets/ai-death-stranding/s19.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/india.css">
+  <link rel="stylesheet" href="assets/digital-base.css">
+  <style>
+    h1 {
+      font-family: "Noto Serif SC", SimSun, "Songti SC", serif;
+      letter-spacing: -1.5px;
+    }
+    .hero-image {
+      background: #1b1916;
+    }
+    .hero-image img {
+      height: 360px;
+      object-fit: cover;
+      object-position: center;
+    }
+    .print-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 11px;
+      color: var(--deep);
+      text-decoration: none;
+    }
+    .print-link:hover {
+      color: var(--red);
+      text-decoration: underline;
+    }
+    .button--ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+    .button--ghost:hover {
+      background: #e6dcc8;
+      color: var(--red);
+      border-color: var(--red);
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 30px;
+    }
+    .stat-box {
+      background: #f5efe2;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      padding: 14px 16px;
+    }
+    .stat-box b {
+      display: block;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .stat-box span {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .source-box {
+      margin: 20px 0 26px;
+      padding: 15px 20px;
+      border: 1px solid var(--line);
+      border-left: 3px solid #4c614c;
+      background: #ece5d5;
+      font-size: 14px;
+      line-height: 1.85;
+      color: #2f3b2f;
+    }
+    .source-box strong {
+      color: #213121;
+    }
+    .callout-note {
+      margin: 24px 0;
+      padding: 16px 20px;
+      background: #f5efe2;
+      border: 1px solid var(--line);
+      border-left: 4px solid #3c5a6e;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+    .callout-note__title {
+      font-family: "Noto Serif SC", SimSun, serif;
+      font-weight: 700;
+      color: #2c4454;
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+    .callout-note p:last-child {
+      margin-bottom: 0;
+    }
+    .quote-embed {
+      margin: 24px 0;
+      padding: 18px 22px;
+      background: #f4eee0;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--red);
+      font-size: 15px;
+      line-height: 1.9;
+    }
+    .quote-embed__head {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line);
+    }
+    .article-figure {
+      margin: 26px 0 30px;
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+      padding: 10px 10px 0;
+    }
+    .article-figure--portrait {
+      max-width: 420px;
+      margin-inline: auto;
+    }
+    .img-zoom-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
+    .article-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fbfaf6;
+    }
+    .article-figure figcaption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 4px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      border-top: 1px dashed #ddd3c0;
+      margin-top: 8px;
+    }
+    .zoom-hint {
+      flex-shrink: 0;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--deep);
+    }
+    article del {
+      color: var(--muted);
+      text-decoration-thickness: 1.5px;
+    }
+    article code {
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 0.9em;
+      background: #e7decd;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #272117;
+    }
+    .note-accordion {
+      margin: 24px 0 30px;
+      border-top: 1px solid var(--ink);
+    }
+    .note-accordion details {
+      border-bottom: 1px solid var(--line);
+      background: #f5efe2;
+    }
+    .note-accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 16px;
+      font-family: "Noto Serif SC", SimSun, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .note-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+    .note-accordion summary::before {
+      content: "";
+      inline-size: 0.62em;
+      block-size: 0.62em;
+      flex-shrink: 0;
+      border-inline-end: 2px solid var(--red);
+      border-block-end: 2px solid var(--red);
+      transform: rotate(-45deg);
+      margin-inline-end: 4px;
+      transition: transform 0.2s ease;
+    }
+    .note-accordion details[open] > summary::before {
+      transform: rotate(45deg);
+    }
+    .note-accordion .acc-body {
+      padding: 4px 20px 18px 36px;
+      font-size: 15px;
+      line-height: 1.9;
+      color: #3a342c;
+    }
+    dialog.zoom-dialog {
+      max-width: min(94vw, 1280px);
+      max-height: 92vh;
+      padding: 0;
+      border: 1px solid var(--line);
+      background: #fbfaf6;
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(22, 19, 15, 0.35);
+      overflow: hidden;
+    }
+    dialog.zoom-dialog::backdrop {
+      background: rgba(22, 19, 15, 0.72);
+      backdrop-filter: blur(3px);
+    }
+    .zoom-dialog__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 18px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .zoom-dialog__close {
+      border: 1px solid var(--line);
+      background: #f5efe2;
+      color: var(--ink);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .zoom-dialog__close:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .zoom-dialog__body {
+      padding: 16px;
+      overflow: auto;
+      max-height: calc(92vh - 54px);
+      text-align: center;
+    }
+    .zoom-dialog__body img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: auto;
+    }
+    @media (max-width: 900px) {
+      .stat-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero-image img {
+        height: 240px;
+      }
+      .hero-actions {
+        flex-wrap: wrap;
+      }
+    }
+    @media print {
+      .progress, .site-header, .reading-bar, .sidebar, .hero-actions, .end-card, .toast, .zoom-hint, dialog.zoom-dialog {
+        display: none !important;
+      }
+      .reading-layout {
+        display: block;
+        padding: 0;
+      }
+      body {
+        background: #fff;
+      }
+    }
+  </style>
+  <script src="assets/resume-browsing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#report">跳到正文</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <b>数字基地</b>
+      <span>止一<small>BOOE.XYZ</small></span>
+    </a>
+    <nav aria-label="网站导航">
+      <a href="lab.html">实验室</a>
+      <a href="agent-memory.html">Agent Memory 合集</a>
+      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-top">
+        <span>书桌长读 · 2025–2026 年度 AI 随笔</span>
+        <span>原作者 sallyn · 2026.11.23 · 精华神帖</span>
+      </div>
+      <div class="hero-title">
+        <div>
+          <p class="eyebrow">我的 AI 使用史与感受</p>
+          <h1 id="page-title">或许正身处<em>死亡搁浅</em></h1>
+        </div>
+        <p class="hero-side">从 Gemini-3-Pro、Claude Code、opencode 到 Pi Agent，<br>在 AI Slop 的时间雨里，重新握紧人与人的那根“绳子”。</p>
+      </div>
+      <figure class="hero-image">
+        <img src="assets/ai-death-stranding/s19.png" width="239" height="59" alt="《死亡搁浅》开场与时间雨隐喻配图" fetchpriority="high">
+        <figcaption>
+          <span>主帖 20 张原图均已本地归档，点击任意配图可高清放大预览</span>
+          <span>个人阅读归档 · 全文无删节</span>
+        </figcaption>
+      </figure>
+      <div class="hero-bottom">
+        <p>完整收录 LINUX DO 开发调优精华神帖（<code>topic/3229511</code>），保留全文、20 张原图、原帖站内引用框、作者评论区 4 条追更（含“机甲驾驶员”长引文）及高赞讨论。</p>
+        <div class="hero-actions">
+          <a class="button" href="#intro">开始阅读 <span>↓</span></a>
+          <a class="button button--ghost" href="agent-memory.html">同周必读：Agent Memory 合集 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="thesis" aria-label="核心主旨">
+      <p class="thesis-label">这篇长文真正打动人的地方</p>
+      <div>
+        <b>享受 AI 的工具跃迁，也警惕 AI Slop 吞噬创作温度与人的注意力。</b>
+        <p>它既是一份横跨 2025–2026 的一线 AI Coding 编年史（从许愿式编程到极简 Harness 与确定性验证），也是一封写给内容创作者与工程审美者的清醒备忘录。</p>
+      </div>
+      <span class="thesis-mark" aria-hidden="true">绳</span>
+    </section>
+
+    <div class="reading-bar">
+      <span>七部分 + 评论区追更 · 约 8 分钟长读 · 20 张本地原图</span>
+      <div>
+        <button id="font-toggle" type="button" aria-pressed="false">大字阅读</button>
+        <button id="copy-link" type="button">复制章节链接</button>
+      </div>
+    </div>
+
+    <div class="reading-layout">
+      <aside class="sidebar">
+        <details id="contents" open>
+          <summary>本文目录 <span>＋</span></summary>
+          <nav aria-label="文章章节">
+            <a href="#archive-note" class="nav-link"><span>序</span>归档说明与原帖来源</a>
+            <a href="#intro" class="nav-link"><span>00</span>引子：黎曼猜想与 25 万页证明</a>
+            <a href="#sec-1" class="nav-link"><span>01</span>一切的开端：Gemini-3-Pro 与 Build</a>
+            <a href="#sec-2" class="nav-link"><span>02</span>倒戈：CC → opencode → CodeX</a>
+            <a href="#sec-3" class="nav-link"><span>03</span>Personal Agent 初现，没装龙虾</a>
+            <a href="#sec-4" class="nav-link"><span>04</span>开发流程演进与三条年底预测</a>
+            <a href="#sec-5" class="nav-link"><span>05</span>资产生成模型很好，但我不爱用</a>
+            <a href="#sec-6" class="nav-link"><span>06</span>模块化与 DIY：接触 Pi 之后</a>
+            <a href="#sec-7" class="nav-link"><span>07</span>AI Slop：正身处一场死亡搁浅</a>
+            <a href="#community-notes" class="nav-link"><span>附</span>作者追更（机甲驾驶员）与精华讨论</a>
+          </nav>
+          <p class="sidebar-foot">所有配图已本地归档，点击任意配图可放大查看细节。</p>
+        </details>
+      </aside>
+
+      <article id="report">
+        <section class="opening" id="archive-note">
+          <h2>归档说明与原帖来源</h2>
+          <p>本页为止一数字基地的个人长读收藏归档，全文无删节收录 <strong>sallyn</strong> 发布于 LINUX DO「开发调优」版块的年度随笔精华神帖，并与《Agent Memory 体系与原理（上下合集）》共同列入本周必读清单。</p>
+          <div class="stat-strip" aria-label="归档信息概览">
+            <div class="stat-box"><b>精华神帖</b><span>开发调优 · 160 赞 / 29 回复</span></div>
+            <div class="stat-box"><b>20 张图</b><span>原帖截图全部本地托管</span></div>
+            <div class="stat-box"><b>2026.11</b><span>原帖发表于 2026-11-23</span></div>
+            <div class="stat-box"><b>2026.12</b><span>2026-12-13 完整归档</span></div>
+          </div>
+          <div class="source-box">
+            <strong>版权与原始来源标注：</strong><br>
+            • 原作者：<code>sallyn</code>（LINUX DO 活跃用户）<br>
+            • 原帖链接：<a href="https://linux.do/t/topic/3229511" target="_blank" rel="noopener noreferrer">【杂谈水】25年至26年，我的AI使用史，和我的感受——或许正身处死亡搁浅（topic/3229511）</a><br>
+            • 关联阅读：<a href="agent-memory.html">《Agent Memory 体系与原理（上下合集）》</a>
+          </div>
+        </section>
+
+        <section class="chapter" id="intro">
+          <p class="chapter-kicker">引子 · 2026 年 11 月末</p>
+          <h2 class="chapter-title">25 年至 26 年，我的 AI 使用史，和我的感受</h2>
+          <blockquote>
+            <p>敲麻了 不确定有没有错字 大概看了一下应该是没有 也不让AI改了 感觉上博客的同时可以发到L站来看看</p>
+          </blockquote>
+          <p>眨眼间，2026 年也要迎来尾声了。在这 11 月末的日子里随着 A\ 这个公司的上市，他们的数学家也掏出了这个月或者这下半年最大的核弹爆炸，也就是利用 claude 模型解决了<strong>黎曼猜想</strong>。</p>
+          <figure class="article-figure article-figure--portrait"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s01.jpg" data-zoom-caption="引子：Claude 解决黎曼猜想与 25 万页证明" aria-label="点击放大查看：引子：Claude 解决黎曼猜想与 25 万页证明"><img src="assets/ai-death-stranding/s01.jpg" width="720" height="943" alt="引子：Claude 解决黎曼猜想与 25 万页证明" loading="lazy" decoding="async"></button><figcaption><span>引子：Claude 解决黎曼猜想与 25 万页证明</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>按理来说这应该是一个值得瘫坐眩晕的消息，但是 AI 拉了 25 万页的证明，就算拉了所有人类数学家过来恐怕都要不停的看上很久才能够把所有证明过程看完。尽管已经确认了通过了 lean 的形式化验证——也就是就结果上来说是没有什么问题的，但是 AI 产生的推理过程不可读依旧是一个问题。</p>
+          <p>其实这可能和我今天文章要讲的内容没有多大的关系，但是我想作为开头的一个引子，然后在最后的部分，聊聊在 26 年底我自己使用 AI 的感受、以及我看到的各个圈子在使用 AI 的感受。然后说明：<strong>为什么我在享受 AI 便利、认为无法回到没有 AI 的那个时候、肯定 AI 技术的同时，对一部分使用 AI 用途感到深恶痛绝的原因</strong>。</p>
+        </section>
+
+        <section class="chapter" id="sec-1">
+          <p class="chapter-kicker">第一章 · 起点</p>
+          <h2 class="chapter-title">一切的开端：Gemini-3-Pro 与网页版 build</h2>
+          <p>在去年的 11 月，也差不多这个时间点的前后，谷歌发布了他们的旗舰模型 <strong>Gemini-3-Pro</strong></p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s02.png" data-zoom-caption="一切的开端：Gemini-3-Pro 发布" aria-label="点击放大查看：一切的开端：Gemini-3-Pro 发布"><img src="assets/ai-death-stranding/s02.png" width="920" height="499" alt="一切的开端：Gemini-3-Pro 发布" loading="lazy" decoding="async"></button><figcaption><span>一切的开端：Gemini-3-Pro 发布</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>在此之前其实我也多多少少用过 AI 来帮我辅助编写代码，但更多的还是用于对话。就像大家所知道的那样，gpt-3.5 的开始，然后是 4o 时期的出圈，到了后面 25 年年初的时候 R1 的出世，然后是 claude-sonnet-3.7……但是在上半年我还并没有接触过多的 AI 编程，也就是用用 APP 或者网页，以及 slack 或者 duckduckgo 提供的免费 AI 和上面的模型聊聊天。</p>
+          <p>到了下半年，也就是开学之后，claude code 在国内的大火，让我也开始初步折腾 AI Coding。在那个时候使用 IDE 的人数还很多，我也还在使用如 <strong>Kilo Code</strong> 或者 <strong>Cline</strong> 这样的 IDE 插件，在 VS Code 里面辅助编写代码，直到 claude-4.5 和 gemini-3 系列的出现。</p>
+          <p>在当时除了使用 IDE 和插件，gemini-3 推出的同时我感觉到 API 的费用还是太贵了，但是在当时 build 构建的东西是不需要额度同时也不收费的。因此我就直接在网页版的 ai studio 的 build 功能中直接开始了许愿式编程。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s03.png" data-zoom-caption="AI Studio 网页版 Build 许愿式编程" aria-label="点击放大查看：AI Studio 网页版 Build 许愿式编程"><img src="assets/ai-death-stranding/s03.png" width="966" height="197" alt="AI Studio 网页版 Build 许愿式编程" loading="lazy" decoding="async"></button><figcaption><span>AI Studio 网页版 Build 许愿式编程</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>得益于还不错的模型以及当时咕咕嘎嘎还没有进入 flash 狂区的时间线，加上当时做的项目还是一个 severless 的项目所以不太担心存在什么特别重大的安全问题，于是这个项目还真就给我这么搓出来了。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s04.jpg" data-zoom-caption="早期 Serverless 项目页面截图（一）" aria-label="点击放大查看：早期 Serverless 项目页面截图（一）"><img src="assets/ai-death-stranding/s04.jpg" width="775" height="799" alt="早期 Serverless 项目页面截图（一）" loading="lazy" decoding="async"></button><figcaption><span>早期 Serverless 项目页面截图（一）</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s05.jpg" data-zoom-caption="早期 Serverless 项目页面截图（二）" aria-label="点击放大查看：早期 Serverless 项目页面截图（二）"><img src="assets/ai-death-stranding/s05.jpg" width="1920" height="869" alt="早期 Serverless 项目页面截图（二）" loading="lazy" decoding="async"></button><figcaption><span>早期 Serverless 项目页面截图（二）</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p><del>没想到在当时我的前端其实就已经摆脱了一部分常规的 AI Slop 了，在后面的日子里很长一段时间我觉得我做的页面还不如这个</del>。</p>
+          <p>然后这个项目也帮我赚到了第一个 80+stars，以及成功在我后续的 AI PM 的面试中成功帮上了不少忙。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s06.png" data-zoom-caption="项目收获第一个 80+ Stars" aria-label="点击放大查看：项目收获第一个 80+ Stars"><img src="assets/ai-death-stranding/s06.png" width="551" height="172" alt="项目收获第一个 80+ Stars" loading="lazy" decoding="async"></button><figcaption><span>项目收获第一个 80+ Stars</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+        </section>
+
+        <section class="chapter" id="sec-2">
+          <p class="chapter-kicker">第二章 · 工具迁徙</p>
+          <h2 class="chapter-title">倒戈的开始：从 CC 到 opencode 再到 CodeX</h2>
+
+          <h3>Claude Code, 我的白月光</h3>
+          <p>在 12 月从 MOIW 回来之后，我折腾好了 CC，也正是进入了只看命令行不看 IDE 的时期。在去年 12 月下旬的时候，因为我的 BDR 现地攻略组的账号有个统计抽选数据然后分析数据最后发布分析结果的栏目，因此这一部分就交给了 CC 进行处理。效果还是非常惊艳的。</p>
+          <figure class="article-figure article-figure--portrait"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s07.jpg" data-zoom-caption="用 Claude Code 处理抽选数据分析" aria-label="点击放大查看：用 Claude Code 处理抽选数据分析"><img src="assets/ai-death-stranding/s07.jpg" width="1280" height="2541" alt="用 Claude Code 处理抽选数据分析" loading="lazy" decoding="async"></button><figcaption><span>用 Claude Code 处理抽选数据分析</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>在那之后就开始光速的烧 token 环节：自建 new api、折腾 astrbot、开始用 agent 测试 AI 烤肉、利用 notebookllm 进行最后的期末复习……</p>
+          <p>不得不说 CC 真的是我的 Agent 白月光，在当时确实是让我看到了核弹爆炸，只需要在命令行里敲好指令，然后就可以该干嘛干嘛去等着验收就好了。虽然中间可能我转去了别的地方或者换了 Agent，但 Claude Code 确实是我的启蒙人。</p>
+
+          <h3>转向 opencode，但是……</h3>
+          <p>在 1 月中的时候，我突然了解到了 opencode。</p>
+          <p>opencode 的爆火不是没有理由的，是因为 A÷ 这个公司也算是作恶习惯了，2026 年 1 月 5 日起陆续有用户反馈用 OpenCode 登录 Claude Max 后被封号；1 月 8 日至 9 日，Anthropic 正式在服务端收紧校验，拦截伪装成 Claude Code 的第三方 OAuth 请求。Claude Code 团队成员 Thariq Shihipar 随后公开表示，第三方工具使用消费级订阅违反服务条款（ToS）并会触发滥用风控，开发者只应通过 API 接入。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s08.png" data-zoom-caption="Anthropic 收紧第三方 OAuth 校验引发社区讨论" aria-label="点击放大查看：Anthropic 收紧第三方 OAuth 校验引发社区讨论"><img src="assets/ai-death-stranding/s08.png" width="782" height="862" alt="Anthropic 收紧第三方 OAuth 校验引发社区讨论" loading="lazy" decoding="async"></button><figcaption><span>Anthropic 收紧第三方 OAuth 校验引发社区讨论</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>因此社区逆反心理带来“史特莱珊效应”，在 Hacker News 等社区引发了强烈不满，有不少人指责 A÷ 在打造封闭花园而且强行绑定自家的 harness 产品。这个时候，不少的人就转向去了开源的 <strong>opencode</strong>。opencode 在 1 月两周内暴涨约 1.8 万 Star，到 2 月 GitHub Star 数达到 11.2 万。</p>
+          <p>而我也是其中一个。</p>
+          <p>刚开始事情还是很好的，在 opencode 中我可以接入各种各样的模型，然后还存在一个叫做 <strong>oh-my-opencode</strong> 的项目。其可以作为插件配合 opencode，把不同模型的优势发挥起来，比如 Claude 模型担任指挥，Gemini 模型担任前端，GPT 模型担任审查以及 coding 部分的工作。</p>
+          <hr>
+          <p>然后很快我就发现 opencode 以及 omo 高强度使用 AI 维护导致产生的屎山越来越多的情况了。</p>
+          <blockquote>
+            <p>似乎是因为 win 上的 bun 有问题，加上 opencode 的作者自己似乎都是在用 AI 写代码，3k 多个 issue 完全不见减少，<del>说实话 oh-my-opencode 这个插件修复的都比本体勤快</del>。最明显的就是在我使用 opencode 一旦碰到了需要使用 LSP 的时候，opencode 马上就会崩溃。这个问题似乎只有在 WSL 中或者 mac 中可能才会表现得比较好。——2026.01</p>
+          </blockquote>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s09.jpg" data-zoom-caption="opencode 在 Windows 下的崩溃与维护问题" aria-label="点击放大查看：opencode 在 Windows 下的崩溃与维护问题"><img src="assets/ai-death-stranding/s09.jpg" width="1192" height="770" alt="opencode 在 Windows 下的崩溃与维护问题" loading="lazy" decoding="async"></button><figcaption><span>opencode 在 Windows 下的崩溃与维护问题</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <blockquote>
+            <p>之前我是一直用 opencode vibe 的，但是不知道是谷歌模型的问题还是我 CPA 反代的问题，现在谷歌模型经常在 opencode 中会在调用工具的时候自动终止。提 issue 也没有看到相关的问题，在 L 站问似乎也没有人触发和我差不多的情况。——2026.02</p>
+          </blockquote>
+          <p>因此，在短暂的使用了 opencode 一个月之后，我又回到了 claude code+codex 的组合。<strong>自那之后，我也就再也没有打开过 opencode，也没有再使用过 omo</strong>。</p>
+        </section>
+
+        <section class="chapter" id="sec-3">
+          <p class="chapter-kicker">第三章 · 个人智能体</p>
+          <h2 class="chapter-title">Personal Agent 初现，但我从来没有安装龙虾</h2>
+          <p>三月份不知道因为什么原因，openclaw 突然爆火，可能也是和之前 A÷ 的订阅禁令有关？甚至在国内各个政府以及各个公司，都开始猛推 openclaw 的安装。要我说距离我身边最近的，<strong>就是腾讯搞了个免费安装 openclaw 的活动</strong>。</p>
+          <p>不过考虑到他们本来就要卖自己的云服务，比如云服务器和轻量云等等，倒也正常了，同时还可以卖卖自家的 token 呢，毕竟龙虾可是 token 消耗大户。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s10.jpg" data-zoom-caption="2026 年 3 月 OpenClaw 热潮与推广" aria-label="点击放大查看：2026 年 3 月 OpenClaw 热潮与推广"><img src="assets/ai-death-stranding/s10.jpg" width="570" height="433" alt="2026 年 3 月 OpenClaw 热潮与推广" loading="lazy" decoding="async"></button><figcaption><span>2026 年 3 月 OpenClaw 热潮与推广</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>但我从来没有安装过龙虾，不是说我不喜欢 personal agent 这种形式，而是因为 openclaw 的维护让我看到了 OpenCode 的影子——甚至说其中的安全性和屎山甚至要比 opencode 还要更大、更危险。</p>
+          <p><strong>Skill 的投毒、小白不懂 VPS 的安全、openclaw 的 AI Slop</strong>……很快，现在 openclaw 似乎也逐渐淡出了人们的视野。虽然说后面有 hermes 的出现，但是说实话在 26 年年底这个时间点来看所谓的“沉淀 skills”实际上也无非是 AI 积累 AI 垃圾罢了，另外我至始至终不喜欢 nous 这个公司，加上前不久他们还爆了——《发布了名为 <strong>Arete-27B</strong> 的模型》至于是什么模型在这里我就不过多谈及了。</p>
+
+          <div class="callout-note">
+            <p class="callout-note__title">一些题外话</p>
+            <p>其实我想把这一部分放到后面来谈谈的，现在的 personal agent 已经进入了如 dots（虽然不太好用）claude duet（还在申请内测）muse（模型太垃圾了产品还可以）grok bot（也是模型不行）这样的阶段，或许这些产品才是未来的方向之一。</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="sec-4">
+          <p class="chapter-kicker">第四章 · 工程范式</p>
+          <h2 class="chapter-title">我一路走来的开发流程，和我的系列视频</h2>
+          <p>在三月份，与此同时，我也算是正式开始了大 vibe 时期。前前后后拉了好多 MVP 的仓库，其中可能有部分有那么一小撮有点意思但是因为实在是太杂、太小了，在这篇文章中就不具体拿出叙述了。<del>毕竟在我现在在做的项目眼前来说还是有点太玩具了</del>。</p>
+          <figure class="article-figure article-figure--portrait"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s11.png" data-zoom-caption="大 Vibe 时期拉起的众多 MVP 仓库" aria-label="点击放大查看：大 Vibe 时期拉起的众多 MVP 仓库"><img src="assets/ai-death-stranding/s11.png" width="638" height="922" alt="大 Vibe 时期拉起的众多 MVP 仓库" loading="lazy" decoding="async"></button><figcaption><span>大 Vibe 时期拉起的众多 MVP 仓库</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>总而言之，在拉了这么多乱七八糟的项目之后，我也在博客以及部分论坛上积累了一些帖子，感觉这个时候可以系统的整理一下，然后做成视频。</p>
+          <p>但是光聊技术吧又实在太枯燥太无聊了，而且本身我也不是这个专业的。刚好在那时候因为我之前 vibe 的一个有后端的 APP 被查出来有很严重的鉴权漏洞，导致很长一段时间我都只敢自己写一些简单的静态页或者依赖 vercel/cloudflare 之类的项目，因此，我说，那我就做一个教同好如何制作自己网站的系列视频吧，名字就叫：<strong>果穗也能看懂的名片网页制作教程</strong>。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s12.png" data-zoom-caption="系列视频《果穗也能看懂的名片网页制作教程》" aria-label="点击放大查看：系列视频《果穗也能看懂的名片网页制作教程》"><img src="assets/ai-death-stranding/s12.png" width="509" height="433" alt="系列视频《果穗也能看懂的名片网页制作教程》" loading="lazy" decoding="async"></button><figcaption><span>系列视频《果穗也能看懂的名片网页制作教程》</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>到现在已经积累了 17 期视频了。从当初到现在，我的工作流也在不断改进、成熟，也可以看出很多过去我觉得好用的工作流（比如上面我们提到的 omo、superpowers）也因为模型或者 harness 的进步而逐渐被优化，废弃。</p>
+          <p>虽然这个视频到现在可以已经和制作自己的网站没什么关系了，逐渐变成了我自己 vibe coding 的一个系列的杂谈视频，但是现在回看过来还是能完整了解在哪个时间我推崇什么模型、什么 harness、什么工作流，又有什么东西被我抛弃了、原因是什么。</p>
+          <p>AI 发展的速度太快了，有的时候可能过个一个月你的工作流就要对新的模型或者新提出的工程范式进行修改和优化，我还是很庆幸自己有这么一个从年初到年末的系列视频，可以让我回过头看看当时有哪些的决定是正确的而哪些是错误的。</p>
+          <p>很庆幸最开始的视频中，刚好有一部分的思路和 matt pocock 现在的技能包类似（尽管这么说听着有点蹭或者往自己脸上贴金的意思）matt pocock 的 grill-me 这个 skill 在 2 月底上线，虽然那个时候我还不知道此人是何许人也也没有用过他的 skill，但是好在 1 月份那会我就已经意识到了 grill 和让 AI 拷问自己明确需求而不是泛泛许愿的重要性。</p>
+
+          <div class="quote-embed">
+            <div class="quote-embed__head">
+              引用帖：<a href="https://linux.do/t/topic/1479618/1" target="_blank" rel="noopener noreferrer">【抛砖引玉】0代码基础，我是如何用AI做小玩具的？</a>（by <code>sallyn</code>）
+            </div>
+            <h4>2.1 明确自己的需求</h4>
+            <p>因为我并不是程序员，所以很多时候我只能朦朦胧胧的说出来我大概想要做些什么，但是要我一下子写出详细的要求、技术栈、语言等细节，我是不知道的。</p>
+            <p>于是乎，在打开编程工具之前，我会选择和 AI 长聊。说是长聊，其实也是也主要是因为下面两个原则，这两个原则在和 AI 聊需求，他当乙方你当甲方的时候是很好用的：</p>
+            <ul>
+              <li><strong>对于 AI：少说多问</strong></li>
+              <li><strong>对于你：少接受多回答</strong></li>
+            </ul>
+            <p>比方说我现在想要做个 RSS 阅读器，集成 AI 翻译、AI 总结、AI 分类的功能，其他我暂时还没有想到。那么我在和 AI 说完了需求之后，我会补充一句：</p>
+            <blockquote>
+              <p>不过你先不要着急生成开发文档。在生成之前，我还需要补充哪些关键信息？在我回答完所有的问题之前，不要输出最终的文档。</p>
+            </blockquote>
+            <p>随后，AI 肯定会问你项目相关的细节，每次回答完他所问你的问题，这个提示词可以再复制到最后再问一次。你也可以稍微修改一下这个提示词，比如让 AI 给他设计的每个问题都设计三个选项（这个其实就是 CC 的计划模式）并且用通俗易懂话给你解释一下有什么区别。</p>
+            <p>就这么循环几轮，你也大概弄清楚了自己要做的是什么东西，这个时候就可以告诉 AI 根据所有的聊天信息，总结出一个开发文档了。然后你就可以把生成的开发文档命名好，打开一个新目录放进去开始准备开工了。</p>
+          </div>
+
+          <p>不过优秀的工程思路总会趋同、汇合，matt 的这个思路其实早在 23 年就已经有人提出了，那个时候 Agent Coding 还没影呢。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s13.jpg" data-zoom-caption="让 AI 拷问明确需求的思路趋同" aria-label="点击放大查看：让 AI 拷问明确需求的思路趋同"><img src="assets/ai-death-stranding/s13.jpg" width="1018" height="652" alt="让 AI 拷问明确需求的思路趋同" loading="lazy" decoding="async"></button><figcaption><span>让 AI 拷问明确需求的思路趋同</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+
+          <p>在我写这篇文章的时候已经是 26 年底，我还在用 matt 和 grok bot 工程师土豆姐的 pstack 两份工作流。说实话我也不知道未来的工作流会是如何的，各家 harness 和模型的发展速度都太快了，大胆在这里做一下以下猜测吧：</p>
+          <ul>
+            <li><strong>Claude Projects / DSH Super Agent 的单 Agent 交流、多 Agent 工作的结构可能会成为主流</strong>：当前人类自己要并行不同的项目、功能或者同时处理 CI、和 Agent 交互，需要自己管理 session 和对应的线程。模型可以很厉害，但是人类管理不同的线程多了就会有很严重的负担。<strong>同时普通的一般人没有类似管理上下文、切换 session 的知识</strong>，他们往往会在一个 session 里聊天，或者把多个功能开发的请求一次性交给 Agent，而 Agent 想要易用，也为了实现最终的 AGI，简化使用方式，降低人类的使用负担是必然趋势。</li>
+            <li><strong>文档最小化，Agent 不应该依赖文档，Code 是最有力的证据</strong>：在过去我会使用类似 trellis 这样的开发工作流，但是用了 matt 的工作流之后我把 trellis 卸载了。主要一方面模型强了我把工作流又换了，另外 trellis 其实是 SDD 也就是 spec 驱动开发，<strong>但问题是 spec 需要高质量的人工精心维护，不然 Agent 很容易跑偏</strong>。而 matt 的 spec 和 ticket 都是一次性的，他也多次声明自己的工作流并非 SDD，spec 应当在完成了任务之后就废弃。<strong>Agent 应当尽量小的依赖文档、注释，甚至没有必要的注释、文档就应当删除</strong>。文档和注释是给人类读的，而注意力惊人的 AI 应当直接探索代码或者派子代理进行探索然后得出结论。加上文档需要频繁的维护更新，一旦过期对项目的影响可能是灾难性的，在大型项目上尤其明显。</li>
+            <li><strong>让 AI 互相做对抗性审查可能效率更低</strong>：这个观点其实不是来自我，而是 poteto 姐，一方面当前模型在你交付了它审查任务中可能会陷入“吹毛求疵”的情况，可能可以给你找到 bug 但是往往不严重甚至虚报，而且会消耗大量的 token；另外就是<strong>验证大于审查</strong>，相比于让两个概率模型互相扯皮，把精力放在确定性检查上才更好，包括严格的 Lint 规则、类型系统、让 Agent 自己把应用跑起来做真实的端到端/UI 测试，甚至使用形式化验证（如 TLA+、Lean）等等。</li>
+          </ul>
+          <p>我不知道我说的这几个工作流或者 harness 的改变会不会在未来的几个月内出现或者成为趋势，we’ll see</p>
+        </section>
+
+        <section class="chapter" id="sec-5">
+          <p class="chapter-kicker">第五章 · 资产生成反思</p>
+          <h2 class="chapter-title">资产生成类的模型很好，但我还是不爱用</h2>
+          <p>gpt-image-2 当时在四月底正式发布，在灰度的时候就已经感受到了这个模型相比于之前的谷歌大香蕉的强大之处。以至于在当时我在灰度的时候收集好了一部分案例在正式上线的第一天就发到了各个平台和论坛上。这个模型对于谷歌大香蕉来说还是太降维打击了，很快，大家也都开始使用这个模型来制作海报或者封面。</p>
+          <p>但是很快，就如同大语言模型刚开始写网站那会默认使用 tailwind css 默认的蓝紫渐变一样，GPT 生成的图片开始明显有了自己的特征和风格，以至于逐渐让我看到就开始反感。</p>
+          <p>我尝试在 pinterest 和 unsplash 上找到自己喜欢的画风和构图，然后通过当时有着最强大的视觉能力的模型来反向提炼画风、构图等确定生成图片风格的提示词，这也就是这篇帖子 <a href="https://linux.do/t/topic/2044964" target="_blank" rel="noopener noreferrer">通用焚决千篇一律，特殊风格万里挑一 | 一些非大流二次元向自用Prompt合集 | 一些自制焚决的思路</a>。在 B 站也有相关的视频，也算是稍微摆脱了直接对着 gpt-image-2 这个模型生图造成的重复和同一的观感。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s14.png" data-zoom-caption="反向提炼画风与构图提示词的探索" aria-label="点击放大查看：反向提炼画风与构图提示词的探索"><img src="assets/ai-death-stranding/s14.png" width="788" height="173" alt="反向提炼画风与构图提示词的探索" loading="lazy" decoding="async"></button><figcaption><span>反向提炼画风与构图提示词的探索</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p><strong>但是还是没能完全解决，GPT 生成的图像还是有奇怪的碎片和玻璃感，而且即使要求了生图的风格，还是能很明显的看出这个模型生成出来的图片是如何的</strong>。</p>
+          <p>在 5 月份进入了公司之后，我在一家 MaaS 公司实习，如果说的不好听一些，就是中转站。我虽然是产品经理或者说产品运营，但是因为公司小，加上本质上老板招我进来的岗位其实是管培生，也就意味着我可能要一个人担任很多份工作，<strong>其中评测上游渠道模型和对接口的一部分工作也落到了我的头上</strong>。</p>
+          <p>除了传统的 LLM，其中让我叫苦不迭对的最麻烦的，大概就是字节的 seedance。但是这篇文章我并不想过多的讨论我对的如何痛苦，<strong>而是即使公司给我提供了大量的 seedance 测试渠道，但是我还是不喜欢使用这样的视频生成模型</strong>。而且我认为，如此类型的视频生成模型虽然短时间还不会被代替，但是未来很有可能 A÷ 以及梁文峰这种非必要不做资产生成模型的思路才是对的。为什么？</p>
+          <p>自从 opus5.5 出来之后，我们可以看到这个模型极好的审美能力和其使用如 remotion, hyperframes 这样框架制作视频的能力非常强大。如果配合类似 ElevenLabs 作为音效和合成人声、GPT 生图配合生成一些必要的图片作为装饰元素，然后再让我们的 opus 把这些东西组合起来，最后就可以制作出一期还不错的视频。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s15.jpg" data-zoom-caption="结合代码框架（Remotion / Hyperframes）可控制作视频" aria-label="点击放大查看：结合代码框架（Remotion / Hyperframes）可控制作视频"><img src="assets/ai-death-stranding/s15.jpg" width="870" height="736" alt="结合代码框架（Remotion / Hyperframes）可控制作视频" loading="lazy" decoding="async"></button><figcaption><span>结合代码框架（Remotion / Hyperframes）可控制作视频</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>虽然现在我们还是可以非常明显看出来代码合成视频的痕迹，但是我觉得这种思路反而是正确的。<strong>首先是视频生成模型的不可控性和不可修改性</strong>。不可控性很好理解，就是大家常说的“抽卡”；至于我说的不可修改，并不是指的是某些工作台的对视频进行局部修改的功能，而是通过代码制作的视频本身就有非常方便的通过自动化测试（如 Playwright）再反过来修改代码重新渲染视频的修改方式，这也更贴近我们人类实际制作视频的方式。</p>
+          <p>What if 模型可以调用的工具越来越多呢？我把生图、生音乐、生语音的模型已经交给过了 AI，让其制作几期视频，AI 只需要利用 css 和 js，就可以尽可能的发挥网页上能用代码展示的效果给我制作出对应的效果，<strong>而且这是可控的</strong>。当然现在我们还在使用一些基本的其他扩散式生成模型（比如生图，suno 等等）但是这些模型说不定也可以像代码做视频一样进一步被拆解呢？</p>
+          <p>打个比方说，Tripo 不知道大家有没有听过，这是一个 3D 建模的 AI，你只需要上传一张图片就可以生成一个模型。对于一些复杂曲面比如某些角色模型来说，这是不错的；但是涉及到硬模型（如车子、房子）而且需要尺寸精确的模型来说，这个时候 AI 操控建模软件如 Blender 则会有更好的表现。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s16.jpg" data-zoom-caption="3D 资产生成与 AI 操控 Blender 的对比" aria-label="点击放大查看：3D 资产生成与 AI 操控 Blender 的对比"><img src="assets/ai-death-stranding/s16.jpg" width="1163" height="798" alt="3D 资产生成与 AI 操控 Blender 的对比" loading="lazy" decoding="async"></button><figcaption><span>3D 资产生成与 AI 操控 Blender 的对比</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>如果大胆想象——当然现在我觉得也确实可以大胆想象了，模型能力更强了，那么是不是以后连曲面模型也可以通过代码来制作了呢？那么剩余的扩散式生成模型或许将不再成为主力，而是辅助 LLM 来进行成品的制作，比如生图模型用于生成某些材质的贴图、Suno 这类直接生成音乐的模型完全可以由 AI 操控如 Studio One、Synthesizer V 这种软件来进行编曲、混音的调试。</p>
+          <blockquote><p>这里我提到了视频制作、歌曲制作等内容，涉及到了 AI，这个部分我会放在后面来特地说说。</p></blockquote>
+        </section>
+
+        <section class="chapter" id="sec-6">
+          <p class="chapter-kicker">第六章 · 极简 Harness</p>
+          <h2 class="chapter-title">模块化 or DIY 的设计是对的：接触 Pi 之后</h2>
+          <p>在 6 月底我开始尝试 Pi Agent，在刚开始我还在说这个东西如此的毛坯房配置起来实在是太麻烦也太难用了。然而现在的我除了 CC 和不敢反代的 agy 以外，最爱用的就是我已经配置好的 Pi 了。</p>
+          <p>Why Pi？正是因为极简的设计和当前 SOTA 模型本身就非常强大的能力，<strong>使得极简 harness 有的时候可以以较低的成本拿下和复杂 harness 接近的成果</strong>。打个不严谨的比方：同样的模型，在 Pi 上可以以 1 刀拿下 50 的分数；在 CC 上则需要以 5 刀拿下 60 的分数。</p>
+          <p>这个分数可能不一定严谨，但是大概是这个意思。以及有相关的 harness 评测网站在使用多个不同模型在多家 harness 上进行多轮跑分测试，也确实可以看到这个情况。</p>
+          <figure class="article-figure article-figure--portrait"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s17.png" data-zoom-caption="不同 Harness 跑分与成本表现对比" aria-label="点击放大查看：不同 Harness 跑分与成本表现对比"><img src="assets/ai-death-stranding/s17.png" width="479" height="780" alt="不同 Harness 跑分与成本表现对比" loading="lazy" decoding="async"></button><figcaption><span>不同 Harness 跑分与成本表现对比</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>另外就是定制化，即使是 CC 我们也可以看到其前不久还推出了 Mods 功能允许你一定程度上对自己的 APP 进行定制化修改，而极简 Agent 则修改起来会更加方便。一切皆插件化的形式可以让你方便的卸载以及安装。</p>
+          <p><strong>但是这样的极简化设计自然也存在问题</strong>。DSH 还没有推出稳定版，一更新插件爆炸是常见的事情；Pi 过去说自己不打算做 MCP，但是在 1.0 版本之后还是把 MCP 这个功能给加上了，一方面有 A÷ 对 MCP 协议的优化，另一方面 CLI+skill 其实部分时候并不是 MCP 最好的代替；另外还有就是一些其实是挺刚需的功能，但是官方并不打算做，就只能依赖社区的开发者自己去维护，然后花很长的时间筛选沉淀出一个比较好用的插件，但这也终究不是官方会去针对性支持和维护的。我现在日益感觉 Pi 没有类似 background tasks 功能是一个很大的问题，说不定他们在支持了 subagent 之后，后台任务可能也是个要加上的功能。</p>
+          <p>感觉之后的产品（主要还是开源类的）插件化是一个比较好的思路。AI 飞速的发展会导致人人都有自己的想法，很多开源项目现在其实为了保证自己的代码质量和稳定性已经不接受外部的 issue 或者 PR 了，<strong>但如果本身产品就是模块化设计的呢</strong>？开发者只需要维护自己的仓库为一个核心，加入必要的功能支持，至于其他的部分只需要写好接口和文档，有想法的人只需要在上面进行插件的开发，形成类似的插件市场，既不会有一堆 AI 生成的屎山来污染核心代码，又可以看到社区的各种创意和需求。</p>
+        </section>
+
+        <section class="chapter" id="sec-7">
+          <p class="chapter-kicker">第七章 · 终章与核心感受</p>
+          <h2 class="chapter-title">AI Slop 与 AI 生成垃圾：感觉我正处于一场死亡搁浅</h2>
+          <p>回到我最开始所说的：为什么我在享受 AI 便利、认为无法回到没有 AI 的那个时候、肯定 AI 技术的同时，对一部分使用 AI 用途感到深恶痛绝的原因。</p>
+          <p>首先最直观的感觉还是来自产品与工程，得益于 AI，现在人人都可以当产品经理，开发的门槛早就大大降低了，<strong>但每个人的工程能力和审美底线是完全不一样的</strong>。结果就是市面上涌现了大量产品级的 AI Slop，很多东西根本没经过细心的打磨和优化就被直接端了上来。而且因为搓一个东西的成本太低，重复造轮子的情况其实也越来越多了。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s18.png" data-zoom-caption="产品级 AI Slop 泛滥现象" aria-label="点击放大查看：产品级 AI Slop 泛滥现象"><img src="assets/ai-death-stranding/s18.png" width="665" height="107" alt="产品级 AI Slop 泛滥现象" loading="lazy" decoding="async"></button><figcaption><span>产品级 AI Slop 泛滥现象</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>这种泛滥不只停留在代码和产品里，我日常使用的社交媒体也在被肉眼可见地污染。比如在 B 站，经常能看到有人养类似大肥鱼这样的 AI 账号，放进评论区之后自己却不管不顾，任由它们在别人的视频底下胡乱回复、留下一地鸡毛——说难听点，这和遛狗不牵绳、放任它在公共场合到处拉屎没什么区别。明明有私信的接口却不使用，我无法理解。</p>
+          <p><strong>而最让我无法忍受的还是艺术创作</strong>。</p>
+          <p><strong>我从来不反对在创作里使用 AI</strong>，我今年本身有无数个视频都是这样做的。如果你想做一首歌，用 AI 辅助编曲、混音，甚至用 sv 这样的虚拟歌姬来完成演唱，这些都没问题；如果你想讲一个故事，无论载体是小说、Galgame 还是短剧，让 AI 帮忙配乐、生成一些画面素材，也完全可以接受。但最核心的创意部分——歌曲的词曲、故事的剧本——必须是你自己完成的。如果连这部分都交给了 AI，那这件事就彻底失去了“你”去创作的意义，生成出来的不过是一堆流水线上的 AI Shiiiit。</p>
+          <p>可现实相反。为了保量而放弃质量的内容现在越来越多，互联网的节奏本来就已经够快了，随着红果这类短剧平台的兴起，再叠加 AI 的批量生产，各种毫无营养的快餐小短剧源源不断地被制造出来，而且依然有大把人买单。速度越来越快，大家也就越来越没有时间和耐心沉下心去欣赏真正的作品。我已经习惯性的看到了 AI 封面就提前有个大概的刻板印象，因为很有可能点进去大概率不会是我想看到的作品；即使抛开 AI 封面不谈，有很多视频，我相信看的多了的人自然也有很明显的感觉，只需要不超过 10s，你就知道这视频有没有用心做了，真的，不用更久了。</p>
+          <p>很遗憾的是我也不是没干过。</p>
+          <p>如果你关注了我而且真的能读到我这篇文章的这里，你应该知道之前我也做过一个类似 AI Roleplay / AI Companion 的项目——<strong>eidolon-sc</strong>，但越做到后面，我越觉得我不应该真的把它当成一个“陪伴”或者“角色扮演”的产品来对待。</p>
+
+          <div class="quote-embed">
+            <div class="quote-embed__head">
+              引用帖：<a href="https://linux.do/t/topic/3084862" target="_blank" rel="noopener noreferrer">为了和小偶像打电话，我做了个对特定IP的类酒馆小游戏 | Eidolon-SC | 由 jev, RAG, ASR&TTS 等技术实现</a>（搞七捻三）
+            </div>
+            <p>本帖使用社区开源推广，符合推广要求。我申明并遵循社区要求的以下内容：</p>
+            <p>我的帖子已经打上 开源推广 标签：是｜我的开源项目完整开源，无未开源部分：是｜我的开源项目已链接认可 LINUX DO 社区：是｜我帖子内的项目介绍，AI生成、润色内容部分已截图发出：是</p>
+          </div>
+
+          <p>把某些游戏或动画里的台词全部提取出来，让模型去提炼、蒸馏出一套人设再进行扮演，听起来感觉是不错的吧？可我们都很清楚，它的本质终究只是一个 Transformer。当你把大模型和你的技术栈有个七七八八的了解之后，你很难真的把它当成一个有温度的人来看待，无非只是种种工具的结合罢了。</p>
+          <p>陪伴和角色扮演的核心，本来就是它和你说的话、是你们之间共同生发出来的故事——而在这个核心上，AI 依然远不如真实的人类甚至宠物。<strong>人与人之间的交流才是最宝贵的</strong>。这也是为什么我最近没有再给那个项目更新更多功能：作为一个测试性的产物，它已经验证了我把各个工具组合起来能跑出不错的效果，既然验证完了，那就到此为止吧，我不想再亲手制造更多的 AI 泔水。</p>
+          <p>《死亡搁浅》的开头有一段话：</p>
+          <blockquote>
+            <p>从前曾发生过一次爆炸……时间和空间在大爆炸那一刻诞生。从前曾发生过一次爆炸……有个星球在爆炸后诞生并开始自转。从前曾发生过一次爆炸……生命在爆炸后繁衍生息。后来又发生了一次爆炸……</p>
+          </blockquote>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s19.png" data-zoom-caption="《死亡搁浅》开场与时间雨隐喻" aria-label="点击放大查看：《死亡搁浅》开场与时间雨隐喻"><img src="assets/ai-death-stranding/s19.png" width="239" height="59" alt="《死亡搁浅》开场与时间雨隐喻" loading="lazy" decoding="async"></button><figcaption><span>《死亡搁浅》开场与时间雨隐喻</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>铺天盖地的 AI Slop、无人看管的 AI 账号、被算法和流水线催熟的快餐内容，就像游戏里不断落下的时间雨和荒野上四处游荡的 BT——酷似人类，但没有人类的温度。</p>
+          <p>但就像 sam 依旧会使用外动力骨骼和开罗尔打印机一样，技术爆炸已经发生了，我们不可能也没必要退回没有 AI 的年代。AI 是极好的工具，能帮我们扛起繁重的工程、跨越原本跨不过去的技术门槛；可它终究只是辅助你的工具，而不是替你思考的全自动配送机器人。</p>
+          <p>在这场噪声越来越大的死亡搁浅里，由人亲手打磨的产品、用心写下的故事，以及屏幕背后人与人之间真实的交流，才越像是安部公房那根珍贵的“绳子”。</p>
+          <figure class="article-figure"><button type="button" class="img-zoom-btn" data-zoom-src="assets/ai-death-stranding/s20.png" data-zoom-caption="安部公房的“绳子”——人与人真实的连接" aria-label="点击放大查看：安部公房的“绳子”——人与人真实的连接"><img src="assets/ai-death-stranding/s20.png" width="682" height="328" alt="安部公房的“绳子”——人与人真实的连接" loading="lazy" decoding="async"></button><figcaption><span>安部公房的“绳子”——人与人真实的连接</span><span class="zoom-hint">点击查看大图 ⤢</span></figcaption></figure>
+          <p>这大概就是我在 2026 年底，对 AI 最大的感受了。</p>
+        </section>
+
+        <section class="chapter" id="community-notes">
+          <p class="chapter-kicker">附录 · 作者追更与社区回响</p>
+          <h2 class="chapter-title">作者评论区补充（含“机甲驾驶员”长引文）与精华讨论</h2>
+
+          <div class="note-accordion">
+            <details open>
+              <summary>作者在 #17 分享的 DeepSeek 研究员长引文：《失业与转业——从手写算子到机甲驾驶员》</summary>
+              <div class="acc-body">
+                <p><strong>sallyn（#17，回复 #16 CherryCherry）：</strong>DS 研究员之前有篇文章我觉得还是比较认同的：</p>
+                <blockquote>
+                  <p>等到 AI 写算子的水平真的高于我的那天，届时的我会怎么样呢？</p>
+                  <p>我的判断是：我不至于会“失业”，但必须要“转业”。我的饭碗尚且能保住，但这可能会导致我再也没机会从事那份我曾热爱过的工作。</p>
+                  <p>我曾经对时代的变化与我个人在未来的处境做出过一个判断：由于时代变化真的太快（上文的 AI 发展就是一个很好的例子），我完全无法预知五年、十年后会发生什么，但不论如何，我相信凭借着自己的眼界、判断力、主观能动性与智力，留在时代的牌桌上，并重新立于时代的潮头。但是，这个判断只能保证我不会“失业”，而无法保证我不需要“转业”，倒不如说这个判断鼓励我通过转业来避免失业。</p>
+                  <p>那转业代表什么呢？它代表着我需要放弃我深耕已久并充满热爱的算子设计、编写、优化领域，转而去做 Agent 的“机甲驾驶员”。在之前，我的兴趣、我所擅长的、以及工业界所需要的，三者是基本对齐的；而现在，AI 让我所擅长的变成了它更擅长的，也让工业界的需求从“会写高性能算子的人”漂移到了“能用 AI 更快地产出高性能算子的人”。为了适应工业界的需求，我势必要放弃之前那个我热爱的方向，转向一个未知的新方向。我相信我能凭借着自己对于工程学、上层模型需求和底层硬件的理解，继续高质量、高效率地产出算子，我也知道我可能会热爱这个新方向（也可能不会），但被夺走热爱的感觉，确实不太好受。那份坐在工位上静心写上一下午算子的清欢，可能会在这个夏天成为绝唱。</p>
+                  <p>我不得不把才华埋葬在昨天，去做一位机甲驾驶员。我的手中多了些齿轮，但心中少了些节拍。</p>
+                  <p>可以打个形象的比方：你精通织毛衣技术，尤其擅长各种图案的织造与各色色彩的搭配。你所织出的毛衣质量过硬且花纹美观，十里八乡的富人都来请你为他们织毛衣，你借此赚到了不少钱。同时，你十分享受着那种坐在窗边，沏一壶清茶，望着窗外的青山、绿水、牛羊与炊烟，静静地织上一下午毛衣的感觉。但有一天，有人发明出了一台神奇的机器，只需提供毛线与图案，便可自动织出毛衣，质量与纹理都不亚于你亲手织造的，且速度远快于你。你很清楚，你的同行可以凭着这台机器轻松达到你曾经的水平，因此你不得不也去用它。你也知道，凭借着你过去二十年攒下的织毛衣技术，哪怕大家都有机器，你织毛衣的速度与质量也还能超过同行。但那份临窗听雨、引针穿线、慢度光阴的意趣，终究还是被机器的轰鸣碾碎了。</p>
+                  <p>我知道这很无奈，但没办法。饭碗可以保住，但旧日的热爱大概率是要放弃的。我是一个理性和感性分离得比较开的人，在需要用理性处理问题时可以很理性，但有时也会表现出感性的一面。我记得我在搬离住了一年的出租屋时，还大哭了一场，舍不得和过去的记忆分别。今天和之前那个手写算子、人脑优化的时代告别，无疑比这更加残酷。</p>
+                  <p>不知道有没有读者有类似的感受，但我想这事儿也只能这样了。</p>
+                </blockquote>
+                <p><strong>sallyn 补评：</strong>至少我觉得 AI 在一定的时间内可以很轻松的做到 1→100 的事情，但是人能做到的是 0→1 的那一部分，也就是人的主观创造性和想象力。有自己的创造力和想象力可能会转业但确实不会失业。A\ 模型能解开黎曼猜想确实很牛逼，但没有前人研究和莱文特合作我估摸着这速度必然不会那么快。放到数学界，能提出问题和猜想的能力还是 AI 无法替代的。</p>
+              </div>
+            </details>
+
+            <details>
+              <summary>作者其他 3 条评论区回复（#10 / #13 / #15）</summary>
+              <div class="acc-body">
+                <ul>
+                  <li><strong>关于 AI Slop 入侵（#10）：</strong>真正让人受不了的，是 AI Slop 开始入侵原本没有 AI 制作的细分圈层（比如 IP 粉丝同人剧情涌入大量 AI 烂炒）。</li>
+                  <li><strong>关于旧作品与标题彩蛋（#13）：</strong>最近在重玩十年前的旧游戏《VA-11 HALL-A》和看旧电影，依然不过时；标题用“死亡搁浅”既呼应人与人的连接，也顺手 neta 了新闻里的“核弹瘫坐”体。</li>
+                  <li><strong>关于工程审美（#15）：</strong>审核 LLM 写的代码本质上是工程审美与项目把控能力，这种审美在软件工程和艺术创作上是相通的。</li>
+                </ul>
+              </div>
+            </details>
+
+            <details>
+              <summary>社区高赞精华讨论摘要（Neo、bfloat16、staremperor、hwang 等）</summary>
+              <div class="acc-body">
+                <ul>
+                  <li><strong>版主加精（<code>Neo</code> #4、#12）</strong>：评价“何尝不是一部 L 站发展史”，感叹在 AI 横行的时代能静心写出如此长文极为难得。</li>
+                  <li><strong>极简工具链与垂直壁垒（<code>bfloat16</code> #14、<code>staremperor</code> #25、<code>JFeng</code> #27）</strong>：认同“精简 Harness + MCP + <code>AGENTS.md</code>”；招投标、法律等垂直领域 Agentic Workflow 依然高度依赖业务专家指挥与数据案例沉淀；企业 AI Review 容易陷入“十几轮魔法对轰”，开发者要多追问“为什么这么做”防止思维退化。</li>
+                  <li><strong>注意力过载（<code>hwang</code> #21）</strong>：“AI 的产出已经超过了我的注意力承载范围”，人类反而成为流水线瓶颈；多位坛友认同在信息流被污染的时代，保持人工把关与真实交流愈发珍贵。</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <section class="end-card">
+      <span>止一的数字基地 · 本周必读</span>
+      <h2>这篇读完了，继续看本周必读另一篇？</h2>
+      <p>本文完整归档自 LINUX DO 开发调优版块，20 张原图均已本地化保存，支持随时离线感重读或点击页首「打印 / 存 PDF」。</p>
+      <a class="button" href="agent-memory.html">去读《Agent Memory 体系与原理（上下合集）》 ↗</a>
+      <a class="back-link" href="lab.html">← 返回实验室</a>
+      <a class="back-link" href="index.html">回基地首页</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>止一 / BOOE.XYZ · 或许正身处死亡搁浅（AI 使用史）</span>
+    <span>原作者 sallyn · 个人学习归档</span>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="img-zoom-dialog" class="zoom-dialog" aria-label="配图高清预览" closedby="any">
+    <div class="zoom-dialog__head">
+      <span id="img-zoom-caption">配图预览</span>
+      <button type="button" class="zoom-dialog__close" id="img-zoom-close">关闭 (ESC)</button>
+    </div>
+    <div class="zoom-dialog__body">
+      <img id="img-zoom-target" src="" alt="">
+    </div>
+  </dialog>
+
+  <script src="assets/india.js"></script>
+  <script>
+    (() => {
+      const dialog = document.getElementById('img-zoom-dialog');
+      const img = document.getElementById('img-zoom-target');
+      const cap = document.getElementById('img-zoom-caption');
+      const closeBtn = document.getElementById('img-zoom-close');
+      if (!dialog || !img) return;
+
+      document.querySelectorAll('.img-zoom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          img.src = btn.dataset.zoomSrc || '';
+          img.alt = btn.dataset.zoomCaption || '';
+          cap.textContent = btn.dataset.zoomCaption || '配图预览';
+          dialog.showModal();
+        });
+      });
+
+      closeBtn.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    })();
+  </script>
+</body>
+</html>
