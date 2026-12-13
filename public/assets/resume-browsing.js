@@ -10,7 +10,7 @@
     "axioms": "43 条决策公理",
     "procurement": "采购机会看板",
     "twenty-four": "24 点",
-    "ink-field": "墨流 · 四时行卷",
+    "ink-field": "浑天 · 精密天文机芯",
     "job-radar": "job-radar 求职雷达",
     "zishen": "紫神 · 天纪命理"
   });

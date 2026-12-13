@@ -3,33 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#efe8d8">
-  <title>墨流 · 四时行卷 · 止一的数字基地</title>
-  <meta name="description" content="纯手写 WebGL2 实时着色器互动实验：滚动滚轮探索四时画卷与倒流时间，点击落印涟漪，长按聚气爆散。">
+  <meta name="theme-color" content="#130e0a">
+  <title>浑天 · 精密天文机芯 · 止一的数字基地</title>
+  <meta name="description" content="博物馆级 3D 写实机械天文钟：真渐开线啮合轮系、外露飞行陀飞轮、二十四节气与二十八宿黄道浑天仪、太阳体积着色器、蓝宝石玻璃钟罩与电影级生成式室内乐配乐。">
   <link rel="canonical" href="https://booe.xyz/ink-field.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/digital-base.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three/three.module.min.js",
+        "three/addons/": "./assets/vendor/three/"
+      }
+    }
+  </script>
   <style>
     :root {
-      --ui-ink: #211f19;
-      --ui-muted: rgba(33, 31, 25, 0.66);
-      --ui-line: rgba(33, 31, 25, 0.18);
-      --ui-surface: rgba(247, 242, 231, 0.74);
-      --ui-surface-hover: rgba(247, 242, 231, 0.94);
-      --ui-red: #b5382c;
-      --ui-green: #4c614c;
-    }
-
-    body[data-tone="dark"] {
-      --ui-ink: #f3e8d2;
-      --ui-muted: rgba(243, 232, 210, 0.68);
-      --ui-line: rgba(243, 232, 210, 0.22);
-      --ui-surface: rgba(24, 22, 18, 0.68);
-      --ui-surface-hover: rgba(36, 32, 27, 0.88);
-      --ui-red: #e0523c;
-      --ui-green: #7da381;
+      color-scheme: dark;
+      --bg-obsidian: #130e0a;
+      --glass-surface: rgba(18, 14, 11, 0.72);
+      --glass-surface-strong: rgba(24, 19, 14, 0.90);
+      --gold-line: rgba(218, 179, 108, 0.26);
+      --gold-line-strong: rgba(235, 198, 126, 0.62);
+      --gold: #dfb971;
+      --gold-bright: #f4dca6;
+      --ivory: #f3ead8;
+      --muted: rgba(235, 223, 200, 0.64);
+      --cinnabar: #c94635;
+      --cinnabar-glow: rgba(201, 70, 53, 0.24);
+      --font-display: "Noto Serif SC", "Songti SC", "STSong", serif;
+      --font-latin: "Cinzel", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -39,8 +45,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #efe8d8;
-      color: var(--ui-ink);
+      background: var(--bg-obsidian);
+      color: var(--ivory);
       font-family: var(--db-sans);
       -webkit-font-smoothing: antialiased;
       user-select: none;
@@ -54,23 +60,63 @@
       height: 100%;
       display: block;
       touch-action: none;
-      cursor: crosshair;
+      cursor: grab;
     }
 
-    /* 顶部悬浮导航 */
+    #stage:active { cursor: grabbing; }
+
+    /* 开场柔和加载遮罩 */
+    .loading-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at center, #211811 0%, #100c09 75%);
+      transition: opacity 0.6s ease;
+    }
+
+    .loading-veil.is-done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-core {
+      text-align: center;
+      padding: 24px 32px;
+      border: 1px solid var(--gold-line);
+      background: rgba(18, 14, 11, 0.8);
+    }
+
+    .loading-core strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.22em;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .loading-core small {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    /* 顶部极简博物馆悬浮导航栏 */
     .hud-top {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 20;
+      z-index: 25;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 28px;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 22px;
       pointer-events: none;
-      transition: color 0.35s ease;
     }
 
     .hud-brand {
@@ -78,372 +124,759 @@
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      padding: 7px 14px;
-      background: var(--ui-surface);
-      border: 1px solid var(--ui-line);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      background: var(--glass-surface);
+      border: 1px solid var(--gold-line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
     .hud-back {
-      color: var(--ui-muted);
+      color: var(--muted);
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.04em;
       transition: color 0.2s ease;
     }
 
-    .hud-back:hover { color: var(--ui-red); }
+    .hud-back:hover { color: var(--gold-bright); }
 
     .hud-sep {
       width: 1px;
-      height: 14px;
-      background: var(--ui-line);
+      height: 15px;
+      background: var(--gold-line);
     }
 
     .hud-title {
       display: inline-flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 9px;
     }
 
     .hud-title strong {
-      font-family: var(--db-serif);
+      font-family: var(--font-display);
       font-weight: 900;
       font-size: 16px;
-      letter-spacing: 0.08em;
-      color: var(--ui-ink);
+      letter-spacing: 0.1em;
+      color: var(--ivory);
     }
 
     .hud-title small {
-      font-family: var(--db-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--ui-red);
+      font-family: var(--font-latin);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
     }
 
-    .hud-controls {
+    /* 右上控制组 */
+    .hud-top-right {
       pointer-events: auto;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
+      position: relative;
+    }
+
+    .hud-pill-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--glass-surface);
+      border: 1px solid var(--gold-line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 3px;
+      gap: 2px;
     }
 
     .hud-btn {
       appearance: none;
-      border: 1px solid var(--ui-line);
-      background: var(--ui-surface);
-      color: var(--ui-ink);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 7px 13px;
+      border: 1px solid var(--gold-line);
+      background: var(--glass-surface);
+      color: var(--ivory);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 7px 12px;
       font-family: var(--db-sans);
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hud-pill-group .hud-btn {
+      border-color: transparent;
+      background: transparent;
+      backdrop-filter: none;
+      padding: 5px 10px;
+      color: var(--muted);
     }
 
     .hud-btn:hover {
-      background: var(--ui-surface-hover);
-      border-color: var(--ui-red);
-      color: var(--ui-red);
+      border-color: var(--gold-line-strong);
+      color: var(--gold-bright);
     }
 
-    .hud-btn[aria-pressed="true"] {
-      border-color: var(--ui-red);
-      color: var(--ui-red);
+    .hud-pill-group .hud-btn:hover {
+      border-color: transparent;
+      color: var(--ivory);
     }
 
-    .hud-btn--accent {
-      border-color: var(--ui-red);
-      color: var(--ui-red);
+    .hud-btn.is-active {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(223, 185, 113, 0.16);
+    }
+
+    .hud-pill-group .hud-btn.is-active {
+      background: rgba(223, 185, 113, 0.20);
+      border-color: rgba(223, 185, 113, 0.45);
+      color: var(--gold-bright);
+    }
+
+    .hud-btn--music {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(223, 185, 113, 0.18), rgba(18, 14, 11, 0.8));
+    }
+
+    .hud-btn--stamp {
+      border-color: rgba(201, 70, 53, 0.65);
+      color: #f6b2a8;
+      background: rgba(201, 70, 53, 0.14);
+    }
+
+    .hud-btn--stamp:hover {
+      border-color: var(--cinnabar);
+      background: rgba(201, 70, 53, 0.26);
+      color: #fff;
     }
 
     .hud-btn:focus-visible,
-    .hud-back:focus-visible,
-    .era-btn:focus-visible {
-      outline: 2px solid var(--ui-red);
-      outline-offset: 3px;
+    .hud-back:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
     }
 
-    /* 悬浮操作提示（首次交互后自然淡出，可点 ? 唤回） */
-    .hud-guide {
-      position: fixed;
-      left: 28px;
-      bottom: 92px;
-      z-index: 18;
-      max-width: min(460px, calc(100vw - 56px));
-      padding: 12px 16px;
-      background: var(--ui-surface);
-      border: 1px solid var(--ui-line);
-      border-left: 3px solid var(--ui-red);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+    /* 配乐与声学调音台浮层 */
+    .audio-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 300px;
+      padding: 16px 18px;
+      background: var(--glass-surface-strong);
+      border: 1px solid var(--gold-line-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .audio-popover.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .audio-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--gold-line);
+    }
+
+    .audio-head strong {
+      font-family: var(--font-display);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+    }
+
+    .audio-head span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .audio-row {
+      margin-bottom: 12px;
+    }
+
+    .audio-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 12px;
-      line-height: 1.8;
-      color: var(--ui-muted);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      margin-bottom: 2px;
     }
 
-    .hud-guide strong {
-      color: var(--ui-ink);
-      font-weight: 700;
+    .audio-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--ivory);
+      font-weight: 600;
     }
 
-    .hud-guide.is-hidden {
+    .audio-toggle input {
+      accent-color: var(--gold);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chapter-btn {
+      appearance: none;
+      border: 1px solid var(--gold-line);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chapter-btn:hover,
+    .chapter-btn.is-active {
+      border-color: var(--gold);
+      background: rgba(223, 185, 113, 0.18);
+      color: var(--gold-bright);
+    }
+
+    /* 左侧悬浮部件剖析卡（点击 3D 机件展开） */
+    .part-card {
+      position: fixed;
+      left: 22px;
+      top: 78px;
+      z-index: 22;
+      width: min(330px, calc(100vw - 44px));
+      padding: 16px 18px;
+      background: var(--glass-surface-strong);
+      border: 1px solid var(--gold-line-strong);
+      border-left: 3px solid var(--cinnabar);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      transform: translateX(-12px);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .part-card.is-open {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .part-card__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .part-card__sub {
+      font-family: var(--font-latin);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin: 0 0 4px;
+    }
+
+    .part-card__title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ivory);
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+
+    .part-card__close {
+      appearance: none;
+      border: 1px solid var(--gold-line);
+      background: transparent;
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      flex: none;
+    }
+
+    .part-card__close:hover {
+      border-color: var(--gold);
+      color: var(--ivory);
+    }
+
+    .part-card__spec {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold-bright);
+      padding: 6px 8px;
+      background: rgba(223, 185, 113, 0.09);
+      border: 1px solid var(--gold-line);
+      margin-bottom: 10px;
+    }
+
+    .part-card__desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    /* 操作指南浮层 */
+    .guide-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 124px;
+      z-index: 22;
+      width: min(320px, calc(100vw - 44px));
+      padding: 14px 16px;
+      background: var(--glass-surface-strong);
+      border: 1px solid var(--gold-line);
+      border-left: 3px solid var(--gold);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      line-height: 1.85;
+      color: var(--muted);
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
     }
 
-    /* 底部刊物时序尺 */
+    .guide-panel.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .guide-panel strong { color: var(--gold-bright); }
+
+    /* 底部精密钟表控制台 */
     .hud-bottom {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 20;
-      padding: 0 28px 20px;
+      padding: 0 22px 18px;
       pointer-events: none;
     }
 
-    .timeline-bar {
+    .console-bar {
       pointer-events: auto;
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 12px 18px 14px;
-      background: var(--ui-surface);
-      border: 1px solid var(--ui-line);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: background 0.35s ease, border-color 0.35s ease;
-    }
-
-    .timeline-meta {
-      display: flex;
-      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--glass-surface);
+      border: 1px solid var(--gold-line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: auto 1fr 1fr auto;
+      gap: 16px 22px;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
     }
 
-    .era-group {
+    .console-actions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    .era-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ui-muted);
-      padding: 2px 8px;
-      font-family: var(--db-serif);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease;
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
-    .era-btn:hover { color: var(--ui-ink); }
-
-    .era-btn.is-active {
-      color: var(--ui-red);
-      border-color: var(--ui-red);
-    }
-
-    .time-readout {
-      display: inline-flex;
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      font-family: var(--db-mono);
-      font-size: 12px;
-      color: var(--ui-muted);
-      white-space: nowrap;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
-    .time-dir {
-      color: var(--ui-green);
-      font-family: var(--db-sans);
+    .slider-label output {
+      font-family: var(--font-mono);
+      color: var(--gold-bright);
       font-weight: 600;
     }
 
-    .time-dir.is-rev { color: var(--ui-red); }
-
-    .scrubber {
-      position: relative;
-      height: 22px;
+    .console-meta {
       display: flex;
-      align-items: center;
-      cursor: ew-resize;
-      touch-action: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      white-space: nowrap;
     }
 
-    .scrubber-track {
-      position: relative;
-      width: 100%;
-      height: 2px;
-      background: var(--ui-line);
+    .cam-pills {
+      display: inline-flex;
+      gap: 4px;
     }
 
-    .scrubber-ticks {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: space-between;
-      pointer-events: none;
+    .cam-btn {
+      appearance: none;
+      border: 1px solid var(--gold-line);
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
 
-    .scrubber-ticks i {
-      width: 1px;
-      height: 7px;
-      background: var(--ui-line);
-      transform: translateY(-2.5px);
+    .cam-btn:hover,
+    .cam-btn.is-active {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(223, 185, 113, 0.16);
     }
 
-    .scrubber-ripples {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .scrubber-dot {
-      position: absolute;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ui-red);
-      transform: translate(-50%, -50%);
-      opacity: 0.85;
-    }
-
-    .scrubber-thumb {
-      position: absolute;
-      top: 50%;
-      left: 0%;
-      width: 12px;
-      height: 12px;
-      border: 2px solid var(--ui-red);
-      background: var(--ui-ink);
-      transform: translate(-50%, -50%) rotate(45deg);
-      pointer-events: none;
-      transition: transform 0.12s ease;
-    }
-
-    .scrubber:active .scrubber-thumb {
-      transform: translate(-50%, -50%) rotate(45deg) scale(1.25);
-    }
-
-    /* 拓印成功浮层提示 */
-    .toast-seal {
-      position: fixed;
-      right: 28px;
-      bottom: 92px;
-      z-index: 25;
+    .astro-readout {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 14px;
-      background: var(--ui-surface-hover);
-      border: 1px solid var(--ui-line);
-      font-size: 13px;
-      color: var(--ui-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .astro-readout span:first-child {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* 原生无障碍 Range Slider（遵循 modern-web-guidance: slider 规范） */
+    input[type="range"].horo-slider {
+      --slider-track-size: 3px;
+      --slider-thumb-size: 14px;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: rgba(218, 179, 108, 0.28);
+      --slider-fill-color: #dfb971;
+      --slider-thumb-color: #f4dca6;
+      --slider-direction: to right;
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 26px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"].horo-slider {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"].horo-slider::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input[type="range"].horo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid #2b1f12;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 0 8px rgba(244, 220, 166, 0.45);
+    }
+
+    input[type="range"].horo-slider::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input[type="range"].horo-slider::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input[type="range"].horo-slider::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid #2b1f12;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"].horo-slider:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 4px;
+    }
+
+    /* 拓印/提示浮层（置于顶部导航下方，绝不遮挡底部控制台） */
+    .toast-seal {
+      position: fixed;
+      left: 50%;
+      top: 72px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--glass-surface-strong);
+      border: 1px solid var(--gold-line-strong);
+      font-size: 12.5px;
+      color: var(--ivory);
       opacity: 0;
-      transform: translateY(8px);
+      transform: translate(-50%, -8px);
       pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.28s ease;
+      transition: opacity 0.26s ease, transform 0.26s ease;
     }
 
     .toast-seal.is-show {
       opacity: 1;
-      transform: translateY(0);
+      transform: translate(-50%, 0);
     }
 
-    @media (max-width: 780px) {
-      .hud-top { padding: 12px 14px; align-items: flex-start; }
+    .seal-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      background: var(--cinnabar);
+      color: #f9eed9;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .part-card,
+      .audio-popover,
+      .guide-panel,
+      .toast-seal {
+        transition-duration: 0.08s;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hud-top { padding: 12px 14px; }
       .hud-title small { display: none; }
-      .hud-btn { padding: 6px 10px; font-size: 11px; }
-      .hud-bottom { padding: 0 14px 14px; }
-      .timeline-bar { padding: 10px 12px 12px; }
-      .timeline-meta { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .hud-guide { left: 14px; bottom: 112px; max-width: calc(100vw - 28px); }
-      .toast-seal { right: 14px; bottom: 112px; }
+      .hud-bottom { padding: 0 12px 12px; }
+      .console-bar {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 14px;
+        padding: 10px 12px;
+      }
+      .console-actions { grid-column: 1 / -1; }
+      .console-meta {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hud-top { flex-direction: column; align-items: stretch; gap: 8px; }
+      .hud-top-right { justify-content: flex-start; gap: 6px; }
+      .hud-pill-group .hud-btn { padding: 4px 7px; font-size: 11px; }
+      .hud-btn { padding: 6px 9px; font-size: 11px; }
+      .console-bar { grid-template-columns: 1fr; }
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
 </head>
-<body data-tone="light">
-  <canvas id="stage" aria-label="墨流 · 四时行卷 实时 WebGL 互动水墨画卷"></canvas>
+<body>
+  <canvas id="stage" aria-label="浑天 · 精密黄铜天文机芯 3D 实时互动展柜"></canvas>
 
-  <header class="hud-top" aria-label="实验导航与控制">
+  <div class="loading-veil" id="loadingOverlay" aria-hidden="true">
+    <div class="loading-core">
+      <strong>渾 天 · 造 辦 啟 機</strong>
+      <small>FORGING INVOLUTE GEARS &amp; CELESTIAL OPTICS</small>
+    </div>
+  </div>
+
+  <header class="hud-top" aria-label="展柜主控制栏">
     <div class="hud-brand">
       <a class="hud-back" href="lab.html">← 实验室</a>
       <span class="hud-sep" aria-hidden="true"></span>
       <span class="hud-title">
-        <strong>墨流 · 四时行卷</strong>
-        <small id="engineTag">WEBGL2</small>
+        <strong>浑天 · 天文机芯</strong>
+        <small>GRAND BRASS ORRERY</small>
       </span>
     </div>
 
-    <div class="hud-controls">
-      <button class="hud-btn" id="btnPause" type="button" aria-pressed="false" title="空格键暂停或恢复自然流速">定格</button>
-      <button class="hud-btn" id="btnSound" type="button" aria-pressed="false" title="开启纯代码合成五声音阶风声">听风</button>
-      <button class="hud-btn" id="btnGuide" type="button" aria-pressed="true" title="显示或隐藏操作提示">说明</button>
-      <button class="hud-btn hud-btn--accent" id="btnStamp" type="button" title="盖章导出当前画面为高清 PNG">拓印</button>
+    <div class="hud-top-right">
+      <div class="hud-pill-group" role="group" aria-label="电影级布光方案">
+        <button class="hud-btn is-active" type="button" data-mood="study" aria-pressed="true">午后斜阳</button>
+        <button class="hud-btn" type="button" data-mood="midnight" aria-pressed="false">深夜台灯</button>
+        <button class="hud-btn" type="button" data-mood="vitrine" aria-pressed="false">展柜冷光</button>
+      </div>
+
+      <button class="hud-btn hud-btn--music" id="btnSoundMain" type="button" aria-pressed="false" title="开启电影室内乐配乐与机芯擒纵声 (快捷键 M)">开启配乐</button>
+      <button class="hud-btn" id="btnAudioMixer" type="button" aria-expanded="false" aria-controls="audioPopover" title="展开配乐乐章与混音调音台">调音</button>
+      <button class="hud-btn" id="btnGuide" type="button" aria-expanded="false" aria-controls="guidePanel" title="操作与快捷键说明">说明</button>
+      <button class="hud-btn hud-btn--stamp" id="btnStamp" type="button" title="盖章导出当前 3D 画幅为高清 PNG">拓印</button>
+
+      <!-- 配乐与机芯声学调音台 -->
+      <section class="audio-popover" id="audioPopover" aria-label="配乐与机芯混音台">
+        <div class="audio-head">
+          <strong>天文台配乐调音台</strong>
+          <span id="musicChapterName">斜阳 · 室内弦乐</span>
+        </div>
+
+        <div class="audio-row">
+          <div class="audio-row-top">
+            <label class="audio-toggle">
+              <input type="checkbox" id="chkMusic"> 电影生成式室内乐
+            </label>
+          </div>
+          <input class="horo-slider" type="range" id="sliderMusicVol" min="0" max="100" value="72" aria-label="配乐音量">
+        </div>
+
+        <div class="audio-row">
+          <div class="audio-row-top">
+            <label class="audio-toggle">
+              <input type="checkbox" id="chkMech"> 瑞士机芯擒纵嘀嗒
+            </label>
+          </div>
+          <input class="horo-slider" type="range" id="sliderMechVol" min="0" max="100" value="65" aria-label="机芯声音量">
+        </div>
+
+        <div class="audio-row" style="margin-bottom:0;">
+          <div class="audio-row-top">
+            <span style="color:var(--muted);">独立切换乐章（默认随光影自动演变）</span>
+          </div>
+          <div class="chapter-grid" role="group" aria-label="配乐乐章选择">
+            <button class="chapter-btn is-active" type="button" data-chapter="study">斜阳弦乐</button>
+            <button class="chapter-btn" type="button" data-chapter="midnight">子夜夜曲</button>
+            <button class="chapter-btn" type="button" data-chapter="vitrine">晶莹八音</button>
+          </div>
+        </div>
+      </section>
     </div>
   </header>
 
-  <aside class="hud-guide" id="guideBox" aria-label="互动指南">
-    <strong>滚轮上下</strong>：沿时间轴深入探索或<strong>时光倒流</strong>（快滚触发星轨穿梭）<br>
-    <strong>移动鼠标</strong>：拂动水墨流场与 3D 镜头视差<br>
-    <strong>单击画布</strong>：落下一道可逆折射涟漪（倒滚可亲眼收回）<br>
-    <strong>按住左键</strong>：凝滞时间聚气漩涡，松手爆散墨浪
+  <!-- 左侧点击部件剖视卡片 -->
+  <aside class="part-card" id="partCard" aria-live="polite" aria-label="机件工艺说明">
+    <div class="part-card__top">
+      <div>
+        <p class="part-card__sub" id="partSubtitle">FLYING TOURBILLON</p>
+        <h2 class="part-card__title" id="partTitle">飞行陀飞轮与擒纵机构</h2>
+      </div>
+      <button class="part-card__close" id="btnClosePart" type="button" aria-label="关闭说明">×</button>
+    </div>
+    <div class="part-card__spec" id="partSpec">2.5Hz 摆轮 · 蓝钢游丝 · 15 齿勾齿轮</div>
+    <p class="part-card__desc" id="partDesc"></p>
+  </aside>
+
+  <!-- 右下操作提示 -->
+  <aside class="guide-panel" id="guidePanel" aria-label="操作指南">
+    <strong>拖拽画面 / 滚轮缩放</strong>：360° 贴近审视齿轮咬合与日内瓦条纹<br>
+    <strong>点击任意 3D 机件</strong>：呼出工艺剖析卡（陀飞轮、地球、土星、浑天环等）<br>
+    <strong>爆炸拆解 (E) / 透视 (X)</strong>：优雅展开全套嵌套传动结构<br>
+    <strong>按住「上链」或拖流速尺</strong>：倒转时光或加速星轨并触发棘轮声<br>
+    <strong>快捷键</strong>：空格定格 · M 开关配乐 · 1–4 切换电影机位
   </aside>
 
   <div class="toast-seal" id="toastSeal" role="status" aria-live="polite">
-    <span class="db-seal db-seal--stamp" aria-hidden="true">拓印</span>
-    <span id="toastText">已导出高清画卷 PNG</span>
+    <span class="seal-chip">止一</span>
+    <span id="toastText">已拓印高清画幅</span>
   </div>
 
-  <footer class="hud-bottom" aria-label="四时时序尺">
-    <div class="timeline-bar">
-      <div class="timeline-meta">
-        <div class="era-group" role="group" aria-label="快速跳转四时画境">
-          <button class="era-btn is-active" type="button" data-era="0">卯 · 晨纸</button>
-          <button class="era-btn" type="button" data-era="1">午 · 朱岚</button>
-          <button class="era-btn" type="button" data-era="2">酉 · 松烟</button>
-          <button class="era-btn" type="button" data-era="3">子 · 夜灯</button>
-        </div>
-        <div class="time-readout">
-          <span class="time-dir" id="timeDir">→ 缓行探索</span>
-          <span id="timeCode">T +000.0</span>
-        </div>
+  <!-- 底部控制台 -->
+  <footer class="hud-bottom" aria-label="机芯与星象控制台">
+    <div class="console-bar">
+      <div class="console-actions">
+        <button class="hud-btn" id="btnPause" type="button" title="空格键暂停或恢复运转">定格</button>
+        <button class="hud-btn" id="btnWind" type="button" title="按住为发条上链加速运转">上链</button>
+        <button class="hud-btn" id="btnSyncNow" type="button" title="同步至当前真实北京时间与当期节气">实时天象</button>
+        <button class="hud-btn" id="btnExplode" type="button" aria-pressed="false" title="快捷键 E：展开工程爆炸拆解视图">爆炸拆解</button>
+        <button class="hud-btn" id="btnXRay" type="button" aria-pressed="false" title="快捷键 X：切换工程透视剖面">透视</button>
+        <button class="hud-btn is-active" id="btnDome" type="button" aria-pressed="true" title="快捷键 G：开启或取下蓝宝石水晶玻璃罩">玻璃罩</button>
       </div>
 
-      <div class="scrubber" id="scrubber" role="slider" tabindex="0" aria-label="四时时间轴" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="scrubber-track">
-          <div class="scrubber-ticks" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="scrubber-ripples" id="scrubberRipples" aria-hidden="true"></div>
-          <div class="scrubber-thumb" id="scrubberThumb"></div>
+      <div class="slider-block">
+        <div class="slider-label">
+          <label for="sliderSpeed">时光流速（支持倒转）</label>
+          <output id="speedReadout" for="sliderSpeed">+1.0×</output>
+        </div>
+        <input class="horo-slider" type="range" id="sliderSpeed" min="-10" max="10" step="0.5" value="1" aria-valuetext="+1.0×">
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-label">
+          <label for="sliderExplode">工程爆炸拆解轴距</label>
+          <output id="explodeReadout" for="sliderExplode">0%</output>
+        </div>
+        <input class="horo-slider" type="range" id="sliderExplode" min="0" max="100" step="1" value="0">
+      </div>
+
+      <div class="console-meta">
+        <div class="cam-pills" role="group" aria-label="电影机位预设">
+          <button class="cam-btn is-active" type="button" data-cam="hero">全景</button>
+          <button class="cam-btn" type="button" data-cam="tourbillon">陀飞轮</button>
+          <button class="cam-btn" type="button" data-cam="celestial">天球</button>
+          <button class="cam-btn" type="button" data-cam="top">俯视</button>
+        </div>
+        <div class="astro-readout">
+          <span id="termReadout">节气 · 春分</span>
+          <span id="clockReadout">T +024.0s</span>
         </div>
       </div>
     </div>
   </footer>
 
-  <script src="assets/ink-field.js" defer></script>
+  <script type="module" src="assets/ink-field.js"></script>
 </body>
 </html>
