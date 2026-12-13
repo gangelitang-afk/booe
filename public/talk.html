@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#efe8d8">
   <title>来信 · 止一的数字基地</title>
-  <meta name="description" content="路过也好，久坐也好。给止一留一句话，让我知道你来过。">
+  <meta name="description" content="给止一写一封私密便笺。你的来信不会公开展示在网页上，仅止一本人可见。">
   <link rel="canonical" href="https://booe.xyz/talk.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,56 +13,330 @@
   <link rel="stylesheet" href="assets/digital-base.css">
   <link rel="stylesheet" href="assets/base.css">
   <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .db-page-head h1 em {
+      white-space: nowrap;
+    }
+
     .talk-layout {
       display: grid;
-      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
       gap: 36px;
       align-items: start;
     }
 
-    /* 写信纸笺 */
+    /* 私密信笺 */
     .letter-pad {
-      position: sticky;
-      top: 24px;
+      position: relative;
       background: var(--paper-card);
       border: 1px solid var(--line);
       border-top: 3px solid var(--red);
-      padding: 28px 28px 24px;
+      padding: 32px 32px 28px;
+      overflow: hidden;
+    }
+
+    /* 寄信成功趣味动画舞台（折信 · 盖朱砂印 · 纸飞机飞递） */
+    .send-stage {
+      position: relative;
+      margin-top: 4px;
+      padding: 26px 22px 24px;
+      background: linear-gradient(180deg, rgba(239, 232, 216, 0.52), rgba(247, 242, 231, 0.96));
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .send-stage[hidden] {
+      display: none;
+    }
+
+    .send-stage__scene {
+      position: relative;
+      max-width: 440px;
+      height: 176px;
+      margin: 0 auto 14px;
+      overflow: hidden;
+    }
+
+    .send-stage__svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .send-stage__title {
+      margin: 0 0 8px;
+      font-family: var(--db-serif);
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .send-stage__title:focus {
+      outline: none;
+    }
+
+    .send-stage__sub {
+      margin: 0 auto 20px;
+      max-width: 380px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink-soft);
+    }
+
+    .send-stage__acts {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stage-btn {
+      min-height: 44px;
+      padding: 9px 22px;
+      font-family: var(--db-sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stage-btn--primary {
+      border: 1px solid var(--red);
+      background: var(--red);
+      color: #fff8ec;
+    }
+
+    .stage-btn--primary:hover {
+      background: var(--red-deep);
+      border-color: var(--red-deep);
+    }
+
+    .stage-btn--ghost {
+      border: 1px solid var(--line);
+      background: var(--paper-card);
+      color: var(--ink-soft);
+    }
+
+    .stage-btn--ghost:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* 默认静态终态：确保开启「减少动态效果」时内容完整可见、不卡在透明态 */
+    .anim-letter-sheet {
+      transform-origin: 112px 112px;
+      transform: translateY(16px);
+      opacity: 0;
+    }
+
+    .anim-env-flap {
+      transform-origin: 112px 86px;
+      transform: scaleY(1);
+    }
+
+    .anim-wax-seal {
+      transform-origin: 112px 113px;
+      transform: rotate(-6deg) scale(1);
+      opacity: 1;
+    }
+
+    .anim-plane {
+      transform-origin: 356px 56px;
+      transform: translate(0, 0) rotate(-14deg) scale(1);
+      opacity: 1;
+    }
+
+    .anim-dest-ring {
+      transform-origin: 356px 56px;
+      transform: scale(1);
+      opacity: 0.35;
+    }
+
+    .anim-dest-badge {
+      transform-origin: 356px 96px;
+      opacity: 1;
+    }
+
+    .anim-spark {
+      transform-origin: 112px 113px;
+      opacity: 0;
+    }
+
+    /* 完整四拍趣味动画：仅在用户未开启减少动态时启用，全部走 compositor transform / opacity */
+    @media (prefers-reduced-motion: no-preference) {
+      .send-stage.is-playing .anim-env-group {
+        animation: envBob 2.1s var(--db-ease) both;
+      }
+
+      .send-stage.is-playing .anim-letter-sheet {
+        animation: sheetSlipIn 0.5s var(--db-ease) 0.04s both;
+      }
+
+      .send-stage.is-playing .anim-env-flap {
+        animation: flapClose 0.42s var(--db-ease) 0.34s both;
+      }
+
+      .send-stage.is-playing .anim-wax-seal {
+        animation: waxStamp 0.46s cubic-bezier(0.18, 0.89, 0.32, 1.28) 0.66s both;
+      }
+
+      .send-stage.is-playing .anim-spark {
+        animation: sparkPop 0.72s var(--db-ease) 0.78s both;
+      }
+
+      .send-stage.is-playing .anim-trail {
+        animation: trailReveal 0.82s ease-out 0.96s both;
+      }
+
+      .send-stage.is-playing .anim-plane {
+        animation: planeSoar 1.02s cubic-bezier(0.22, 0.88, 0.36, 1) 0.92s both;
+      }
+
+      .send-stage.is-playing .anim-dest-ring {
+        animation: destPing 0.75s ease-out 1.78s both;
+      }
+
+      .send-stage.is-playing .anim-dest-badge {
+        animation: badgePop 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28) 1.76s both;
+      }
+
+      .send-stage.is-playing .send-stage__copy {
+        animation: copyFadeUp 0.45s var(--db-ease) 1.55s both;
+      }
+
+      .receipt-item--fresh {
+        animation: receiptSlide 0.42s var(--db-ease) both;
+      }
+    }
+
+    @keyframes envBob {
+      0% { transform: translateY(10px) scale(0.95); opacity: 0; }
+      18% { transform: translateY(0) scale(1); opacity: 1; }
+      38% { transform: translateY(2px) scale(0.985); }
+      46% { transform: translateY(-3px) scale(1.015); }
+      60%, 100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes sheetSlipIn {
+      0% { transform: translateY(-28px) scale(0.96); opacity: 1; }
+      65% { transform: translateY(4px) scale(0.98); opacity: 1; }
+      100% { transform: translateY(18px) scale(0.94); opacity: 0; }
+    }
+
+    @keyframes flapClose {
+      0% { transform: scaleY(-0.85); }
+      100% { transform: scaleY(1); }
+    }
+
+    @keyframes waxStamp {
+      0% { transform: translateY(-16px) rotate(-22deg) scale(2.05); opacity: 0; }
+      62% { transform: translateY(2px) rotate(-3deg) scale(0.88); opacity: 1; }
+      100% { transform: translateY(0) rotate(-6deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes sparkPop {
+      0% { transform: translate(0, 0) scale(0.2); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); opacity: 0; }
+    }
+
+    @keyframes trailReveal {
+      0% { opacity: 0; transform: translateX(-16px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes planeSoar {
+      0% { transform: translate(-244px, 56px) rotate(12deg) scale(0.35); opacity: 0; }
+      18% { transform: translate(-204px, 34px) rotate(-18deg) scale(0.95); opacity: 1; }
+      52% { transform: translate(-110px, -24px) rotate(-24deg) scale(1.12); opacity: 1; }
+      82% { transform: translate(-20px, -10px) rotate(-8deg) scale(1.05); opacity: 1; }
+      100% { transform: translate(0, 0) rotate(-14deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes destPing {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    @keyframes badgePop {
+      0% { transform: translateY(6px) scale(0.82); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes copyFadeUp {
+      0% { transform: translateY(10px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes receiptSlide {
+      0% { transform: translateY(-8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
     }
 
     .letter-pad__head {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
     }
 
     .letter-pad__head h2 {
       margin: 0;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: 0.04em;
     }
 
-    .letter-pad__hint {
-      font-family: var(--db-mono);
-      font-size: 12px;
-      color: var(--muted);
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .privacy-badge svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
     }
 
     .field-group {
-      margin-bottom: 18px;
+      margin-block-end: 22px;
     }
 
     .field-label {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 6px;
-      font-size: 13px;
+      gap: 12px;
+      margin-block-end: 8px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--ink-soft);
+    }
+
+    .field-label__req {
+      color: var(--red);
+      margin-inline-start: 2px;
     }
 
     .field-label small {
@@ -75,54 +349,73 @@
     .letter-input,
     .letter-textarea {
       width: 100%;
-      border: 0;
-      border-bottom: 1px solid var(--line);
-      background: transparent;
-      padding: 10px 2px;
-      font-family: var(--db-sans);
-      font-size: 15px;
-      line-height: 1.8;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      line-height: 1.75;
       color: var(--ink);
+      background: rgba(239, 232, 216, 0.34);
+      border: 1px solid var(--line);
+      padding: 11px 14px;
+      min-height: 48px;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .letter-textarea {
-      min-height: 124px;
+      min-height: 176px;
       resize: vertical;
-      border: 1px solid var(--line);
-      background: rgba(239, 232, 216, 0.38);
-      padding: 12px 14px;
+      display: block;
     }
 
     .letter-input:focus,
     .letter-textarea:focus {
-      outline: none;
       border-color: var(--red);
+      background: #fffcf5;
     }
 
-    .letter-textarea:focus {
-      background: #fffcf5;
+    .letter-input:focus-visible,
+    .letter-textarea:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
     }
 
     .letter-input::placeholder,
     .letter-textarea::placeholder {
-      color: rgba(100, 94, 82, 0.56);
+      color: rgba(100, 94, 82, 0.62);
+    }
+
+    :is(.letter-input, .letter-textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--red);
+      background: rgba(181, 56, 44, 0.05);
+    }
+
+    .field-error {
+      display: none;
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--red);
+    }
+
+    :is(.letter-input, .letter-textarea):is(:user-invalid, .user-invalid-fallback) + .field-error {
+      display: block;
     }
 
     .letter-acts {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line);
     }
 
     .letter-feedback {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-height: 30px;
-      font-size: 13px;
+      min-height: 34px;
+      font-size: 14px;
       color: var(--red);
     }
 
@@ -134,15 +427,29 @@
       display: none;
     }
 
+    .letter-submit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-inline-start: auto;
+    }
+
+    .letter-shortcut {
+      font-family: var(--db-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     .submit-btn {
       border: 1px solid var(--red);
       background: var(--red);
       color: #fff8ec;
-      padding: 10px 26px;
+      min-height: 48px;
+      padding: 12px 28px;
       font-family: var(--db-sans);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       cursor: pointer;
       transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
@@ -161,107 +468,198 @@
       cursor: wait;
     }
 
-    /* 来信墙 */
-    .wall-head {
+    /* 侧栏：信箱说明 + 本机回执 */
+    .talk-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .aside-card {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      padding: 24px 24px 22px;
+    }
+
+    .aside-card--guide {
+      border-left: 3px solid var(--green);
+    }
+
+    .aside-card__head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--ink);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .wall-head h2 {
+    .aside-card__head h2 {
       margin: 0;
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 900;
       letter-spacing: 0.04em;
     }
 
-    .wall-count {
+    .promise-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .promise-list li {
+      position: relative;
+      padding-inline-start: 16px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink-soft);
+    }
+
+    .promise-list li::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0.65em;
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+    }
+
+    .promise-list strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .mailbox-meter {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       font-family: var(--db-mono);
       font-size: 12px;
       color: var(--muted);
     }
 
-    .msg-list {
+    .mailbox-meter__dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-inline-end: 6px;
+      vertical-align: middle;
+    }
+
+    /* 本机寄出回执（仅保存于访客自己浏览器） */
+    .receipt-panel[hidden] {
+      display: none;
+    }
+
+    .receipt-note {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .receipt-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      min-height: 120px;
+      gap: 12px;
     }
 
-    .msg-card {
-      padding: 20px 22px;
-      background: var(--paper-card);
+    .receipt-item {
+      padding: 14px 16px;
+      background: rgba(239, 232, 216, 0.45);
       border: 1px solid var(--line);
-      transition: border-color 0.2s ease;
     }
 
-    .msg-card:hover {
-      border-color: rgba(181, 56, 44, 0.45);
-    }
-
-    .msg-card__head {
+    .receipt-item__head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
     }
 
-    .msg-card__name {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .receipt-item__name {
       font-weight: 700;
-      font-size: 15px;
       color: var(--ink);
     }
 
-    .msg-card__name::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      background: var(--red);
-      flex: none;
-    }
-
-    .msg-card__time {
+    .receipt-item__time {
       font-family: var(--db-mono);
       font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
     }
 
-    .msg-card__content {
+    .receipt-item__content {
       margin: 0;
-      font-size: 15px;
-      line-height: 1.85;
+      font-size: 14px;
+      line-height: 1.75;
       color: var(--ink-soft);
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .wall-state {
-      padding: 44px 24px;
-      text-align: center;
-      background: var(--paper-card);
-      border: 1px dashed var(--line);
+    .receipt-item__contact {
+      margin: 8px 0 0;
+      font-family: var(--db-mono);
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    .receipt-clear {
+      margin-top: 14px;
+      padding: 6px 0;
+      min-height: 36px;
+      border: 0;
+      background: transparent;
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.8;
+      font-family: var(--db-sans);
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+      cursor: pointer;
+    }
+
+    .receipt-clear:hover {
+      color: var(--red);
+    }
+
+    @media (pointer: coarse) {
+      .letter-input,
+      .submit-btn {
+        min-height: 52px;
+      }
     }
 
     @media (max-width: 920px) {
-      .talk-layout {
+      .db-page-head h1 em {
+      white-space: nowrap;
+    }
+
+    .talk-layout {
         grid-template-columns: 1fr;
-        gap: 28px;
+        gap: 24px;
       }
       .letter-pad {
-        position: static;
-        padding: 22px 20px 20px;
+        padding: 24px 20px 22px;
+      }
+      .aside-card {
+        padding: 20px;
+      }
+      .letter-shortcut {
+        display: none;
       }
     }
   </style>
@@ -286,37 +684,181 @@
     <main id="main">
       <div class="db-issue">
         <span><a href="index.html">基地</a> / 来信</span>
-        <span>来访即读者 · 留言即来信</span>
+        <span>私密投递 · 仅止一可见</span>
       </div>
 
       <section class="db-page-head">
-        <p class="db-kicker">03 / 桌边信箱</p>
-        <h1>留一句话，<em>让我知道你来过。</em></h1>
-        <p class="db-page-lead">路过打个招呼、对某个专题聊聊看法，或者提议下一个想玩的小游戏，都可以直接落笔。</p>
+        <p class="db-kicker">03 / 桌边私密信箱</p>
+        <h1>写一封只给止一的<em>小信。</em></h1>
+        <p class="db-page-lead">这里不设公开留言墙，你的来信不会被其他访客看到。路过打个招呼、聊某个专题、或者随手提个小点子，都可以零压力落笔。</p>
       </section>
 
       <div class="talk-layout">
         <section class="letter-pad" aria-labelledby="write-title">
           <div class="letter-pad__head">
-            <h2 id="write-title">写一封便笺</h2>
-            <span class="letter-pad__hint">Ctrl + Enter 寄出</span>
+            <h2 id="write-title">私密信笺</h2>
+            <span class="db-badge db-badge--green privacy-badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1"></rect>
+                <path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9"></path>
+              </svg>
+              <span>仅止一可见 · 不公开展示</span>
+            </span>
           </div>
 
-          <form id="guestbookForm" novalidate>
+          <div class="send-stage" id="sendStage" hidden>
+            <div class="send-stage__scene" aria-hidden="true">
+              <svg class="send-stage__svg" viewBox="0 0 440 176" fill="none">
+                <!-- 柔和云纹与纸飞机虚线航迹 -->
+                <g class="anim-trail">
+                  <path
+                    d="M 164 108 C 216 48, 274 34, 332 54"
+                    stroke="#b5382c"
+                    stroke-width="1.6"
+                    stroke-dasharray="5 6"
+                    stroke-linecap="round"
+                    opacity="0.72"
+                  />
+                  <circle cx="206" cy="68" r="2.2" fill="#4c614c" opacity="0.55" />
+                  <circle cx="268" cy="44" r="2.5" fill="#b5382c" opacity="0.45" />
+                </g>
+
+                <!-- 左侧信封 + 滑入信纸 + 合口封盖 + 朱砂火漆印 -->
+                <g class="anim-env-group">
+                  <!-- 阴影 -->
+                  <ellipse cx="112" cy="147" rx="54" ry="5" fill="#211f19" opacity="0.08" />
+                  <!-- 信封底袋 -->
+                  <rect x="60" y="86" width="104" height="58" rx="2" fill="#efe8d8" stroke="#211f19" stroke-width="1.5" />
+                  <!-- 正在装进信封的信纸 -->
+                  <g class="anim-letter-sheet">
+                    <rect x="72" y="56" width="80" height="54" rx="1.5" fill="#fffcf5" stroke="#c7bda9" stroke-width="1.2" />
+                    <line x1="84" y1="70" x2="140" y2="70" stroke="#c7bda9" stroke-width="1.5" stroke-linecap="round" />
+                    <line x1="84" y1="81" x2="132" y2="81" stroke="#c7bda9" stroke-width="1.5" stroke-linecap="round" />
+                    <line x1="84" y1="92" x2="118" y2="92" stroke="#b5382c" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+                  </g>
+                  <!-- 信封左右折翼 -->
+                  <path d="M 60 86 L 112 119 L 164 86 L 164 144 L 60 144 Z" fill="#f7f2e7" stroke="#211f19" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M 60 144 L 98 112 M 164 144 L 126 112" stroke="#c7bda9" stroke-width="1.1" />
+                  <!-- 信封上翻盖 -->
+                  <path class="anim-env-flap" d="M 60 86 L 112 121 L 164 86 Z" fill="#e4dbc7" stroke="#211f19" stroke-width="1.5" stroke-linejoin="round" />
+
+                  <!-- 礼花星芒（朱砂 / 青绿 / 暖金） -->
+                  <g class="anim-spark" style="--tx:-44px;--ty:-36px;--rot:-40deg;">
+                    <path d="M112 108 L113.5 111.5 L117 113 L113.5 114.5 L112 118 L110.5 114.5 L107 113 L110.5 111.5 Z" fill="#b5382c" />
+                  </g>
+                  <g class="anim-spark" style="--tx:48px;--ty:-38px;--rot:35deg;">
+                    <path d="M112 108 L113.5 111.5 L117 113 L113.5 114.5 L112 118 L110.5 114.5 L107 113 L110.5 111.5 Z" fill="#4c614c" />
+                  </g>
+                  <g class="anim-spark" style="--tx:-52px;--ty:12px;--rot:-25deg;">
+                    <rect x="109" y="110" width="6" height="6" rx="1" fill="#c7953c" />
+                  </g>
+                  <g class="anim-spark" style="--tx:54px;--ty:18px;--rot:55deg;">
+                    <rect x="109" y="110" width="5.5" height="5.5" rx="1" fill="#b5382c" />
+                  </g>
+                  <g class="anim-spark" style="--tx:0px;--ty:-48px;--rot:20deg;">
+                    <circle cx="112" cy="113" r="3.4" fill="#c7953c" />
+                  </g>
+                  <g class="anim-spark" style="--tx:-26px;--ty:34px;--rot:-18deg;">
+                    <circle cx="112" cy="113" r="3" fill="#4c614c" />
+                  </g>
+                  <g class="anim-spark" style="--tx:30px;--ty:34px;--rot:24deg;">
+                    <circle cx="112" cy="113" r="2.8" fill="#c7953c" />
+                  </g>
+
+                  <!-- 朱砂红火漆印章「收」 -->
+                  <g class="anim-wax-seal">
+                    <circle cx="112" cy="113" r="15.5" fill="#b5382c" stroke="#8f2920" stroke-width="1.6" />
+                    <circle cx="112" cy="113" r="11.8" fill="none" stroke="#fff3df" stroke-width="0.9" stroke-dasharray="2 1.8" opacity="0.72" />
+                    <text x="112" y="118.5" text-anchor="middle" fill="#fff8ec" font-size="13" font-weight="900" font-family="Noto Serif SC, Songti SC, serif">收</text>
+                  </g>
+                </g>
+
+                <!-- 右上终点：止一收件波纹与飞抵纸飞机 -->
+                <circle class="anim-dest-ring" cx="356" cy="56" r="22" fill="none" stroke="#4c614c" stroke-width="1.6" />
+                <g class="anim-plane">
+                  <path d="M 332 62 L 380 42 L 352 74 L 347 61 Z" fill="#fffcf5" stroke="#211f19" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M 380 42 L 347 61 L 349 71" fill="#e4dbc7" stroke="#211f19" stroke-width="1.3" stroke-linejoin="round" />
+                  <circle cx="356" cy="56" r="2.6" fill="#b5382c" />
+                </g>
+
+                <!-- 终点状态小签 -->
+                <g class="anim-dest-badge">
+                  <rect x="304" y="88" width="104" height="26" rx="2" fill="#f7f2e7" stroke="#4c614c" stroke-width="1.2" />
+                  <circle cx="318" cy="101" r="4" fill="#4c614c" />
+                  <text x="360" y="105.5" text-anchor="middle" fill="#394b39" font-size="11.5" font-weight="700" font-family="PingFang SC, Microsoft YaHei, sans-serif">已飞往止一</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="send-stage__copy">
+              <h3 class="send-stage__title" id="stageTitle" tabindex="-1">封缄完毕，信已乘风寄出</h3>
+              <p class="send-stage__sub" id="stageSub">纸鹤已翻过云端，稳稳落在止一桌边啦。</p>
+              <div class="send-stage__acts">
+                <button class="stage-btn stage-btn--primary" id="writeAnotherBtn" type="button">再写一封</button>
+                <button class="stage-btn stage-btn--ghost" id="replayAnimBtn" type="button">重播飞信动画</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="guestbookForm" action="/api/guestbook" method="POST" aria-labelledby="write-title" novalidate>
+            <div class="visually-hidden" aria-hidden="true">
+              <label for="msgWebsite">请留空</label>
+              <input type="text" id="msgWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
             <div class="field-group">
               <label class="field-label" for="msgName">
                 <span>署名</span>
                 <small>选填，留空记为匿名</small>
               </label>
-              <input class="letter-input" type="text" id="msgName" placeholder="怎么称呼你" maxlength="20" autocomplete="nickname">
+              <input
+                class="letter-input"
+                type="text"
+                id="msgName"
+                name="name"
+                placeholder="怎么称呼你（可不填）"
+                maxlength="20"
+                autocomplete="nickname"
+                enterkeyhint="next"
+              >
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="msgContact">
+                <span>回信方式</span>
+                <small>选填，需要回信再留</small>
+              </label>
+              <input
+                class="letter-input"
+                type="text"
+                id="msgContact"
+                name="contact"
+                placeholder="邮箱、微信或其他联系渠道（不留则仅寄不回）"
+                maxlength="80"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
+              >
             </div>
 
             <div class="field-group">
               <label class="field-label" for="msgContent">
-                <span>正文</span>
-                <small id="charCount">0 / 500</small>
+                <span>正文<span class="field-label__req" aria-hidden="true">*</span></span>
+                <small id="charCount">0 / 800</small>
               </label>
-              <textarea class="letter-textarea" id="msgContent" placeholder="想对止一说什么？" maxlength="500"></textarea>
+              <textarea
+                class="letter-textarea"
+                id="msgContent"
+                name="content"
+                placeholder="想对止一说什么？放心写，只有我能看到。"
+                maxlength="800"
+                required
+                aria-invalid="false"
+                aria-describedby="charCount"
+                data-error="contentError"
+              ></textarea>
+              <p class="field-error" id="contentError">先写下你想说的话，再落笔封缄。</p>
             </div>
 
             <div class="letter-acts">
@@ -324,20 +866,41 @@
                 <span class="db-seal letter-seal" id="stampSeal" aria-hidden="true" hidden>已收</span>
                 <span id="formMsg"></span>
               </div>
-              <button class="submit-btn" id="submitBtn" type="submit">落笔</button>
+              <div class="letter-submit-wrap">
+                <span class="letter-shortcut">Ctrl + Enter 寄出</span>
+                <button class="submit-btn" id="submitBtn" type="submit">落笔封缄</button>
+              </div>
             </div>
           </form>
         </section>
 
-        <section aria-labelledby="wall-title">
-          <div class="wall-head">
-            <h2 id="wall-title">近期来信</h2>
-            <span class="wall-count" id="wallCount">正在打开留言簿…</span>
-          </div>
-          <div class="msg-list" id="msgList">
-            <div class="wall-state">正在打开留言簿…</div>
-          </div>
-        </section>
+        <aside class="talk-aside" aria-label="信箱说明与投递回执">
+          <section class="aside-card aside-card--guide" aria-labelledby="guide-title">
+            <div class="aside-card__head">
+              <h2 id="guide-title">投递说明</h2>
+              <span class="db-badge">私人收件箱</span>
+            </div>
+            <ul class="promise-list">
+              <li><strong>不公开展示：</strong>来信不会出现在任何公开页面，其他访客完全看不到你的内容。</li>
+              <li><strong>直达止一：</strong>封缄寄出后会即时推送通知到止一的飞书，不必担心石沉大海。</li>
+              <li><strong>零压力表达：</strong>可以完全匿名、只说一句话，也可以顺手留个联系方式方便我回信。</li>
+            </ul>
+            <div class="mailbox-meter">
+              <span><span class="mailbox-meter__dot" aria-hidden="true"></span><span id="mailboxStatus">私密通道就绪</span></span>
+              <span id="mailboxCount">仅止一可阅</span>
+            </div>
+          </section>
+
+          <section class="aside-card receipt-panel" id="receiptPanel" aria-labelledby="receipt-title" hidden>
+            <div class="aside-card__head">
+              <h2 id="receipt-title">本机寄出回执</h2>
+              <span class="db-badge db-badge--red">仅你可见</span>
+            </div>
+            <p class="receipt-note">以下记录只缓存在你当前浏览器里，方便你确认信已寄出，其他人和设备都看不到。</p>
+            <div class="receipt-list" id="receiptList"></div>
+            <button class="receipt-clear" id="clearReceiptsBtn" type="button">清除本机回执记录</button>
+          </section>
+        </aside>
       </div>
     </main>
 
@@ -355,21 +918,89 @@
 
   <script>
     const API = '/api/guestbook';
-    const list = document.getElementById('msgList');
-    const wallCount = document.getElementById('wallCount');
-    const nameInput = document.getElementById('msgName');
-    const contentInput = document.getElementById('msgContent');
-    const charCount = document.getElementById('charCount');
+    const STORAGE_KEY = 'booe_private_letter_receipts_v1';
+
     const form = document.getElementById('guestbookForm');
+    const nameInput = document.getElementById('msgName');
+    const contactInput = document.getElementById('msgContact');
+    const contentInput = document.getElementById('msgContent');
+    const websiteInput = document.getElementById('msgWebsite');
+    const charCount = document.getElementById('charCount');
     const submitBtn = document.getElementById('submitBtn');
     const feedbackWrap = document.getElementById('feedbackWrap');
     const formMsg = document.getElementById('formMsg');
     const stampSeal = document.getElementById('stampSeal');
+    const mailboxStatus = document.getElementById('mailboxStatus');
+    const mailboxCount = document.getElementById('mailboxCount');
+    const receiptPanel = document.getElementById('receiptPanel');
+    const receiptList = document.getElementById('receiptList');
+    const clearReceiptsBtn = document.getElementById('clearReceiptsBtn');
+    const sendStage = document.getElementById('sendStage');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageSub = document.getElementById('stageSub');
+    const writeAnotherBtn = document.getElementById('writeAnotherBtn');
+    const replayAnimBtn = document.getElementById('replayAnimBtn');
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
+    const FUN_ECHOES = [
+      '纸鹤已翻过云端，稳稳落在止一的飞书桌边啦。',
+      '朱砂印落定——这封悄悄话，全世界只有止一拆得开。',
+      '叮咚！纸飞机精准着陆，止一手机已经收到新来信提醒。',
+      '信已妥帖收进抽屉，谢谢你路过时留下这一刻。',
+    ];
+    let echoCursor = Math.floor(Math.random() * FUN_ECHOES.length);
+
+    function playCelebration(customSub) {
+      form.hidden = true;
+      sendStage.hidden = false;
+      stageSub.textContent = customSub || FUN_ECHOES[echoCursor % FUN_ECHOES.length];
+      echoCursor += 1;
+
+      sendStage.classList.remove('is-playing');
+      void sendStage.offsetWidth;
+      sendStage.classList.add('is-playing');
+    }
+
+    function closeCelebration() {
+      sendStage.hidden = true;
+      sendStage.classList.remove('is-playing');
+      form.hidden = false;
+      contentInput.focus();
+    }
+
+    // 将错误提示的 id 仅在字段无效时挂入 aria-describedby，避免未交互前被读屏提前播报
+    function linkError(el, shown) {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    }
+
+    const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
+    let contentTouched = false;
+
+    function syncContentValidity(forceShow = false) {
+      const hasValue = contentInput.value.trim().length > 0;
+      contentInput.setCustomValidity(hasValue ? '' : '先写下你想说的话，再落笔封缄。');
+
+      const invalid = forceShow
+        ? !hasValue
+        : supportsUserInvalid
+          ? contentInput.matches(':user-invalid')
+          : contentTouched && !hasValue;
+
+      if (!supportsUserInvalid || forceShow) {
+        contentInput.classList.toggle('user-invalid-fallback', invalid);
+      } else {
+        contentInput.classList.remove('user-invalid-fallback');
+      }
+
+      contentInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      linkError(contentInput, invalid);
+      return hasValue;
     }
 
     function fmtTime(iso) {
@@ -380,7 +1011,7 @@
     }
 
     function updateCounter() {
-      charCount.textContent = `${contentInput.value.length} / 500`;
+      charCount.textContent = `${contentInput.value.length} / 800`;
     }
 
     function showStamp() {
@@ -390,86 +1021,189 @@
       stampSeal.classList.add('db-seal--stamp');
     }
 
-    async function loadMessages() {
+    function readReceipts() {
       try {
-        const res = await fetch(API);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.slice(0, 8) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReceipt(item) {
+      try {
+        const next = [item, ...readReceipts()].slice(0, 8);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        renderReceipts(next, true);
+      } catch {
+        renderReceipts([item], true);
+      }
+    }
+
+    function renderReceipts(items = readReceipts(), highlightNewest = false) {
+      receiptList.textContent = '';
+      if (!items.length) {
+        receiptPanel.hidden = true;
+        return;
+      }
+      receiptPanel.hidden = false;
+      items.forEach((m, idx) => {
+        const card = document.createElement('article');
+        card.className = highlightNewest && idx === 0 ? 'receipt-item receipt-item--fresh' : 'receipt-item';
+
+        const head = document.createElement('div');
+        head.className = 'receipt-item__head';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'receipt-item__name';
+        nameEl.textContent = m.name || '匿名';
+
+        const timeEl = document.createElement('time');
+        timeEl.className = 'receipt-item__time';
+        timeEl.textContent = fmtTime(m.created_at);
+
+        head.append(nameEl, timeEl);
+
+        const bodyEl = document.createElement('p');
+        bodyEl.className = 'receipt-item__content';
+        bodyEl.textContent = m.content || '';
+
+        card.append(head, bodyEl);
+
+        if (m.contact) {
+          const contactEl = document.createElement('p');
+          contactEl.className = 'receipt-item__contact';
+          contactEl.textContent = `回信方式：${m.contact}`;
+          card.append(contactEl);
+        }
+
+        receiptList.append(card);
+      });
+    }
+
+    async function loadMailboxCount() {
+      try {
+        const res = await fetch(API, { cache: 'no-store' });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error);
-        list.innerHTML = '';
-        const items = Array.isArray(data.messages) ? data.messages : [];
-        wallCount.textContent = `共 ${items.length} 封`;
-        if (items.length === 0) {
-          list.innerHTML = '<div class="wall-state">还没有来信，来写下第一句吧。</div>';
-          return;
-        }
-        items.forEach(m => {
-          const card = document.createElement('article');
-          card.className = 'msg-card';
-          card.innerHTML = `
-            <div class="msg-card__head">
-              <span class="msg-card__name">${escapeHtml(m.name)}</span>
-              <time class="msg-card__time">${escapeHtml(fmtTime(m.created_at))}</time>
-            </div>
-            <p class="msg-card__content">${escapeHtml(m.content)}</p>`;
-          list.appendChild(card);
-        });
-      } catch (e) {
-        wallCount.textContent = '待连接';
-        list.innerHTML = '<div class="wall-state">留言簿当前未连接线上数据库（本地静态预览不会加载 D1 留言记录，线上访问可正常读写）。</div>';
+        const count = Number(data.count || 0);
+        mailboxStatus.textContent = '私密通道在线';
+        mailboxCount.textContent = count > 0 ? `已收 ${count} 封 · 仅止一可阅` : '等待第一封来信';
+      } catch {
+        mailboxStatus.textContent = '本地预览模式';
+        mailboxCount.textContent = '线上访问即直达止一';
       }
     }
 
     async function submitMsg(e) {
       if (e) e.preventDefault();
-      const name = nameInput.value.trim();
-      const content = contentInput.value.trim();
+      contentTouched = true;
 
       stampSeal.hidden = true;
       feedbackWrap.classList.remove('is-ok');
 
-      if (!content) {
-        formMsg.textContent = '写点什么再落笔';
+      if (!syncContentValidity(true)) {
+        formMsg.textContent = '先写点什么再落笔';
         contentInput.focus();
         return;
       }
 
+      const name = nameInput.value.trim() || '匿名';
+      const contact = contactInput.value.trim();
+      const content = contentInput.value.trim();
+      const website = websiteInput.value.trim();
+
       submitBtn.disabled = true;
-      formMsg.textContent = '正在寄出…';
+      formMsg.textContent = '正在封缄寄出…';
 
       try {
         const res = await fetch(API, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name || '匿名', content })
+          body: JSON.stringify({ name, contact, content, website }),
         });
         const data = await res.json();
         if (!data.ok) {
-          formMsg.textContent = data.error || '发送失败';
+          formMsg.textContent = data.error || '寄出失败，请稍后再试';
           submitBtn.disabled = false;
           return;
         }
-        contentInput.value = '';
+
+        saveReceipt({
+          name,
+          contact,
+          content,
+          created_at: (data.message && data.message.created_at) || new Date().toISOString(),
+        });
+
+        const savedName = nameInput.value;
+        const savedContact = contactInput.value;
+        form.reset();
+        nameInput.value = savedName;
+        contactInput.value = savedContact;
+
+        contentTouched = false;
+        contentInput.setCustomValidity('');
+        contentInput.classList.remove('user-invalid-fallback');
+        contentInput.setAttribute('aria-invalid', 'false');
+        linkError(contentInput, false);
         updateCounter();
+
         feedbackWrap.classList.add('is-ok');
-        formMsg.textContent = '留好啦';
+        formMsg.textContent = '已封缄送达止一，他人不可见';
         showStamp();
-        loadMessages();
-      } catch (err) {
-        formMsg.textContent = '网络出错，稍后再试';
+        playCelebration();
+        stageTitle.focus({ preventScroll: true });
+        loadMailboxCount();
+      } catch {
+        formMsg.textContent = '网络开小差了，请稍后再试';
       }
       submitBtn.disabled = false;
     }
 
-    contentInput.addEventListener('input', updateCounter);
+    contentInput.addEventListener('input', () => {
+      updateCounter();
+      if (contentInput.getAttribute('aria-invalid') === 'true' || contentInput.value.trim().length > 0) {
+        syncContentValidity(false);
+      }
+    });
+
+    contentInput.addEventListener('blur', () => {
+      contentTouched = true;
+      syncContentValidity(false);
+    });
+
     contentInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         submitMsg(e);
       }
     });
+
+    clearReceiptsBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      renderReceipts([]);
+    });
+
+    writeAnotherBtn.addEventListener('click', closeCelebration);
+    replayAnimBtn.addEventListener('click', () => playCelebration(stageSub.textContent));
+
     form.addEventListener('submit', submitMsg);
 
+    // 兼容无 JS 表单直交回跳提示
+    if (new URLSearchParams(location.search).get('sent') === '1') {
+      feedbackWrap.classList.add('is-ok');
+      formMsg.textContent = '已封缄送达止一，他人不可见';
+      showStamp();
+      playCelebration();
+    }
+
     updateCounter();
-    loadMessages();
+    renderReceipts();
+    loadMailboxCount();
   </script>
 </body>
 </html>
