@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>撑到周五 18:00 · 一起玩 · 止一的数字基地</title>
+  <meta name="description" content="三赛道办公室肉鸽游戏：单指切换 A/B/C 列回怼群消息、加急需求与返工大表，善用带薪如厕、冰美式与非我负责，从专员晋升总监熬过老板查岗。">
+  <link rel="canonical" href="https://booe.xyz/office-survivor.html">
+  <script src="assets/resume-browsing.js" defer></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #E8EDF4;
+      color: #1D2129;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+
+    /* Native modal dialog scroll containment (modern-web-guidance: dialog) */
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+    }
+    dialog {
+      border: none;
+      padding: 0;
+      background: transparent;
+      max-width: min(392px, calc(100vw - 24px));
+      width: 100%;
+    }
+    dialog[open] {
+      display: block;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px;
+    }
+
+    .game-frame {
+      width: 100%;
+      max-width: 416px;
+      height: min(780px, calc(100dvh - 24px));
+      min-height: 580px;
+      background: #F4F6F9;
+      border-radius: 22px;
+      border: 6px solid #1E242E;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { padding: 0; }
+      .game-frame {
+        max-width: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Top HUD */
+    .hud {
+      background: #FFFFFF;
+      border-bottom: 1px solid #DCE3EC;
+      padding: 8px 10px 7px;
+      flex-shrink: 0;
+    }
+    .hud-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FA5151;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .day-clock { font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .hud-sub {
+      font-size: 11.5px;
+      color: #4E5969;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .hud-sub.pressure {
+      color: #DC2626;
+      font-weight: 800;
+    }
+    .rank-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-right: 3px;
+      vertical-align: baseline;
+    }
+    .rank-0 { background: #DCFCE7; color: #058541; }
+    .rank-1 { background: #DBEAFE; color: #1D4ED8; }
+    .rank-2 { background: #EDE9FE; color: #6D28D9; }
+    .rank-3 { background: #FEF3C7; color: #B45309; }
+    .bar-fill.xp-pulse {
+      filter: brightness(1.22);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.72);
+    }
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn:hover { background: #F8FAFC; }
+    .mini-btn.hidden { display: none; }
+    .back-link {
+      text-decoration: none;
+      color: #4E5969;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid #DCE3EC;
+      background: #F8FAFC;
+      flex-shrink: 0;
+    }
+    .back-link:hover { color: #058541; border-color: #07C160; }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #94A3B8;
+    }
+    .dot.on { background: #07C160; }
+
+    .hud-row2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #334155;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.14s ease;
+    }
+    .lv-tag {
+      color: #058541;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    .kills-tag { color: #64748B; font-weight: 600; }
+
+    /* Excel A/B/C Lane Headers */
+    .lane-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #E8EDF4;
+      border-bottom: 1px solid #CFD8E3;
+      flex-shrink: 0;
+    }
+    .lane-tab {
+      border: none;
+      border-right: 1px solid #CFD8E3;
+      background: transparent;
+      padding: 6px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4E5969;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .lane-tab:last-child { border-right: none; }
+    .lane-tab.active {
+      background: #D9F7E6;
+      color: #058541;
+      font-weight: 800;
+    }
+
+    /* Main Canvas Stage */
+    #arena-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Start Overlay */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 15;
+    }
+    .start-overlay.hidden { display: none; }
+    .start-badge {
+      background: #D9F7E6;
+      color: #058541;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .start-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0;
+      color: #1D2129;
+    }
+    .start-desc {
+      font-size: 13px;
+      color: #4E5969;
+      line-height: 1.65;
+      margin: 10px 0 16px;
+      max-width: 310px;
+    }
+    .start-tips {
+      width: 100%;
+      max-width: 320px;
+      background: #F8FAFC;
+      border: 1px solid #DCE3EC;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .btn-primary {
+      background: #07C160;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(7, 193, 96, 0.28);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.94; }
+    .btn-primary:active { transform: scale(0.98); }
+    .start-best {
+      font-size: 11.5px;
+      color: #64748B;
+      margin-top: 12px;
+    }
+
+    /* Owned Perks Strip */
+    .perk-bar {
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      padding: 5px 8px;
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .perk-bar::-webkit-scrollbar { display: none; }
+    .perk-empty {
+      font-size: 11px;
+      color: #94A3B8;
+      padding: 2px 2px;
+    }
+    .owned-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #DCE3EC;
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+    .owned-chip b { color: #058541; }
+
+    /* Bottom 3 Active Skill Dock */
+    .skill-dock {
+      background: #F7F9FC;
+      border-top: 1px solid #DCE3EC;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .skill-btn {
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1.5px solid #D5DEE8;
+      border-radius: 12px;
+      padding: 8px 8px 7px;
+      text-align: left;
+      cursor: pointer;
+      color: #1D2129;
+      box-shadow: 0 2px 0 #CFD8E3;
+      transition: border-color 0.16s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.08s ease;
+    }
+    .skill-btn:active { transform: translateY(1px); }
+    /* Progressive Skill Mastery Visual Evolution: White -> Blue -> Rich Purple -> Radiant Gold */
+    .skill-btn.tier-1 {
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border: 2px solid #3B82F6;
+      color: #1E3A8A;
+      box-shadow: 0 2px 0 #93C5FD, 0 0 8px rgba(59, 130, 246, 0.18);
+    }
+    .skill-btn.tier-2 {
+      background: linear-gradient(135deg, #F5F3FF, #E9D5FF);
+      border: 2.2px solid #9333EA;
+      color: #4C1D95;
+      box-shadow: 0 2px 0 #C4B5FD, 0 0 12px rgba(147, 51, 234, 0.28);
+    }
+    .skill-btn.tier-3 {
+      background: linear-gradient(135deg, #FFFBEB, #FDE68A);
+      border: 2.5px solid #D97706;
+      color: #78350F;
+      box-shadow: 0 2px 0 #F59E0B, 0 0 16px rgba(217, 119, 6, 0.40);
+    }
+    .skill-btn.is-active {
+      border-color: #07C160;
+      box-shadow: 0 0 0 2.5px rgba(7, 193, 96, 0.30);
+    }
+    .skill-btn.on-cd {
+      opacity: 0.84;
+      box-shadow: none;
+    }
+    .skill-btn.tier-1 .skill-sub { color: #1D4ED8; font-weight: 700; }
+    .skill-btn.tier-2 .skill-sub { color: #6D28D9; font-weight: 800; }
+    .skill-btn.tier-3 .skill-sub { color: #B45309; font-weight: 800; }
+    .cd-curtain {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.13);
+      pointer-events: none;
+    }
+    .skill-inner { position: relative; z-index: 2; }
+    .skill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .skill-name { font-size: 12.5px; font-weight: 800; }
+    .skill-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+    .skill-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    .tag-防 { background: rgba(6, 182, 212, 0.16); color: #0E7490; }
+    .tag-攻 { background: rgba(245, 158, 11, 0.18); color: #B45309; }
+    .tag-辅 { background: rgba(37, 99, 235, 0.14); color: #1D4ED8; }
+    .tag-active { background: #07C160; color: #FFFFFF; }
+    .tag-cd { background: #E2E8F0; color: #475569; }
+
+    /* Modal Shell (Upgrade 3-Pick & Result Card) */
+    .modal-box {
+      background: #FFFFFF;
+      border: 1px solid #D5DEE8;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 52px rgba(15, 23, 42, 0.28);
+      color: #1D2129;
+    }
+    .modal-head {
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-badge {
+      display: inline-block;
+      background: #07C160;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .modal-badge.is-promo {
+      background: linear-gradient(90deg, #7C3AED, #D97706);
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .modal-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #4E5969;
+    }
+
+    .upgrade-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    /* Full-card 4-tier rarity coloring: White / Blue / Purple / Gold */
+    .perk-choice {
+      width: 100%;
+      text-align: left;
+      border-radius: 14px;
+      padding: 12px 13px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.14s ease, filter 0.12s ease;
+    }
+    .perk-choice:hover, .perk-choice:focus-visible {
+      outline: none;
+      transform: translateY(-2px);
+      filter: brightness(0.99);
+    }
+    .perk-choice.rarity-white {
+      background: linear-gradient(135deg, #F8FAFC, #F1F5F9);
+      border: 2px solid #CBD5E1;
+      color: #1E293B;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+    .perk-choice.rarity-blue {
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border: 2px solid #3B82F6;
+      color: #1E3A8A;
+      box-shadow: 0 3px 0 #93C5FD;
+    }
+    .perk-choice.rarity-purple {
+      background: linear-gradient(135deg, #F5F3FF, #E9D5FF);
+      border: 2px solid #9333EA;
+      color: #4C1D95;
+      box-shadow: 0 3px 10px rgba(147, 51, 234, 0.22);
+    }
+    .perk-choice.rarity-gold {
+      background: linear-gradient(135deg, #FFFBEB, #FDE68A);
+      border: 2.5px solid #D97706;
+      color: #78350F;
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.34);
+    }
+    .perk-choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .perk-choice-name { font-size: 14.5px; font-weight: 900; }
+    .perk-lv-chip {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0F172A;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .perk-choice-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .cat-pill, .rarity-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+    .rarity-pill-white { background: #E2E8F0; color: #334155; }
+    .rarity-pill-blue { background: #2563EB; color: #FFFFFF; }
+    .rarity-pill-purple { background: #7C3AED; color: #FFFFFF; }
+    .rarity-pill-gold { background: #D97706; color: #FFFFFF; }
+    .perk-choice-desc {
+      margin: 7px 0 0;
+      font-size: 12.2px;
+      color: inherit;
+      opacity: 0.9;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .owned-chip.chip-white { background: #F1F5F9; border-color: #CBD5E1; color: #334155; }
+    .owned-chip.chip-blue { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; }
+    .owned-chip.chip-purple { background: #F5F3FF; border-color: #C4B5FD; color: #5B21B6; }
+    .owned-chip.chip-gold { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+
+    /* Result Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-box span { font-size: 11px; color: #64748B; }
+    .stat-box strong { font-size: 16px; color: #1D2129; }
+    .result-perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 14px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    /* Side Producer Tuning Drawer (?debug=1 or gear icon) */
+    .debug-drawer {
+      width: 270px;
+      background: #FFFFFF;
+      border: 1px solid #CFD8E3;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .debug-drawer.hidden { display: none; }
+    @media (max-width: 780px) {
+      .debug-drawer {
+        position: fixed;
+        right: 10px;
+        bottom: 92px;
+        max-height: 58dvh;
+        overflow-y: auto;
+        z-index: 40;
+      }
+    }
+    .dbg-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .dbg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dbg-row label {
+      display: flex;
+      justify-content: space-between;
+      color: #4E5969;
+      font-weight: 600;
+    }
+    .dbg-row input[type="range"] { width: 100%; accent-color: #07C160; }
+    .dbg-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #E2E8F0;
+    }
+    .dbg-btn {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #1D2129;
+      border-radius: 8px;
+      padding: 6px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dbg-btn:hover { border-color: #07C160; background: #F0FDF4; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="game-frame">
+      <!-- Top HUD -->
+      <header class="hud">
+        <div class="hud-row1">
+          <a href="play.html" class="back-link" title="返回一起玩">← 一起玩</a>
+          <span class="day-pill">
+            <span id="hud-day">周一</span>
+            <span id="hud-clock" class="day-clock">09:00</span>
+          </span>
+          <span id="hud-sub" class="hud-sub">早会红点与语音轰炸</span>
+          <div class="hud-actions">
+            <button id="btn-auto" type="button" class="mini-btn" aria-pressed="false" title="自动释放3个主动技能">
+              <span id="auto-dot" class="dot"></span>自动
+            </button>
+            <button id="btn-pause" type="button" class="mini-btn">暂停</button>
+            <button id="btn-mute" type="button" class="mini-btn" aria-label="开关音效">🔊</button>
+            <button id="btn-debug-toggle" type="button" class="mini-btn hidden" title="制作人调参抽屉">⚙️</button>
+          </div>
+        </div>
+
+        <div class="hud-row2">
+          <div>
+            <div class="bar-head">
+              <span>心态值 SAN</span>
+              <span id="hud-san-text">100 / 100</span>
+            </div>
+            <div class="bar-track">
+              <div id="hud-san-bar" class="bar-fill" style="width:100%;background:#07C160;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="bar-head">
+              <span><span id="hud-rank" class="rank-pill rank-0">专员</span><span id="hud-lv" class="lv-tag">Lv.1</span> · <span id="hud-kills" class="kills-tag">已消 0</span></span>
+              <span id="hud-xp-text">0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="hud-xp-bar" class="bar-fill" style="width:0%;background:#3B82F6;"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Excel A/B/C Column Switcher -->
+      <div class="lane-tabs" role="tablist" aria-label="切换赛道">
+        <button type="button" class="lane-tab active">A 列 · 群消息</button>
+        <button type="button" class="lane-tab">B 列 · 临时需求</button>
+        <button type="button" class="lane-tab">C 列 · 返工大表</button>
+      </div>
+
+      <!-- Canvas Game Arena -->
+      <div id="arena-wrap">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Start Overlay -->
+        <div id="start-overlay" class="start-overlay">
+          <span class="start-badge">早八工位 OS · 肉鸽防线</span>
+          <h1 class="start-title">撑到周五 18:00</h1>
+          <p class="start-desc">
+            守住下班防线，从周一熬到周五终极查岗。<br/>
+            单指点选或滑动切换 <strong>A / B / C 列</strong>，自动持续回怼！
+          </p>
+          <div class="start-tips">
+            <div>• <strong>工位晋升</strong>：专员 → Lv.5 高专 → Lv.10 资专 → Lv.15 总监（每 5 级必出紫/金大技！）</div>
+            <div>• <strong>高压考核</strong>：Lv.4 / Lv.9 / Lv.14 迎来晋升前夜高压波，扛过去就能拿大技能翻盘！</div>
+            <div>• <strong>三列特色</strong>：A 群消息消红点 · B 加急高速冲 · C 厚血大表爆多珠</div>
+            <div>• <strong>自动吸珠 + 福利怪</strong>：全图自动流光吸经验，茶水间蛐蛐回 SAN、饭搭子爆大珠</div>
+            <div style="margin-top:4px;color:#64748B;">电脑快捷键：A/S/D 或 ←/→ 切列，1/2/3 放技能</div>
+          </div>
+          <button id="btn-start" type="button" class="btn-primary">打卡上班 · 开始挑战</button>
+          <div id="start-best" class="start-best"></div>
+        </div>
+      </div>
+
+      <!-- Owned Roguelite Perks Strip -->
+      <div id="perk-bar" class="perk-bar" aria-label="本局已生效强化">
+        <span class="perk-empty">升级后这里会显示当局已生效的肉鸽强化</span>
+      </div>
+
+      <!-- Bottom 3 Active Skill Dock -->
+      <footer class="skill-dock">
+        <button id="skill-toilet" type="button" class="skill-btn">
+          <div id="cd-toilet-bar" class="cd-curtain" style="height:0%;"></div>
+          <div class="skill-inner">
+            <div class="skill-top">
+              <span class="skill-name">带薪如厕</span>
+              <span id="cd-toilet-txt" class="skill-tag tag-防">防</span>
+            </div>
+            <div id="sub-toilet" class="skill-sub">格子暂停 [1]</div>
+          </div>
+        </button>
+
+        <button id="skill-coffee" type="button" class="skill-btn">
+          <div id="cd-coffee-bar" class="cd-curtain" style="height:0%;"></div>
+          <div class="skill-inner">
+            <div class="skill-top">
+              <span class="skill-name">冰美式</span>
+              <span id="cd-coffee-txt" class="skill-tag tag-攻">攻</span>
+            </div>
+            <div id="sub-coffee" class="skill-sub">兴奋爆发 [2]</div>
+          </div>
+        </button>
+
+        <button id="skill-blame" type="button" class="skill-btn">
+          <div id="cd-blame-bar" class="cd-curtain" style="height:0%;"></div>
+          <div class="skill-inner">
+            <div class="skill-top">
+              <span class="skill-name">非我负责</span>
+              <span id="cd-blame-txt" class="skill-tag tag-辅">辅</span>
+            </div>
+            <div id="sub-blame" class="skill-sub">智能副炮 [3]</div>
+          </div>
+        </button>
+      </footer>
+    </main>
+
+    <!-- Producer Tuning Drawer (toggle via ⚙️ or ?debug=1) -->
+    <aside id="debug-drawer" class="debug-drawer hidden" aria-label="制作人调参抽屉">
+      <div class="dbg-title">
+        <span>⚙️ 制作人调参抽屉</span>
+        <button id="btn-debug-close" type="button" class="mini-btn" aria-label="关闭调参抽屉">✕</button>
+      </div>
+
+      <div class="dbg-row">
+        <label><span>刷怪密度</span><span id="dbg-spawn-val">1.0×</span></label>
+        <input id="dbg-spawn" type="range" min="0.5" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="dbg-row">
+        <label><span>敌人移速</span><span id="dbg-speed-val">1.0×</span></label>
+        <input id="dbg-speed" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+      </div>
+      <div class="dbg-row">
+        <label><span>我方攻击力</span><span id="dbg-dmg-val">1.0×</span></label>
+        <input id="dbg-dmg" type="range" min="0.5" max="3.0" step="0.1" value="1.0" />
+      </div>
+      <div class="dbg-row">
+        <label><span>经验珠倍率</span><span id="dbg-xp-val">1.0×</span></label>
+        <input id="dbg-xp" type="range" min="0.5" max="3.0" step="0.1" value="1.0" />
+      </div>
+
+      <div class="dbg-btns">
+        <button id="dbg-lvup" type="button" class="dbg-btn">✨ 升 1 级选牌</button>
+        <button id="dbg-promo" type="button" class="dbg-btn">⚡ 跳 Lv.4 考核</button>
+        <button id="dbg-boss" type="button" class="dbg-btn">👑 跳周五 Boss</button>
+        <button id="dbg-gossip" type="button" class="dbg-btn">🍵 召蛐蛐搭子</button>
+        <button id="dbg-clearall" type="button" class="dbg-btn">🧹 召一键清屏</button>
+        <button id="dbg-heal" type="button" class="dbg-btn">💚 SAN 回满</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Native Modal Dialog 1: Live Roguelite 3-Pick Upgrade -->
+  <dialog id="upgrade-dialog" closedby="none" aria-labelledby="upgrade-dialog-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="upgrade-lv-badge" class="modal-badge">摸鱼升级 · Lv.2</span>
+        <h1 id="upgrade-dialog-title" class="modal-title">请选择 1 项当局肉鸽强化</h1>
+        <p id="upgrade-dialog-sub" class="modal-sub">游戏已自动暂停，选完立即生效并继续战斗</p>
+      </div>
+      <form method="dialog" id="upgrade-options" class="upgrade-options"></form>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog 2: End-of-Run Summary Card -->
+  <dialog id="result-dialog" closedby="none" aria-labelledby="result-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-badge">本周工位战绩卡</span>
+        <h1 id="result-title" class="modal-title">打卡成功 · 准点下班！</h1>
+        <p id="result-sub" class="modal-sub"></p>
+      </div>
+      <div id="result-stats" class="stats-grid"></div>
+      <div id="result-perks" class="result-perks"></div>
+      <button id="btn-restart" type="button" class="btn-primary" style="width:100%;">再来一周 · 重新打卡</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./assets/office-survivor/web/main.js"></script>
+</body>
+</html>
