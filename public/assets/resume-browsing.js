@@ -1,15 +1,34 @@
 (() => {
   const storageKey = 'booe:last-visited';
+  const params = new URLSearchParams(location.search);
+  if (params.has('in_desk')) {
+    document.documentElement.classList.add('in-paper-desk');
+  } else if (!document.getElementById('paper-world-shell')) {
+    const hdr = document.querySelector('.db-header');
+    if (hdr && !hdr.querySelector('.db-mode-pill') && !hdr.querySelector('.mode-switch')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'db-mode-pill';
+      wrap.setAttribute('aria-label', '站点模式切换');
+      wrap.innerHTML = '<a href="index.html?mode=paper" title="切换到 3D 剪纸书桌主界面">✂️ 剪纸版</a><span>📖 刊物页</span>';
+      hdr.appendChild(wrap);
+    }
+  }
+
   const pages = Object.freeze({
     "gate": "认识止一",
+    "about": "认识止一",
     "lab": "实验室",
     "play": "一起玩",
     "talk": "来信",
+    "booe": "建造日志",
     "india": "印度社会观察",
     "antigravity": "Antigravity 观察",
     "axioms": "43 条决策公理",
     "procurement": "采购机会看板",
+    "ludo": "飞行棋",
+    "gomoku": "五子棋",
     "twenty-four": "24 点",
+    "reflex": "眼明手快",
     "office-survivor": "撑到周五 18:00",
     "ink-field": "浑天 · 精密天文机芯",
     "job-radar": "job-radar 求职雷达",

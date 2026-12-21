@@ -1,0 +1,1277 @@
+/* ============================================================
+   数字基地 · 极简剪纸桌面 UI 与二级折页抽屉样式
+   准则：高对比清晰可读、零毛玻璃光污染、纯正刀模卡纸层叠
+   ============================================================ */
+
+/* 默认模式控制：html[data-view-mode="paper"] 显示 3D 剪纸书桌，隐藏刊物首页流；
+   html[data-view-mode="editorial"] 恢复经典刊物流，完全释放 3D 视口 */
+html[data-view-mode="paper"] body {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+html[data-view-mode="paper"] #editorial-shell {
+  display: none;
+}
+
+html[data-view-mode="editorial"] #paper-world-shell {
+  display: none;
+}
+
+/* 当子页面在剪纸书桌的「铺纸画框」(?in_desk=1) 内打开时，自动收起重复的顶栏，保持纸页纯粹 */
+html.in-paper-desk .db-header {
+  display: none !important;
+}
+
+/* ---------- 全站通用双模物理切换拨片（刊物版与剪纸版共用） ---------- */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  background-color: #e5dac3;
+  background-image: var(--db-fibre);
+  border-radius: 3px 5px 4px 5px;
+  box-shadow:
+    inset 1px 1px 0 rgba(48, 34, 20, 0.14),
+    0 0 0 1px rgba(58, 42, 28, 0.32);
+  flex-shrink: 0;
+}
+
+.mode-switch__btn {
+  border: 0;
+  background: transparent;
+  color: var(--db-ink-soft);
+  font: 700 12.5px/1.3 var(--db-sans);
+  letter-spacing: 0.03em;
+  padding: 6px 11px;
+  border-radius: 2px 3px 3px 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.mode-switch__btn:hover {
+  color: var(--db-red);
+}
+
+.mode-switch__btn[aria-pressed="true"],
+.mode-switch__btn.is-active {
+  background-color: #fbf7ed;
+  color: var(--db-red-deep);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(181, 56, 44, 0.38),
+    1px 2px 4px rgba(48, 32, 18, 0.14);
+}
+
+/* ---------- 3D 剪纸书桌主舞台 ---------- */
+.pdesk-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100dvh;
+  background: #8c5d3c;
+  overflow: hidden;
+  user-select: none;
+}
+
+.pdesk-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pdesk-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* 在开场立体书翻开前，温和隐藏外层立签与顶栏 HUD */
+.pdesk-pins,
+.pdesk-hud {
+  opacity: 0;
+  transition: opacity 0.48s ease;
+}
+
+.pdesk-shell.is-entered .pdesk-pins,
+.pdesk-shell.is-entered .pdesk-hud {
+  opacity: 1;
+}
+
+/* 顶部与底部极简纸条 HUD */
+.pdesk-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pdesk-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pdesk-brand-card {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  background-color: #faf4e6;
+  background-image: var(--db-fibre);
+  border-radius: 3px 5px 4px 6px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(58, 42, 28, 0.36),
+    1px 2px 0 #d5c6ac,
+    3px 6px 12px rgba(38, 24, 12, 0.2);
+}
+
+.pdesk-brand-card strong {
+  font-family: var(--db-serif);
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--db-red);
+  letter-spacing: 0.04em;
+}
+
+.pdesk-brand-card span {
+  padding-left: 12px;
+  border-left: 1px solid var(--db-line);
+  font-size: 12.5px;
+  color: var(--db-ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.pdesk-top-actions {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdesk-mood-bar {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  background-color: #e5dac3;
+  background-image: var(--db-fibre);
+  border-radius: 999px;
+  box-shadow:
+    inset 1px 1px 0 rgba(48, 34, 20, 0.14),
+    0 0 0 1px rgba(58, 42, 28, 0.3);
+}
+
+.pdesk-mood-btn {
+  border: 0;
+  background: transparent;
+  color: var(--db-ink-soft);
+  font: 700 12px/1 var(--db-serif);
+  padding: 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.pdesk-mood-btn:hover {
+  color: var(--db-red);
+}
+
+.pdesk-mood-btn.is-active {
+  background-color: #fbf7ed;
+  color: var(--db-red-deep);
+  box-shadow: 0 0 0 1px rgba(181, 56, 44, 0.36), 0 1px 3px rgba(48, 32, 18, 0.14);
+}
+
+.pdesk-mood-btn--cycle {
+  margin-left: 2px;
+  padding: 6px 8px;
+  border-left: 1px solid rgba(58, 42, 28, 0.16);
+  font-size: 12.5px;
+}
+
+.pdesk-mini-btn[aria-pressed="true"] {
+  background-color: #fdf6e5;
+  color: var(--db-red-deep);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1.2px var(--db-red),
+    1px 2px 0 rgba(181, 56, 44, 0.25);
+}
+
+.pdesk-mini-btn {
+  border: 0;
+  padding: 7px 12px;
+  background-color: #f6efe0;
+  background-image: var(--db-fibre);
+  color: var(--db-ink-soft);
+  font: 600 12.5px/1.3 var(--db-sans);
+  border-radius: 3px 4px 3px 5px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(58, 42, 28, 0.32),
+    1px 2px 0 #d5c6ac,
+    2px 4px 8px rgba(38, 24, 12, 0.15);
+  cursor: pointer;
+  transition: color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pdesk-mini-btn:hover {
+  color: var(--db-red);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px var(--db-red),
+    1px 2px 0 rgba(181, 56, 44, 0.3);
+}
+
+.pdesk-footbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 走到建筑门口时的浮动交互提示条 */
+.pdesk-nearby {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  background-color: #fbf6e8;
+  background-image: var(--db-fibre);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1.4px var(--db-red),
+    0 6px 18px rgba(36, 22, 10, 0.24);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--db-ink);
+}
+
+.pdesk-nearby[hidden] {
+  display: none;
+}
+
+.pdesk-nearby button {
+  border: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--db-red);
+  color: #faf4e6;
+  font: 700 12px/1.2 var(--db-sans);
+  cursor: pointer;
+}
+
+/* 底部一行快捷直达坞（1 秒跳到任何地标，绝不迷路） */
+.pdesk-dock {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background-color: rgba(250, 244, 230, 0.94);
+  background-image: var(--db-fibre);
+  border-radius: 6px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.92),
+    0 0 0 1px rgba(54, 36, 21, 0.36),
+    2px 4px 0 rgba(168, 146, 114, 0.45),
+    4px 10px 22px rgba(30, 18, 8, 0.24);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pdesk-dock__btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font: 700 13px/1.25 var(--db-serif);
+  color: var(--db-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.pdesk-dock__num {
+  font-style: normal;
+  font-family: var(--db-mono);
+  font-size: 10.5px;
+  color: var(--db-red);
+  opacity: 0.85;
+}
+
+.pdesk-dock__btn:hover {
+  background: rgba(184, 61, 46, 0.1);
+  color: var(--db-red-deep);
+}
+
+.pdesk-dock__btn.is-active {
+  background: #b83d2e;
+  color: #faf4e6;
+  box-shadow: 0 2px 6px rgba(96, 24, 16, 0.28);
+}
+
+.pdesk-dock__btn.is-active .pdesk-dock__num {
+  color: #ffd9a0;
+}
+
+.pdesk-dock__btn--fortune {
+  color: var(--db-green-deep);
+}
+
+.pdesk-dock__btn--fortune.is-active {
+  background: #4a664d;
+  color: #faf4e6;
+}
+
+.pdesk-hint-strip {
+  pointer-events: auto;
+  padding: 5px 14px;
+  background-color: rgba(250, 244, 230, 0.86);
+  background-image: var(--db-fibre);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(58, 42, 28, 0.24),
+    0 3px 10px rgba(38, 24, 12, 0.14);
+  font-size: 11.5px;
+  color: var(--db-ink-soft);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+/* 方向二：右侧滑出式手账折页抽屉（保留左侧 64% 实时 3D 特写舞台！） */
+.pdesk-drawer {
+  position: absolute;
+  top: 72px;
+  right: 18px;
+  bottom: 92px;
+  z-index: 22;
+  width: min(416px, calc(100vw - 36px));
+  display: flex;
+  flex-direction: column;
+  background-color: #faf4e6;
+  background-image: var(--db-fibre);
+  border-radius: 5px 7px 6px 5px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.94),
+    0 0 0 1.2px rgba(54, 36, 21, 0.42),
+    -4px 0 0 rgba(184, 61, 46, 0.18),
+    -8px 14px 36px rgba(24, 14, 6, 0.34);
+  overflow: hidden;
+  transform: translate3d(115%, 0, 0);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+
+.pdesk-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* 短内容建筑（档案阁 / 邮局塔 / 竹林签亭）紧凑自适应高度，不留大片空白 */
+.pdesk-drawer.is-compact {
+  bottom: auto;
+  max-height: calc(100dvh - 168px);
+}
+
+/* 移动端把玩抽屉内 3D 玩具时，抽屉短暂轻收露出完整 3D 舞台 */
+.pdesk-drawer.is-peeking {
+  opacity: 0.22;
+  pointer-events: none;
+  transform: translate3d(0, 58%, 0);
+}
+
+/* 左侧 3D 舞台专属结果纸签（如：🎲 红骰落地：掷出 6 点！） */
+.pdesk-stage-toast {
+  position: absolute;
+  left: 32%;
+  top: 86px;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  padding: 8px 18px;
+  background-color: #fbf6e8;
+  background-image: var(--db-fibre);
+  border-radius: 999px;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    0 0 0 1.4px var(--db-red),
+    2px 4px 0 rgba(184, 61, 46, 0.22),
+    0 8px 22px rgba(24, 14, 6, 0.24);
+  font: 800 14px/1.3 var(--db-serif);
+  color: var(--db-red-deep);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  animation: pdesk-toast-pop 0.34s cubic-bezier(0.22, 1.35, 0.4, 1);
+}
+
+.pdesk-stage-toast[hidden] {
+  display: none;
+}
+
+@keyframes pdesk-toast-pop {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.88); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@media (max-width: 780px) {
+  .pdesk-stage-toast {
+    left: 50%;
+    top: 112px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- 无字动态剪纸小手光标（仅桌面精准指针启用，触屏/刊物版/输入框自动回退） ---------- */
+.pdesk-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-view-mode="paper"] .pdesk-shell.has-custom-cursor,
+  html[data-view-mode="paper"] .pdesk-shell.has-custom-cursor *,
+  html[data-view-mode="paper"] .pdesk-shell.has-custom-cursor canvas {
+    cursor: none !important;
+  }
+
+  html[data-view-mode="paper"] .pdesk-shell.has-custom-cursor input,
+  html[data-view-mode="paper"] .pdesk-shell.has-custom-cursor textarea {
+    cursor: text !important;
+  }
+
+  .pdesk-cursor {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.16s ease;
+  }
+
+  .pdesk-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .pdesk-cursor__icon {
+    position: relative;
+    display: block;
+    filter: drop-shadow(1px 3px 4px rgba(32, 18, 8, 0.28));
+    transition: transform 0.12s cubic-bezier(0.22, 1.45, 0.4, 1);
+  }
+
+  .pdesk-cursor.is-down .pdesk-cursor__icon {
+    transform: scale(0.84) rotate(-8deg);
+  }
+
+  /* 精确热点对齐：食指尖端 / 掌心居中 */
+  .pdesk-cursor[data-state="idle"] .pdesk-cursor__icon {
+    transform-origin: 16px 14px;
+    margin: -14px 0 0 -16px;
+  }
+
+  .pdesk-cursor[data-state="interact"] .pdesk-cursor__icon {
+    transform-origin: 14px 7px;
+    margin: -7px 0 0 -14px;
+  }
+
+  .pdesk-cursor[data-state="water"] .pdesk-cursor__icon {
+    transform-origin: 15px 8px;
+    margin: -8px 0 0 -15px;
+  }
+
+  .pdesk-cursor[data-state="drag"] .pdesk-cursor__icon {
+    transform-origin: 16px 18px;
+    margin: -18px 0 0 -16px;
+  }
+
+  .pdesk-cur-svg {
+    display: none;
+  }
+
+  .pdesk-cursor[data-state="idle"] .pdesk-cur-svg--idle,
+  .pdesk-cursor[data-state="interact"] .pdesk-cur-svg--interact,
+  .pdesk-cursor[data-state="water"] .pdesk-cur-svg--water,
+  .pdesk-cursor[data-state="drag"] .pdesk-cur-svg--drag {
+    display: block;
+  }
+
+  .pdesk-hand-float {
+    transform-origin: 18px 26px;
+    animation: pdesk-hand-breathe 2.4s ease-in-out infinite;
+  }
+
+  .pdesk-hand-tap {
+    transform-origin: 16px 26px;
+    animation: pdesk-hand-tap 0.85s ease-in-out infinite;
+  }
+
+  .pdesk-cur-spark {
+    transform-origin: 14.5px 4.2px;
+    animation: pdesk-spark-twinkle 0.85s ease-in-out infinite;
+  }
+
+  .pdesk-cur-ripple {
+    transform-origin: 15px 7.5px;
+    animation: pdesk-water-pulse 1.15s ease-out infinite;
+  }
+
+  @keyframes pdesk-hand-breathe {
+    0%, 100% { transform: rotate(-2deg) translateY(0); }
+    50% { transform: rotate(3deg) translateY(-1.5px); }
+  }
+
+  @keyframes pdesk-hand-tap {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-2.6px) rotate(2deg); }
+  }
+
+  @keyframes pdesk-spark-twinkle {
+    0%, 100% { opacity: 0.35; transform: scale(0.75); }
+    50% { opacity: 1; transform: scale(1.22); }
+  }
+
+  @keyframes pdesk-water-pulse {
+    0% { opacity: 0.9; transform: scale(0.45); }
+    100% { opacity: 0; transform: scale(1.75); }
+  }
+}
+
+.pdesk-drawer[hidden] {
+  display: none;
+}
+
+.pdesk-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.pdesk-pane[hidden] {
+  display: none;
+}
+
+.pdesk-drawer__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px dashed rgba(98, 76, 52, 0.3);
+  background: linear-gradient(to bottom, rgba(255, 251, 240, 0.7), transparent);
+}
+
+.pdesk-drawer__head h1 {
+  margin: 4px 0 0;
+  font-family: var(--db-serif);
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--db-ink);
+  line-height: 1.25;
+}
+
+.pdesk-drawer__action-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-bottom: 1px dashed rgba(98, 76, 52, 0.22);
+  background: rgba(238, 226, 200, 0.45);
+  flex-wrap: wrap;
+}
+
+.pdesk-toy-btn {
+  border: 0;
+  padding: 7px 13px;
+  border-radius: 4px;
+  background: #b83d2e;
+  color: #faf4e6;
+  font: 700 12.5px/1.25 var(--db-sans);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(96, 24, 16, 0.26);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.pdesk-toy-btn:hover {
+  background: #9f2f21;
+  transform: translateY(-1px);
+}
+
+.pdesk-toy-readout {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--db-ink-soft);
+}
+
+.pdesk-drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+}
+
+.pdesk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdesk-note-card {
+  padding: 16px;
+  background: rgba(255, 252, 244, 0.75);
+  border: 1px solid rgba(84, 58, 34, 0.2);
+  border-radius: 4px;
+}
+
+/* 聚焦特写模式下自动淡出路牌，把左侧完整留给 3D 立体建筑 */
+.pdesk-shell.is-focused .pdesk-pins {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 780px) {
+  .pdesk-drawer {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 72px;
+    width: auto;
+    height: min(52dvh, 420px);
+    transform: translate3d(0, 115%, 0);
+  }
+  .pdesk-drawer.is-open {
+    transform: translate3d(0, 0, 0);
+  }
+  .pdesk-hint-strip {
+    display: none;
+  }
+  .pdesk-dock__btn {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .pdesk-brand-card span {
+    display: none;
+  }
+}
+
+/* ---------- 3D 空间锚定 · 手工错落纸片插签与层次铭牌 ---------- */
+.pdesk-pins {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.desk-pin {
+  --pin-rot: 0deg;
+  --pin-accent: #b83d2e;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.desk-pin__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  position: relative;
+  padding: 7px 14px 7px 16px;
+  background-color: #fcf7eb;
+  background-image: var(--db-fibre);
+  color: var(--db-ink);
+  border-radius: 2px 6px 4px 3px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.92),
+    0 0 0 1px rgba(54, 36, 21, 0.34),
+    2px 3px 0 rgba(168, 146, 114, 0.45),
+    4px 7px 14px rgba(36, 22, 10, 0.18);
+  transform: rotate(var(--pin-rot));
+  transform-origin: center bottom;
+  transition: transform 0.22s cubic-bezier(0.25, 1.35, 0.4, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* 核心四大入口：手账索引色条 + 顶角微弱和纸胶带点 */
+.desk-pin--core .desk-pin__body::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--pin-accent);
+}
+
+.desk-pin--core .desk-pin__body::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 16px;
+  width: 24px;
+  height: 9px;
+  background: rgba(214, 189, 142, 0.72);
+  border-radius: 1px;
+  transform: rotate(-3deg);
+  box-shadow: 0 1px 2px rgba(48, 32, 18, 0.12);
+}
+
+.desk-pin--green {
+  --pin-accent: #4a664d;
+}
+
+.desk-pin--red {
+  --pin-accent: #b83d2e;
+}
+
+/* 实验室 C 位略大一点，确立视觉重心 */
+.desk-pin[data-zone="lab"] .desk-pin__body {
+  padding: 8px 16px 8px 18px;
+}
+
+.desk-pin[data-zone="lab"] .desk-pin__title {
+  font-size: 15.5px;
+}
+
+/* 随便逛逛：纤细竹签书签造型，带朱砂绳结小圆点 */
+.desk-pin--fortune .desk-pin__body {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  background-color: #f8eed6;
+  border-radius: 999px 4px 4px 999px;
+}
+
+.desk-pin--fortune .desk-pin__body::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b83d2e;
+  box-shadow: 0 0 0 2px rgba(184, 61, 46, 0.22);
+  flex-shrink: 0;
+}
+
+.desk-pin--fortune .desk-pin__sub {
+  margin-top: 0;
+  padding-left: 8px;
+  border-left: 1px solid rgba(98, 76, 52, 0.22);
+}
+
+/* 辅助环境开关（台灯 / 八音盒）：更轻巧克制的纸签胶囊，视觉降噪不抢戏 */
+.desk-pin--util .desk-pin__body {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  background-color: rgba(250, 244, 230, 0.88);
+  border-radius: 999px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(54, 36, 21, 0.26),
+    2px 4px 10px rgba(36, 22, 10, 0.14);
+}
+
+.desk-pin--util .desk-pin__title {
+  font-family: var(--db-sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: #4f3d2a;
+}
+
+.desk-pin--util .desk-pin__sub {
+  display: none;
+}
+
+/* 错落的手工倾角（悬停时立即扶正并轻盈弹起） */
+.desk-pin[data-zone="lab"] { --pin-rot: -1.4deg; }
+.desk-pin[data-zone="play"] { --pin-rot: 2.1deg; }
+.desk-pin[data-zone="about"] { --pin-rot: -2.2deg; }
+.desk-pin[data-zone="talk"] { --pin-rot: 1.8deg; }
+.desk-pin[data-zone="random"] { --pin-rot: -2.6deg; }
+.desk-pin[data-zone="lamp"] { --pin-rot: -1.6deg; }
+.desk-pin[data-zone="music"] { --pin-rot: 1.5deg; }
+
+.desk-pin__title {
+  display: block;
+  font-family: var(--db-serif);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  color: var(--db-ink);
+  white-space: nowrap;
+}
+
+.desk-pin--red .desk-pin__title {
+  color: var(--db-red-deep);
+}
+
+.desk-pin--green .desk-pin__title {
+  color: var(--db-green-deep);
+}
+
+.desk-pin__sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--db-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #7c674f;
+  white-space: nowrap;
+}
+
+.desk-pin:hover .desk-pin__body,
+.desk-pin.is-hovered .desk-pin__body,
+.desk-pin:focus-visible .desk-pin__body {
+  background-color: #fffbf2;
+  transform: rotate(0deg) translateY(-3px) scale(1.045);
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    0 0 0 1.4px var(--pin-accent),
+    2px 4px 0 rgba(181, 56, 44, 0.25),
+    6px 12px 22px rgba(36, 22, 10, 0.24);
+}
+
+.desk-pin:hover .desk-pin__title,
+.desk-pin.is-hovered .desk-pin__title {
+  color: var(--db-red);
+}
+
+/* 手机竖屏：去掉倾角微缩内边距，确保小屏清晰不碰边 */
+@media (max-width: 640px) {
+  .desk-pin { --pin-rot: 0deg !important; }
+  .desk-pin__body { padding: 5px 10px 5px 12px; }
+  .desk-pin[data-zone="lab"] .desk-pin__body { padding: 6px 12px 6px 14px; }
+  .desk-pin--fortune .desk-pin__sub { display: none; }
+}
+
+/* 夜灯模式下纸片标签转为温润暖色 */
+.pdesk-shell.is-night .desk-pin__body,
+.pdesk-shell.is-night .pdesk-brand-card,
+.pdesk-shell.is-night .pdesk-hint-strip,
+.pdesk-shell.is-night .pdesk-mini-btn {
+  background-color: #f3e6cc;
+}
+
+/* ---------- 原生 <dialog> 二级折页抽屉与铺纸画框（遵循 dialog + animate-to-from-top-layer） ---------- */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.pdesk-tray,
+.pdesk-reader {
+  border: 0;
+  padding: 0;
+  margin: auto;
+  color: var(--db-ink);
+  background-color: #f7f1e3;
+  background-image: var(--db-fibre);
+  border-radius: 4px 7px 5px 8px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.92),
+    0 0 0 1.2px rgba(54, 36, 21, 0.45),
+    2px 4px 0 #cbbba0,
+    12px 24px 48px rgba(24, 15, 8, 0.36);
+  opacity: 0;
+  transform-origin: 50% 12%;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.36s;
+  transition-timing-function: ease-out, var(--db-paper-up), ease-out, ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@supports not (transition-timing-function: linear(0, 1)) {
+  .pdesk-tray,
+  .pdesk-reader {
+    transition-timing-function: var(--db-ease);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pdesk-tray,
+  .pdesk-reader {
+    transform: perspective(1100px) rotateX(-24deg) scale(0.96);
+  }
+}
+
+.pdesk-tray::backdrop,
+.pdesk-reader::backdrop {
+  background-color: rgba(24, 16, 10, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  :is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing])) {
+    transform: perspective(1100px) rotateX(0deg) scale(1);
+  }
+  @starting-style {
+    :is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing])) {
+      transform: perspective(1100px) rotateX(-24deg) scale(0.96);
+    }
+  }
+}
+
+:is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(24, 16, 10, 0.44);
+}
+
+@starting-style {
+  :is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(24, 16, 10, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdesk-tray,
+  .pdesk-reader,
+  .pdesk-tray::backdrop,
+  .pdesk-reader::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+.pdesk-tray {
+  width: min(880px, calc(100vw - 28px));
+  max-height: min(84dvh, 760px);
+}
+
+.pdesk-tray--narrow {
+  width: min(480px, calc(100vw - 28px));
+}
+
+.pdesk-tray__shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(84dvh, 760px);
+}
+
+.pdesk-tray__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 26px 16px;
+  border-bottom: 1px dashed rgba(58, 42, 28, 0.28);
+}
+
+.pdesk-tray__head h1 {
+  margin: 4px 0 0;
+  font-family: var(--db-serif);
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 900;
+  color: var(--db-ink);
+  line-height: 1.25;
+}
+
+.pdesk-tray__close {
+  border: 0;
+  padding: 7px 13px;
+  background: var(--db-paper);
+  color: var(--db-ink-soft);
+  font: 600 13px/1.3 var(--db-sans);
+  border-radius: 2px 4px 3px 4px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(58, 42, 28, 0.28);
+  cursor: pointer;
+}
+
+.pdesk-tray__close:hover {
+  color: var(--db-red);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px var(--db-red);
+}
+
+/* ---------- 实验室活页分类 Tablist（遵循 modern-web-guidance tabs 规范） ---------- */
+.pdesk-tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 12px 26px 0;
+  border-bottom: 1px solid var(--db-line);
+  scrollbar-width: none;
+}
+
+.pdesk-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.pdesk-tablist button {
+  position: relative;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--db-muted);
+  font: 700 13.5px/1.4 var(--db-sans);
+  padding: 8px 14px 11px;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.pdesk-tablist button:hover {
+  color: var(--db-ink);
+}
+
+.pdesk-tablist button[aria-selected="true"] {
+  color: var(--db-red);
+}
+
+.pdesk-tablist button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--db-red);
+}
+
+.pdesk-tray__body {
+  overflow-y: auto;
+  padding: 20px 26px 24px;
+}
+
+/* 注意：[role="tabpanel"] 本身不设 padding/border/margin/background，使 hidden="until-found" 零残留 */
+.pdesk-panels {
+  display: grid;
+}
+
+.pdesk-panels > [role="tabpanel"] {
+  grid-area: 1 / 1;
+}
+
+/* hidden="until-found" 只隐藏内容、盒子仍会被网格拉伸并盖住可见面板：必须禁用其指针命中并取消拉伸 */
+.pdesk-panels > [role="tabpanel"][hidden] {
+  pointer-events: none;
+  align-self: start;
+  block-size: 0;
+}
+
+.pdesk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pdesk-item {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  padding: 16px 18px;
+  background-color: #fcf8ef;
+  background-image: var(--db-fibre);
+  border-radius: 3px 5px 4px 5px;
+  box-shadow: var(--db-cut-shadow);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.28s var(--db-ease);
+}
+
+.pdesk-item:hover {
+  box-shadow: var(--db-cut-shadow-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pdesk-item:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.pdesk-item__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+
+.pdesk-item__cat {
+  font-family: var(--db-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--db-muted);
+  letter-spacing: 0.08em;
+}
+
+.pdesk-item__title {
+  margin: 0 0 6px;
+  font-family: var(--db-serif);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--db-ink);
+  line-height: 1.35;
+}
+
+.pdesk-item:hover .pdesk-item__title {
+  color: var(--db-red);
+}
+
+.pdesk-item__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.68;
+  color: var(--db-muted);
+}
+
+/* 一起玩 5 张剪纸游戏大牌 */
+.pdesk-game-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pdesk-game-emblem {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 3px 4px 3px 5px;
+  background: #f2e6d0;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(58, 42, 28, 0.25);
+}
+
+.pdesk-game-emblem svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* ---------- 桌面铺纸阅览画框（在剪纸书桌上直接摊开文章或小游戏） ---------- */
+.pdesk-reader {
+  width: min(1240px, calc(100vw - 24px));
+  height: min(90dvh, 920px);
+}
+
+.pdesk-reader__shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.pdesk-reader__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  background-color: #ede3cd;
+  background-image: var(--db-fibre);
+  border-bottom: 1px solid rgba(58, 42, 28, 0.3);
+}
+
+.pdesk-reader__title {
+  font-family: var(--db-serif);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--db-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdesk-reader__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pdesk-reader__frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #efe8d8;
+}
+
+@media (max-width: 760px) {
+  .pdesk-brand-card span,
+  .desk-pin__sub {
+    display: none;
+  }
+  .pdesk-brand-card {
+    padding: 7px 12px;
+  }
+  .pdesk-brand-card strong {
+    font-size: 16px;
+  }
+  .desk-pin {
+    padding: 5px 10px 6px;
+  }
+  .desk-pin__title {
+    font-size: 13px;
+  }
+  .pdesk-grid {
+    grid-template-columns: 1fr;
+  }
+  .pdesk-tray__head,
+  .pdesk-tray__body {
+    padding-inline: 18px;
+  }
+  .pdesk-tablist {
+    padding-inline: 18px;
+  }
+  .pdesk-reader {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 16px);
+  }
+}

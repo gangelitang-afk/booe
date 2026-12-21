@@ -1,140 +1,441 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>认识我 · 止一的数字基地</title>
-<meta name="theme-color" content="#efe8d8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fonts/mashanzheng.css">
-<style>
-  :root{
-    --paper:#FCFAF3; --ink:#1A1A18; --red:#C0272D; --red-d:#9E2A1F;
-    --line:rgba(26,26,24,.16); --gray:#6A6A60; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{background:var(--paper);color:var(--ink);font-family:'Noto Serif SC',serif;min-height:100vh;}
-  body{position:relative;overflow-x:hidden;}
-  .grain{position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:radial-gradient(rgba(26,26,24,.035) 1px,transparent 1px);background-size:3px 3px;}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 40px;position:relative;z-index:1;min-height:100vh;
-    display:flex;flex-direction:column;}
-
-  .back{position:absolute;top:34px;left:40px;z-index:10;color:var(--ink);text-decoration:none;
-    font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:12px;letter-spacing:.3em;
-    padding:8px 16px;border:2px solid var(--ink);background:var(--paper);transition:all .25s;}
-  .back:hover{background:var(--ink);color:var(--paper);}
-
-  .topbar{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;
-    letter-spacing:.28em;color:var(--gray);padding:26px 0 0;}
-  .topbar .r{color:var(--red);font-weight:700;}
-  .mast{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 0 0;}
-  .logo{display:flex;align-items:flex-end;gap:16px;}
-  .logo b{font-family:'Ma Shan Zheng',serif;font-weight:400;font-size:84px;line-height:.86;color:var(--red);letter-spacing:.04em;}
-  .logo i{font-style:normal;font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:12px;letter-spacing:.42em;color:var(--ink);padding-bottom:9px;}
-  .issue{text-align:right;font-size:12px;letter-spacing:.14em;color:var(--gray);line-height:2;}
-  .issue b{display:block;font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:14px;color:var(--ink);letter-spacing:.1em;}
-  .wx{margin-top:18px;}
-  .wx .thick{height:5px;background:var(--red);}
-  .wx .thin{height:1px;background:var(--ink);margin-top:3px;}
-
-  .gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0 70px;}
-  .gate .colhead{display:inline-block;background:var(--red);color:#fff;font-family:'Noto Sans SC',sans-serif;
-    font-weight:900;font-size:12px;letter-spacing:.26em;padding:6px 13px;margin-bottom:18px;}
-  .gate-title{font-family:'Ma Shan Zheng',serif;font-size:clamp(40px,7vw,76px);color:var(--ink);line-height:1;}
-  .gate-sub{margin-top:14px;font-family:'Noto Sans SC',sans-serif;font-size:13px;letter-spacing:.3em;color:var(--gray);}
-
-  .field{display:flex;margin-top:40px;max-width:380px;width:100%;border:3px solid var(--ink);background:var(--paper);transition:border-color .25s,box-shadow .25s;}
-  .field:focus-within{border-color:var(--red);box-shadow:5px 5px 0 var(--red);}
-  .field.err{border-color:var(--red);animation:shake .4s ease-in-out;}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
-  #pw{flex:1;border:none;outline:none;background:transparent;padding:16px 18px;font-size:18px;
-    font-family:'Noto Sans SC',sans-serif;font-weight:700;letter-spacing:.16em;color:var(--ink);text-transform:uppercase;}
-  #pw::placeholder{color:rgba(26,26,24,.3);font-weight:400;letter-spacing:.1em;}
-  .go{border:none;background:var(--ink);color:var(--paper);padding:0 26px;font-family:'Noto Sans SC',sans-serif;
-    font-size:16px;font-weight:900;letter-spacing:.2em;cursor:pointer;transition:background .25s;}
-  .go:hover{background:var(--red);}
-
-  .msg{margin-top:20px;min-height:20px;font-family:'Noto Sans SC',sans-serif;font-size:13px;letter-spacing:.2em;color:var(--red);opacity:0;transition:opacity .3s;}
-  .msg.show{opacity:1;}
-  .hint{margin-top:46px;font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--gray);line-height:2.2;text-align:center;}
-  .hint b{color:var(--red);font-weight:700;}
-
-  .foot{margin-top:auto;padding-bottom:34px;}
-  .foot .f1{height:1px;background:var(--ink);margin-bottom:3px;}
-  .foot .f2{height:3px;background:var(--red);margin-bottom:14px;}
-  .foot .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gray);}
-  .foot .row .r{color:var(--red);font-weight:700;}
-
-  @media (max-width:900px){
-    .wrap{padding:0 22px;}
-    .back{top:26px;left:22px;padding:7px 13px;font-size:11px;}
-    .logo b{font-size:56px;}
-    .logo i{font-size:10px;letter-spacing:.32em;}
-    .issue{font-size:11px;}
-    .field{max-width:none;}
-  }
-</style>
-<link rel="stylesheet" href="assets/digital-base.css"><script src="assets/resume-browsing.js" defer></script></head>
-<body class="db-secondary">
-<div class="grain"></div>
-
-<div class="wrap">
-  <header class="db-header" aria-label="站点页首"><a class="db-brand" href="index.html"><strong>数字基地</strong><small>止一 · BOOE.XYZ</small></a><nav class="db-nav" aria-label="主导航"><a href="gate.html" aria-current="page">认识我</a><a href="lab.html">实验室</a><a href="play.html">一起玩</a><a href="talk.html">来信</a></nav></header>
-
-  <div class="gate">
-    <div class="colhead">门　禁</div>
-    <h1 class="gate-title">认识止一</h1>
-    <div class="gate-sub">输入暗号，方可入内</div>
-
-    <div class="field" id="field">
-      <input type="text" id="pw" placeholder="暗号" autocomplete="off" spellcheck="false">
-      <button class="go" id="go">进</button>
-    </div>
-    <div class="msg" id="msg"></div>
-
-    <div class="hint">暗号是什么？<br><b>你猜猜看</b>。</div>
-  </div>
-
-  <div class="foot">
-    <div class="f1"></div><div class="f2"></div>
-    <div class="row">
-      <span>止一数字基地 · 内部刊物</span>
-      <span class="r">定价：无价</span>
-    </div>
-  </div>
-</div>
-
-<script>
-  // 暗号混淆存储：NICAICAIKAN（拼音：你猜猜看）
-  var _0xk = [78,73,67,65,73,67,65,73,75,65,78];
-  var _pw = _0xk.map(function(c){return String.fromCharCode(c)}).join('');
-
-  var input = document.getElementById('pw');
-  var field = document.getElementById('field');
-  var msg = document.getElementById('msg');
-  var go = document.getElementById('go');
-
-  input.focus();
-  input.addEventListener('keydown', function(e){ if(e.key === 'Enter') check(); });
-  go.addEventListener('click', check);
-
-  function check(){
-    var val = input.value.trim().toUpperCase();
-    if(val === _pw){
-      msg.textContent = '门开了。';
-      msg.classList.add('show');
-      field.style.borderColor = 'var(--red)';
-      setTimeout(function(){ window.location.href = 'about.html'; }, 560);
-    } else {
-      msg.textContent = '不对。';
-      msg.classList.add('show');
-      field.classList.add('err');
-      input.value = '';
-      input.focus();
-      setTimeout(function(){ field.classList.remove('err'); msg.classList.remove('show'); }, 1200);
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#efe8d8">
+  <title>认识我 · 止一的数字基地</title>
+  <meta name="description" content="止一的数字基地门禁：拆开折纸函套，查看数字自白与履历档案。">
+  <link rel="canonical" href="https://booe.xyz/gate.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/digital-base.css">
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+    .gate-stage {
+      padding: clamp(28px, 5vw, 56px) 0 clamp(24px, 4vw, 44px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-  }
-</script>
+
+    .gate-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .gate-head h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(32px, 4.4vw, 48px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+    }
+
+    .gate-head h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .gate-head p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* ---------- Papercraft 折纸函套机关 ---------- */
+    .envelope-wrap {
+      position: relative;
+      width: min(470px, 100%);
+      padding-top: 26px;
+    }
+
+    .envelope {
+      position: relative;
+      border-radius: 4px 6px 5px 7px;
+      background-color: #e4d8c1;
+      background-image: var(--db-fibre);
+      box-shadow:
+        inset 1px 1px 0 rgba(251, 247, 237, 0.72),
+        0 0 0 1px rgba(58, 42, 28, 0.36),
+        2px 3px 0 #cbbca1,
+        4px 7px 10px rgba(48, 32, 18, 0.16),
+        14px 22px 34px rgba(48, 32, 18, 0.14);
+      padding: 46px 28px 30px;
+      perspective: 1100px;
+    }
+
+    /* 函套内插的米宣内页预览签 */
+    .envelope__letter {
+      position: relative;
+      z-index: 1;
+      background-color: #fcfaf4;
+      background-image: var(--db-fibre);
+      border-radius: 2px 4px 3px 3px;
+      padding: 20px 22px 24px;
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.9),
+        0 0 0 1px rgba(58, 42, 28, 0.25),
+        0 4px 10px rgba(48, 32, 18, 0.1);
+      transition: transform 0.62s var(--db-ease), box-shadow 0.4s ease;
+      transition-timing-function: var(--db-paper-up), ease;
+    }
+
+    @supports not (transition-timing-function: linear(0, 1)) {
+      .envelope__letter {
+        transition-timing-function: var(--db-ease);
+      }
+    }
+
+    .envelope__letter-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--db-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(33, 31, 25, 0.18);
+      margin-bottom: 16px;
+    }
+
+    /* 顶部三角形折纸封舌 */
+    .envelope__flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 86px;
+      z-index: 3;
+      transform-origin: 50% 0%;
+      transform: rotateX(0deg);
+      pointer-events: none;
+      transition: transform 0.64s var(--db-ease);
+      transition-timing-function: var(--db-paper-up);
+      filter: drop-shadow(0 4px 4px rgba(48, 32, 18, 0.16));
+    }
+
+    @supports not (transition-timing-function: linear(0, 1)) {
+      .envelope__flap {
+        transition-timing-function: var(--db-ease);
+      }
+    }
+
+    .envelope__flap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 朱砂封缄方印 */
+    .envelope__seal {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      z-index: 4;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      background-color: var(--red);
+      background-image: var(--db-fibre);
+      color: #fbf7ed;
+      border-radius: 3px 4px 3px 5px;
+      display: grid;
+      place-items: center;
+      font-family: var(--db-serif);
+      font-weight: 900;
+      font-size: 20px;
+      transform: rotate(-7deg);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 244, 232, 0.45),
+        0 0 0 1.5px #6b1d15,
+        2px 4px 6px rgba(48, 24, 16, 0.28);
+      user-select: none;
+      pointer-events: none;
+      transition: transform 0.36s var(--db-ease), opacity 0.32s ease;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .envelope.is-opening .envelope__seal {
+        transform: translateY(-18px) rotate(12deg) scale(0.86);
+        opacity: 0;
+      }
+
+      .envelope.is-opening .envelope__flap {
+        transform: rotateX(168deg);
+        z-index: 0;
+      }
+
+      .envelope.is-opening .envelope__letter {
+        transform: translateY(-34px);
+        box-shadow:
+          inset 1px 1px 0 rgba(255, 255, 255, 0.95),
+          0 0 0 1px var(--red),
+          0 16px 28px rgba(48, 32, 18, 0.18);
+      }
+    }
+
+    .gate-form-label {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .gate-field {
+      display: flex;
+      border-radius: 2px 4px 3px 4px;
+      background: var(--paper-card);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 0 1px rgba(58, 42, 28, 0.34);
+      overflow: hidden;
+      transition: box-shadow 0.22s ease;
+    }
+
+    .gate-field:focus-within {
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.9),
+        0 0 0 1.5px var(--red),
+        3px 3px 0 rgba(181, 56, 44, 0.22);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .gate-field.err {
+        animation: gateShake 0.38s ease-in-out;
+      }
+    }
+
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-4px); }
+      85% { transform: translateX(4px); }
+    }
+
+    #pw {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      padding: 13px 15px;
+      font: 700 16px/1.4 var(--db-mono);
+      letter-spacing: 0.14em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    #pw::placeholder {
+      font-family: var(--db-sans);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: rgba(100, 94, 82, 0.65);
+      text-transform: none;
+    }
+
+    .gate-submit {
+      border: 0;
+      background: var(--ink);
+      color: #fbf7ed;
+      padding: 0 22px;
+      font: 700 14px/1 var(--db-sans);
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .gate-submit:hover {
+      background: var(--red);
+    }
+
+    .gate-msg {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--red);
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .gate-msg.show {
+      opacity: 1;
+    }
+
+    .gate-msg.ok {
+      color: var(--green);
+    }
+
+    .gate-hint {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+
+    .gate-hint b {
+      color: var(--red);
+      font-weight: 700;
+      border-bottom: 1px dashed rgba(181, 56, 44, 0.5);
+      padding-bottom: 1px;
+    }
+  </style>
+  <script src="assets/resume-browsing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="shell">
+    <header class="db-header" aria-label="站点页首">
+      <a class="db-brand" href="index.html">
+        <strong>数字基地</strong>
+        <small>止一 · BOOE.XYZ</small>
+      </a>
+      <nav class="db-nav" aria-label="主导航">
+        <a href="gate.html" aria-current="page">认识我</a>
+        <a href="lab.html">实验室</a>
+        <a href="play.html">一起玩</a>
+        <a href="talk.html">来信</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="db-issue">
+        <span><a href="index.html">基地</a> / 认识我</span>
+        <span>折纸封缄 · 内部交流档案</span>
+      </div>
+
+      <section class="gate-stage" aria-labelledby="gate-heading">
+        <div class="gate-head">
+          <p class="db-kicker">01 / 折函待启</p>
+          <h1 id="gate-heading">认识<em>止一</em></h1>
+          <p>内附数字自白与北美衬线版详尽履历 · 输对暗号即可揭封</p>
+        </div>
+
+        <div class="envelope-wrap">
+          <div class="envelope" id="envelope">
+            <div class="envelope__flap" aria-hidden="true">
+              <svg viewBox="0 0 470 86" preserveAspectRatio="none">
+                <polygon points="1,1 469,1 235,82" fill="#d9cab0" stroke="#4a3522" stroke-width="1.4" stroke-linejoin="round"/>
+                <polyline points="6,3 235,79" stroke="#fbf7ed" stroke-width="1.3" opacity="0.72"/>
+              </svg>
+            </div>
+            <div class="envelope__seal" aria-hidden="true">止</div>
+
+            <div class="envelope__letter">
+              <div class="envelope__letter-kicker">
+                <span>ARCHIVE · P01 / ZHIYI</span>
+                <span>SHENZHEN</span>
+              </div>
+              <label class="gate-form-label" for="pw">请输入拆封暗号（拼音大写或小写均可）</label>
+              <div class="gate-field" id="field">
+                <input type="text" id="pw" placeholder="输入暗号…" autocomplete="off" spellcheck="false">
+                <button type="button" class="gate-submit" id="go">拆封 →</button>
+              </div>
+              <div class="gate-msg" id="msg" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <p class="gate-hint">
+            暗号是什么？<br>
+            提示：<b>你猜猜看</b>（全拼 11 个字母）。猜不出也欢迎直接去 <a href="talk.html" style="color:var(--red);text-decoration:underline;text-underline-offset:0.24em;">来信</a> 敲门。
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="db-footer" aria-label="站点页脚">
+      <div class="db-footer__links">
+        <a href="index.html">← 回基地</a>
+        <a href="lab.html">实验室</a>
+        <a href="play.html">一起玩</a>
+        <a href="talk.html">来信</a>
+      </div>
+      <span class="db-footer__motto">止一 / BOOE.XYZ</span>
+      <a href="#">回到页首 ↑</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // 暗号混淆存储：NICAICAIKAN（拼音：你猜猜看）
+      var _0xk = [78, 73, 67, 65, 73, 67, 65, 73, 75, 65, 78];
+      var _pw = _0xk.map(function (c) { return String.fromCharCode(c); }).join('');
+
+      var input = document.getElementById('pw');
+      var field = document.getElementById('field');
+      var msg = document.getElementById('msg');
+      var go = document.getElementById('go');
+      var envelope = document.getElementById('envelope');
+      var unlocking = false;
+
+      function playUnsealSound() {
+        try {
+          if (localStorage.getItem('booe:paper-sound') === 'off') return;
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          var ctx = new Ctx();
+          var dur = 0.22;
+          var len = Math.floor(ctx.sampleRate * dur);
+          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) {
+            var t = i / len;
+            var env = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.2)), 1.4) * Math.exp(-t * 2.8);
+            d[i] = (Math.random() * 2 - 1) * env * 0.3;
+          }
+          var src = ctx.createBufferSource();
+          src.buffer = buf;
+          var lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 1250;
+          src.connect(lp);
+          lp.connect(ctx.destination);
+          src.start();
+        } catch (e) { /* 忽略音频限制 */ }
+      }
+
+      input.focus();
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') check();
+      });
+      go.addEventListener('click', check);
+
+      function check() {
+        if (unlocking) return;
+        var val = input.value.trim().toUpperCase().replace(/\s+/g, '');
+        if (val === _pw) {
+          unlocking = true;
+          playUnsealSound();
+          msg.textContent = '封缄已启，正在抽出内页……';
+          msg.className = 'gate-msg show ok';
+          envelope.classList.add('is-opening');
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          setTimeout(function () {
+            window.location.href = 'about.html';
+          }, reduced ? 160 : 680);
+        } else {
+          msg.textContent = '暗号不对，再猜猜看。';
+          msg.className = 'gate-msg show';
+          field.classList.add('err');
+          input.value = '';
+          input.focus();
+          setTimeout(function () {
+            field.classList.remove('err');
+            msg.classList.remove('show');
+          }, 1300);
+        }
+      }
+    })();
+  </script>
 </body>
 </html>

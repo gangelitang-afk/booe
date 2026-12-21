@@ -1,156 +1,615 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>认识我 · 止一的数字基地</title>
-<meta name="theme-color" content="#efe8d8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fonts/mashanzheng.css">
-<style>
-  :root{
-    --paper:#FCFAF3; --ink:#1A1A18; --red:#C0272D; --red-d:#9E2A1F;
-    --line:rgba(26,26,24,.16); --gray:#6A6A60; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{background:var(--paper);color:var(--ink);font-family:'Noto Serif SC',serif;min-height:100vh;}
-  body{position:relative;overflow-x:hidden;}
-  .grain{position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:radial-gradient(rgba(26,26,24,.035) 1px,transparent 1px);background-size:3px 3px;}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 40px;position:relative;z-index:1;}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#efe8d8">
+  <title>认识止一 · 数字自白与履历档案</title>
+  <meta name="description" content="止一的数字自白与北美衬线风详尽履历：白天统筹十亿级供应链与工程交付，夜里折腾 AI Agent 与独立作品。">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/digital-base.css">
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+    /* ---------- 顶部数字自白序言卡 ---------- */
+    .preface-card {
+      margin-top: 24px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
 
-  .back{position:absolute;top:34px;left:40px;z-index:10;color:var(--ink);text-decoration:none;
-    font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:12px;letter-spacing:.3em;
-    padding:8px 16px;border:2px solid var(--ink);background:var(--paper);transition:all .25s;}
-  .back:hover{background:var(--ink);color:var(--paper);}
+    .preface-card h1 {
+      margin: 6px 0 12px;
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 900;
+      line-height: 1.26;
+      letter-spacing: 0.02em;
+    }
 
-  .topbar{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;
-    letter-spacing:.28em;color:var(--gray);padding:26px 0 0;}
-  .topbar .r{color:var(--red);font-weight:700;}
-  .mast{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 0 0;}
-  .logo{display:flex;align-items:flex-end;gap:16px;}
-  .logo b{font-family:'Ma Shan Zheng',serif;font-weight:400;font-size:84px;line-height:.86;color:var(--red);letter-spacing:.04em;}
-  .logo i{font-style:normal;font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:12px;letter-spacing:.42em;color:var(--ink);padding-bottom:9px;}
-  .issue{text-align:right;font-size:12px;letter-spacing:.14em;color:var(--gray);line-height:2;}
-  .issue b{display:block;font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:14px;color:var(--ink);letter-spacing:.1em;}
-  .wx{margin-top:18px;}
-  .wx .thick{height:5px;background:var(--red);}
-  .wx .thin{height:1px;background:var(--ink);margin-top:3px;}
+    .preface-card h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
 
-  .page{max-width:780px;margin:0 auto;padding:46px 0 10px;}
+    .preface-prose p {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: var(--ink-soft);
+    }
 
-  .ph{display:flex;align-items:baseline;gap:16px;margin-bottom:26px;}
-  .ph .no{font-family:var(--mono);font-size:11px;color:var(--red);font-weight:700;}
-  .ph .nm{font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:15px;letter-spacing:.3em;}
-  .ph .ln{flex:1;height:1px;background:rgba(26,26,24,.3);}
-  .ph .pg{font-family:var(--mono);font-size:11px;color:#9A9A90;}
+    .preface-prose p:last-child {
+      margin-bottom: 0;
+    }
 
-  .title{font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1.3;letter-spacing:.02em;}
-  .title em{font-style:normal;color:var(--red);}
-  .sub{margin-top:14px;font-family:'Noto Sans SC',sans-serif;font-size:13px;letter-spacing:.24em;color:var(--gray);}
+    .preface-side {
+      padding-left: 26px;
+      border-left: 1px dashed var(--line);
+    }
 
-  .cols{margin-top:28px;column-count:2;column-gap:34px;column-rule:1px solid var(--line);
-    font-size:15px;line-height:2.05;color:#33322C;text-align:justify;}
-  .cols p{margin-bottom:6px;text-indent:2em;}
-  .cols p:first-child::first-letter{float:left;font-family:'Ma Shan Zheng',serif;font-size:62px;line-height:.9;
-    color:var(--red);margin:6px 9px 0 0;text-indent:0;}
+    .preface-side__label {
+      font-family: var(--db-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--green);
+      margin: 0 0 12px;
+    }
 
-  .sec-title{margin-top:44px;font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:12px;letter-spacing:.5em;
-    color:var(--red);display:flex;align-items:center;gap:16px;margin-bottom:22px;}
-  .sec-title::after{content:'';flex:1;height:1px;background:rgba(26,26,24,.2);}
+    .hobby-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
 
-  .tl{display:flex;flex-direction:column;}
-  .tl .it{display:grid;grid-template-columns:120px 1fr;gap:24px;padding:16px 0;border-bottom:1px dashed rgba(26,26,24,.18);}
-  .tl .y{font-family:var(--mono);font-size:12.5px;color:var(--red);font-weight:700;}
-  .tl .r{font-size:15.5px;font-weight:600;letter-spacing:.03em;}
-  .tl .d{font-size:13px;color:var(--gray);margin-top:5px;line-height:1.8;}
+    .preface-seal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
 
-  .keys{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px;}
-  .keys span{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border:1px solid rgba(26,26,24,.32);letter-spacing:.08em;}
-  .keys span::before{content:'';width:7px;height:7px;background:var(--red);}
+    /* ---------- 履历控制栏 ---------- */
+    .cv-toolbar {
+      margin: 34px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
-  .ends{margin:40px 0 10px;display:flex;justify-content:flex-end;}
-  .ends .s{width:74px;height:74px;background:var(--red);display:flex;align-items:center;justify-content:center;}
-  .ends .s span{font-family:'Ma Shan Zheng',serif;font-size:36px;color:#fff;}
+    .cv-toolbar__title {
+      font-family: var(--db-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
 
-  .foot{margin:50px 0 44px;}
-  .foot .f1{height:1px;background:var(--ink);margin-bottom:3px;}
-  .foot .f2{height:3px;background:var(--red);margin-bottom:14px;}
-  .foot .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--gray);}
-  .foot .row a{color:var(--gray);text-decoration:none;}
-  .foot .row a:hover{color:var(--red);}
-  .foot .row .r{color:var(--red);font-weight:700;}
+    .cv-toolbar__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .fade{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease;}
-  .fade.in{opacity:1;transform:none;}
+    .cv-mode-btn {
+      border: 0;
+      padding: 6px 13px;
+      font: 600 12.5px/1.4 var(--db-sans);
+      border-radius: 2px 3px 3px 4px;
+      background: var(--paper-card);
+      color: var(--muted);
+      box-shadow:
+        inset 1px 1px 0 rgba(251, 247, 237, 0.85),
+        0 0 0 1px rgba(58, 44, 30, 0.25);
+      cursor: pointer;
+      transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
 
-  @media (max-width:900px){
-    .wrap{padding:0 22px;}
-    .back{top:26px;left:22px;padding:7px 13px;font-size:11px;}
-    .logo b{font-size:56px;}
-    .logo i{font-size:10px;letter-spacing:.32em;}
-    .issue{font-size:11px;}
-    .page{padding-top:34px;}
-    .cols{column-count:1;}
-    .tl .it{grid-template-columns:96px 1fr;gap:16px;}
-    .title{font-size:32px;}
-  }
-</style>
-<link rel="stylesheet" href="assets/digital-base.css"></head>
-<body class="db-secondary">
-<div class="grain"></div>
+    .cv-mode-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fbf7ed;
+      box-shadow: 0 0 0 1px var(--ink);
+    }
 
-<div class="wrap">
-  <header class="db-header" aria-label="站点页首"><a class="db-brand" href="index.html"><strong>数字基地</strong><small>止一 · BOOE.XYZ</small></a><nav class="db-nav" aria-label="主导航"><a href="gate.html" aria-current="page">认识我</a><a href="lab.html">实验室</a><a href="play.html">一起玩</a><a href="talk.html">来信</a></nav></header>
+    .cv-mode-btn--print {
+      color: var(--red-deep);
+    }
 
-  <div class="page">
+    .cv-mode-btn--print:hover {
+      color: var(--red);
+      box-shadow:
+        inset 1px 1px 0 rgba(251, 247, 237, 0.9),
+        0 0 0 1px var(--red);
+    }
 
-    <div class="ph fade"><span class="no">02</span><span class="nm">认 识 我</span><span class="ln"></span><span class="pg">P02</span></div>
+    /* ---------- 北美黑白衬线风（Harvard / Monochrome Heritage）纸张主体 ---------- */
+    .na-sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background-color: #fcfaf5;
+      background-image: var(--db-fibre);
+      color: #141413;
+      border-radius: 2px 4px 3px 5px;
+      padding: clamp(28px, 4.5vw, 54px) clamp(22px, 5vw, 60px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.92),
+        0 0 0 1px rgba(42, 34, 24, 0.28),
+        2px 3px 0 #d6c9b1,
+        4px 8px 14px rgba(42, 30, 18, 0.1),
+        16px 24px 38px rgba(42, 30, 18, 0.09);
+      font-family: Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 14.5px;
+      line-height: 1.76;
+    }
 
-    <div class="title fade">止一 · <em>数字自白</em></div>
-    <div class="sub fade">一个供应链老手的数字基地，白天营建，夜里折腾。</div>
+    .na-sheet.is-compact {
+      font-size: 13.6px;
+      line-height: 1.62;
+    }
 
-    <div class="cols fade">
-      <p>止一，30 岁，深圳。白天在万科泊寓管全国工程供应链，从一线工程师干到总部副总经理，年交付 3 万间房源。</p>
-      <p>晚上是另一个物种：折腾 AI Agent、OpenWrt、自动化工具，打游戏，写一些没人看的东西。</p>
-      <p>这个网站是这两种生活的交汇点——既是数字名片，也是实验室，也是朋友们来玩的地方。</p>
-      <p>它不打算服务任何人，也不承诺更新。想到什么就往上放什么，放久了自然长出形状。</p>
-    </div>
+    .na-header {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1.8px solid #141413;
+    }
 
-    <div class="sec-title fade">经 历</div>
-    <div class="tl fade">
-      <div class="it"><span class="y">2013—2017</span><span><span class="r">华中农业大学 · 工程管理</span><span class="d">武汉，入门工程行业</span></span></div>
-      <div class="it"><span class="y">2017—2019</span><span><span class="r">武汉万科 · 工程师 / 泊寓项目经理</span><span class="d">一线打基础，独立统筹三个门店从施工到开业</span></span></div>
-      <div class="it"><span class="y">2020—2021</span><span><span class="r">万科泊寓总部 · 建造统筹</span><span class="d">从 0 到 1 组建全国筹建管理中枢，落地 C60 筹开体系</span></span></div>
-      <div class="it"><span class="y">2022—2023</span><span><span class="r">万科泊寓总部 · 供应链负责人</span><span class="d">搭建全国供应商地图，创立产品线研发实验室</span></span></div>
-      <div class="it"><span class="y">2024—至今</span><span><span class="r">万科泊寓总部 · 工程管理部副总经理</span><span class="d">统筹全国营建交付，支撑管理规模 15 万→25 万间跨越</span></span></div>
-    </div>
+    .na-name {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 3.2vw, 33px);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: #111110;
+      line-height: 1.2;
+    }
 
-    <div class="sec-title fade">折 腾</div>
-    <div class="keys fade">
-      <span>AI Agent</span><span>OpenWrt</span><span>自动化</span><span>Hermes</span><span>剧本杀</span><span>桌游</span><span>冥想</span><span>游戏</span>
-    </div>
+    .na-target {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #222220;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
 
-    <div class="ends fade"><div class="s"><span>止</span></div></div>
+    .na-meta {
+      font-size: 12.5px;
+      color: #3a3935;
+      line-height: 1.65;
+    }
 
+    .na-meta a {
+      color: #141413;
+      text-decoration: underline;
+      text-underline-offset: 0.22em;
+    }
+
+    .na-meta a:hover {
+      color: var(--red);
+    }
+
+    .na-sep {
+      margin: 0 8px;
+      color: #7a766e;
+    }
+
+    .na-section {
+      margin-bottom: 22px;
+    }
+
+    .na-sheet.is-compact .na-section {
+      margin-bottom: 15px;
+    }
+
+    .na-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .na-section h2 {
+      margin: 0 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #141413;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #111110;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .na-section h2 .en {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: #57544e;
+      text-transform: uppercase;
+    }
+
+    .na-role {
+      margin-bottom: 18px;
+    }
+
+    .na-sheet.is-compact .na-role {
+      margin-bottom: 12px;
+    }
+
+    .na-role:last-child {
+      margin-bottom: 0;
+    }
+
+    .na-role-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #111110;
+    }
+
+    .na-role-date {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #262522;
+      white-space: nowrap;
+    }
+
+    .na-role-sub {
+      font-style: italic;
+      font-size: 13px;
+      color: #46433d;
+      margin: 2px 0 7px;
+    }
+
+    .na-sheet.is-compact .na-role-sub {
+      display: none;
+    }
+
+    .na-sheet ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .na-sheet li {
+      margin-bottom: 7px;
+      text-align: justify;
+      color: #1f1e1b;
+    }
+
+    .na-sheet.is-compact li {
+      margin-bottom: 4.5px;
+    }
+
+    .na-sheet li:last-child {
+      margin-bottom: 0;
+    }
+
+    .na-sheet b,
+    .na-sheet strong.metric {
+      font-weight: 700;
+      color: #0d0d0c;
+    }
+
+    /* 双版本文案切换：默认显示详版 .v-full，精简模式显示 .v-brief */
+    .v-brief {
+      display: none;
+    }
+
+    .na-sheet.is-compact .v-full {
+      display: none;
+    }
+
+    .na-sheet.is-compact .v-brief {
+      display: inline;
+    }
+
+    @media (max-width: 860px) {
+      .preface-card {
+        grid-template-columns: 1fr;
+        padding: 22px 20px;
+        gap: 20px;
+      }
+      .preface-side {
+        padding-left: 0;
+        padding-top: 18px;
+        border-left: 0;
+        border-top: 1px dashed var(--line);
+      }
+      .na-section h2 {
+        flex-direction: column;
+        gap: 2px;
+      }
+    }
+
+    /* 打印 / 导出 A4 纯净北美衬线简历模式 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 13mm 15mm 14mm 15mm;
+      }
+      body {
+        background: #fff !important;
+        background-image: none !important;
+      }
+      .skip,
+      .db-header,
+      .db-issue,
+      .preface-card,
+      .cv-toolbar,
+      .db-footer {
+        display: none !important;
+      }
+      .shell {
+        max-width: none !important;
+        padding: 0 !important;
+      }
+      .na-sheet {
+        max-width: none !important;
+        padding: 0 !important;
+        background: #fff !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        font-size: 10pt !important;
+        line-height: 1.65 !important;
+      }
+      .na-sheet.is-compact {
+        font-size: 9pt !important;
+        line-height: 1.5 !important;
+      }
+    }
+  </style>
+  <script src="assets/resume-browsing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="shell">
+    <header class="db-header" aria-label="站点页首">
+      <a class="db-brand" href="index.html">
+        <strong>数字基地</strong>
+        <small>止一 · BOOE.XYZ</small>
+      </a>
+      <nav class="db-nav" aria-label="主导航">
+        <a href="gate.html" aria-current="page">认识我</a>
+        <a href="lab.html">实验室</a>
+        <a href="play.html">一起玩</a>
+        <a href="talk.html">来信</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="db-issue">
+        <span><a href="index.html">基地</a> / 认识我</span>
+        <span>折函已启 · 自白与履历档案</span>
+      </div>
+
+      <!-- 第一部分：保留数字基地人情味的自白序卡 -->
+      <section class="db-card preface-card" aria-labelledby="preface-title">
+        <div class="preface-prose">
+          <p class="db-kicker">01 / 数字自白</p>
+          <h1 id="preface-title">止一 · <em>白天营建，夜里折腾</em></h1>
+          <p>止一，30 岁，深圳。白天在大型租赁住房集团总部管工程供应链与全品类采购，从一线工程师一步步带起 12 人“采—成一体化”实线团队，年统筹 10–14 亿元采购盘子与数万间房源交付。</p>
+          <p>到了晚上则是另一个物种：折腾 AI Agent、Antigravity、OpenWrt 与本地持久化知识库，写写小游戏，做一些不一定有用但一定要亲手试试的数字实验。下面附的是按北美黑白衬线风（Monochrome Serif）整理的最新完整履历。</p>
+        </div>
+
+        <div class="preface-side">
+          <p class="preface-side__label">日常折腾标签</p>
+          <div class="hobby-chips">
+            <span class="paper-chip paper-chip--red">AI Agent</span>
+            <span class="paper-chip paper-chip--red">Antigravity</span>
+            <span class="paper-chip paper-chip--green">供应链治理</span>
+            <span class="paper-chip">OpenWrt</span>
+            <span class="paper-chip">Hermes</span>
+            <span class="paper-chip">剧本杀 / 桌游</span>
+            <span class="paper-chip">冥想</span>
+            <span class="paper-chip">独立小游戏</span>
+          </div>
+          <div class="preface-seal-row">
+            <span>想聊业务、交流 AI 或约局飞行棋？</span>
+            <a href="talk.html" style="color:var(--red);font-weight:700;">寄封私信 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二部分：北美黑白衬线风（Harvard / Jake Monochrome Serif）完整履历 -->
+      <div class="cv-toolbar" aria-label="履历视图切换">
+        <span class="cv-toolbar__title">CURRICULUM VITAE · NORTH AMERICAN MONOCHROME SERIF</span>
+        <div class="cv-toolbar__actions">
+          <button type="button" class="cv-mode-btn" id="btn-full" aria-pressed="true">标准详版（2 页口径）</button>
+          <button type="button" class="cv-mode-btn" id="btn-compact" aria-pressed="false">一页精简版</button>
+          <button type="button" class="cv-mode-btn cv-mode-btn--print" id="btn-print">打印 / 存为 A4 PDF ↗</button>
+        </div>
+      </div>
+
+      <article class="na-sheet" id="cv-sheet" aria-label="止一履历正文">
+        <header class="na-header">
+          <h2 class="na-name" style="border:0;display:block;padding:0;margin:0 0 6px;">止 一</h2>
+          <div class="na-target">工程交付与全品类采购管理 · 采—成一体化与数字化供应链治理</div>
+          <div class="na-meta">
+            深圳市<span class="na-sep">|</span>30岁 (1996.03)<span class="na-sep">|</span>10年大型集团实战经验<span class="na-sep">|</span><a href="talk.html">私密信箱联系（booe.xyz/talk）</a>
+            <br>华中农业大学 · 工程管理学学士 (2013.09 - 2017.06)
+          </div>
+        </header>
+
+        <section class="na-section">
+          <h2><span>核心优势</span><span class="en">Executive Summary</span></h2>
+          <ul>
+            <li><b>管理跨度与广谱间接采购视野：</b>10 年大型集团实战，由 3 人弱实权成长为直管 <strong class="metric">12 人</strong>“采—成一体化”实线团队；年统筹采购体量 <strong class="metric">10–14 亿元</strong>，兼具工程建造与运营服务、科技 IT、金融支付、科技人力外包、营销客服等综合间接品类治理视野。</li>
+            <li><b>源头控需与结构性成本拆解：</b>既懂一线施工与运营履约痛点，更懂集团成本与合规红线；擅长通过双“铁三角”前置控需、产品标准化封装及拆解供应商计价黑箱实现跨周期结构性降本，而非单点机械压价。</li>
+            <li><b>业务—科技桥接与流程极简化：</b>主导落地全事业部招采线上化（<strong class="metric">130+ 项</strong>控点）与自营 MRO 商城“泊物易采”，将一线零星采购由 <strong class="metric">8 个线下节点压至 2 个线上节点</strong>，并以 ABC 数据分层锁定核心 SKU 持续治理。</li>
+            <li><b>商业大局观与 AI 轻量提效习惯：</b>打破传统后台中台局限，具备面向外部资方的代建与供应链输出历练（累计超 <strong class="metric">2 亿元</strong>）；持续将 AI Agent 用于采购数据清洗、SKU 分层与知识库闭环，注重务实落地。</li>
+          </ul>
+        </section>
+
+        <section class="na-section">
+          <h2><span>核心工作经历</span><span class="en">Professional Experience</span></h2>
+
+          <div class="na-role">
+            <div class="na-role-top">
+              <span>万科泊寓（总部） · 工程管理部副总经理（分管供应链与采购）</span>
+              <span class="na-role-date">2024.01 – 至今</span>
+            </div>
+            <div class="na-role-sub">直管 12 人（本部采购 3 + 成本 3 + 大区采购 6）· 年采 10–14 亿 · 26H1 定标降本 11.3%</div>
+            <ul>
+              <li>
+                <b>组织收权与十亿级全品类统筹：</b>
+                <span class="v-full">直管 <strong class="metric">12 人</strong>团队（本部采购 3 人、成本 3 人、大区采购 6 人），推动大区采购考核权由虚线收拢为总部实线直管，落地“采—成一体化”与“总部—城市群—门店”三级管控；统筹工程采购 <strong class="metric">6–10 亿/年</strong>、运营采购约 <strong class="metric">4 亿/年</strong>及职能采购 <strong class="metric">7,000–8,000 万/年</strong>（覆盖科技 IT、金融支付、科技人力外包、营销、客服、审计等），2026 上半年采购专题会审议 133 项、定标 84 单（7,928 万元），实现统计降本 <strong class="metric">898 万元（降本率 11.3%）</strong>。</span>
+                <span class="v-brief">直管 <strong class="metric">12 人</strong>（本部采购 3 + 成本 3 + 大区采购 6），收拢大区考核权落地“采—成一体化”；年管全品类采购 <strong class="metric">10–14 亿元</strong>（含职能 <strong class="metric">7,000–8,000 万/年</strong>），2026H1 采决会定标 84 单实现统计降本 <strong class="metric">898 万元（11.3%）</strong>。</span>
+              </li>
+              <li>
+                <b>需求源头拦截与科技人力外包模式重构：</b>
+                <span class="v-full">推行前期“开发—采购/工程—产品”与后期“采购—运营—物业”双铁三角机制，前置锚定配置标准与成本红线，拦截超标与碎片化需求；针对科技研发条线传统“岗位打包外包”报价黑箱、中间加价不透明及人员归属感弱痛点，主导由 <strong class="metric">岗位外包向人力服务外包转型</strong>，显性分离人员实得薪酬与外包商管理服务费，压缩不透明利润空间，助力科技建立清晰的“岗位价值—薪酬”对齐机制并提升外包团队稳定性。</span>
+                <span class="v-brief">推行双“铁三角”前置控需拦截非标需求；攻坚科技条线间接采购，主导由岗位外包向 <strong class="metric">人力服务外包</strong>转型，显性分离透明化人员薪酬与管理费、压降黑箱加价，兼顾“价值—薪酬”对齐与团队稳定性。</span>
+              </li>
+              <li>
+                <b>全事业部招采线上化与自营 MRO 平台（泊物易采）：</b>
+                <span class="v-full">统筹内部科技与业务团队推进全事业部招采线上化，落地 <strong class="metric">130+ 项</strong>权责审批节点与工程/采购/成本分列审核防线；同步从 0 到 1 搭建千万级自营 MRO 商城“泊物易采”（2025 年订单实绩 <strong class="metric">1,753 万元</strong>，2026 年冲刺 <strong class="metric">3,000 万+</strong>），将一线零星采购由寻源比价报销等 <strong class="metric">8 个线下节点压减至 2 个线上节点</strong>（下单—签收）；围绕 4,181 个 SKU 建立 ABC 分层治理，锁定覆盖 80% 金额的 <strong class="metric">209 个核心 SKU</strong> 持续选品谈价（如 5 号碱性电池单价由 1.8 元谈至 1.3 元，降幅 <strong class="metric">28%</strong>）。</span>
+                <span class="v-brief">统筹内部科技落地招采线上化（<strong class="metric">130+ 控点</strong>）及自营 MRO 商城“泊物易采”（25 年实绩 <strong class="metric">1,753 万</strong>、26 年冲 <strong class="metric">3,000 万+</strong>），将零星采购由 <strong class="metric">8 节点压至 2 节点</strong>，以 ABC 分层锁定占 80% 金额的 <strong class="metric">209 个核心 SKU</strong> 谈价降本。</span>
+              </li>
+              <li>
+                <b>跨边界商业拓展与资方服务（对外增值）：</b>
+                <span class="v-full">依托供应链与工程整合能力面向外部资方承接代建及外部集采配套服务，累计拓展外部综合收入超 <strong class="metric">2 亿元</strong>，沉淀了兼顾甲乙方视角的复杂商务谈判与大客户服务能力。</span>
+                <span class="v-brief">面向外部资方承接代建及外部集采配套服务，累计拓展外部收入超 <strong class="metric">2 亿元</strong>，兼具甲乙方商业谈判视角。</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="na-role">
+            <div class="na-role-top">
+              <span>万科泊寓（总部） · 供应链负责人（工程物业部 B 角）</span>
+              <span class="na-role-date">2022.01 – 2023.12</span>
+            </div>
+            <div class="na-role-sub">直管本部采购 3 人（无大区考核权）· 靠机制破局推动年度降本 13%</div>
+            <ul>
+              <li>
+                <b>弱实权条件下的支出穿透与年度降本：</b>
+                <span class="v-full">直管本部采购 <strong class="metric">3 人</strong>（当时尚未具备大区采购考核权），通过搭建全业务线支出穿透模型、优化询比价策略与全国框架协议谈判，在无行政直管条件下牵引各区域落地执行，实现全事业部年度支出成本同比下降 <strong class="metric">13%</strong>。</span>
+                <span class="v-brief">直管本部 <strong class="metric">3 人</strong>（尚无大区考核权），靠支出穿透模型与全国框架协议谈判牵引跨区落地，推动年度支出同比降本 <strong class="metric">13%</strong>。</span>
+              </li>
+              <li>
+                <b>广谱品类寻源与采购决策机制建设：</b>
+                <span class="v-full">统筹运营六大品类（安保、保洁、维修物料、第三方维修、消防及电梯维保）及职能类（科技 IT、金融支付、人力外包、营销、客服、财务审计）寻源与季度 SLA 考核；搭建全国供应商地图、“采购决策会”与极简 SOP，精简非强制审批链路，以轻量机制守住风控底线。</span>
+                <span class="v-brief">统筹运营六大品类及职能类（IT、支付、人力外包、营销、客服）招采，搭建全国供应商地图、“采购决策会”与精简 SOP。</span>
+              </li>
+              <li>
+                <b>产品标准化封装与外部品类输出：</b>
+                <span class="v-full">创立公寓产品研发实验室，牵头主力产品线选材标准化与供应链封装，从产品源头收敛非标采购需求；同步探索外部品类服务输出，当年实现外部增收 <strong class="metric">1,500 万元</strong>。</span>
+                <span class="v-brief">牵头主力产品线选材标准化与供应链封装收敛非标需求；对外开展品类服务输出，当年增收 <strong class="metric">1,500 万元</strong>。</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="na-role">
+            <div class="na-role-top">
+              <span>万科泊寓（总部） · 建造统筹岗</span>
+              <span class="na-role-date">2020.01 – 2021.12</span>
+            </div>
+            <div class="na-role-sub">0 到 1 组建全国筹建中枢 · 精细管控全年 4 万间交付</div>
+            <ul>
+              <li>
+                <b>从 0 到 1 搭建全国筹建中枢与三级管控：</b>
+                <span class="v-full">从 0 到 1 组建总部筹建统筹团队，梳理百余项跨部门项目流转节点，重构并落地“集团总部—城市群—一线项目”三级管控体系，推动业务向全国规模化协同运作升级。</span>
+                <span class="v-brief">从 0 到 1 组建全国筹建中枢团队，梳理百余项流转节点并落地三级管控体系；搭建全景计划看板，精细管控全年 <strong class="metric">4 万间</strong>物料与开业交付。</span>
+              </li>
+              <li class="v-full">
+                <b>全景计划看板与标准工期交付管控：</b>主导搭建项目全景计划管理看板与标准筹开节点体系，精细化管控全年 <strong class="metric">4 万间</strong>规模的物料进场与开业交付，建立前置进度预警机制，显著降低延期与返工风险。
+              </li>
+            </ul>
+          </div>
+
+          <div class="na-role">
+            <div class="na-role-top">
+              <span>武汉万科 · 工程师 / 泊寓项目经理</span>
+              <span class="na-role-date">2017.01 – 2019.12</span>
+            </div>
+            <div class="na-role-sub">多项目一线交付实操 · 万科 ICP 数字化工程平台区域上线</div>
+            <ul>
+              <li>
+                <b>一线全周期交付与数字化工程平台落地：</b>
+                <span class="v-full">独立担任多个大型租赁社区项目经理，全周期把控施工、物料验收、安全合规与交付运营，深谙一线业务真实执行痛点；统筹万科 ICP 数字化工程管理平台在武汉区域落地，实现进度、合同台账与成本数据透明管控。</span>
+                <span class="v-brief">担任多个项目经理全周期把控现场履约与验收，并统筹万科 ICP 数字化工程管理平台在武汉区域上线，打通进度、合同与成本台账。</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="na-section">
+          <h2><span>AI 个人自探索与工作提效实践</span><span class="en">Personal AI Exploration &amp; Practice</span></h2>
+          <ul>
+            <li>
+              <b>个人 AI 工具深度实践与知识沉淀：</b>
+              <span class="v-full">长期高频使用主流大模型与 Agent 自动化工具（ChatGPT / Codex、Antigravity 及自部署 Hermes 工作流等），搭建了本地持久化工作知识库（沉淀十余个项目档案、状态台账、证据溯源与每周复盘闭环）；在零专业开发背景条件下借助 AI 从 0 到 1 搭建上线个人网站（数字基地 <code>booe.xyz</code>）及开源求职雷达技能（<code>job-radar</code>），具备极强的工具迁移与业务轻量落地习惯。</span>
+              <span class="v-brief">高频使用主流大模型与 Agent 工具（ChatGPT / Codex、Antigravity、自部署 Hermes），独立搭建本地持久化工作知识库、个人网站（<code>booe.xyz</code>）及开源技能（<code>job-radar</code>）。</span>
+            </li>
+            <li>
+              <b>工作应用案例（4,181 个 SKU 的 ABC 分层与需求收口）：</b>针对“泊物易采”平台 4,181 个 SKU 杂乱、门店申购分散问题，用 AI 辅助清洗交叉核对历史明细，按采购金额与去重频次做 ABC 分层试算，快速圈定占 80% 金额的 <strong class="metric">209 个核心治理池</strong>（A 类 159 + B 类 50），理清高频刚需与长尾冗余，直接支撑团队排定双周分批治理顺序并从源头收口非标需求。
+            </li>
+          </ul>
+        </section>
+
+        <section class="na-section">
+          <h2><span>荣誉与认可</span><span class="en">Honors &amp; Recognition</span></h2>
+          <ul>
+            <li><b>核心人才培养与管理荣誉：</b>万科《千亿计划》核心学员；2020 年集团金奖、2023 年团队神秘大奖、2024 年事业部优秀讲师、2025 年集团专业团队金奖。</li>
+            <li><b>重大资本化与组织支持：</b>核心参与保租房公募 REITs 底层资产运营与合规采购支撑，多次代表供应链条线向集团及资方完成体系化专题汇报。</li>
+          </ul>
+        </section>
+      </article>
+    </main>
+
+    <footer class="db-footer" aria-label="站点页脚">
+      <div class="db-footer__links">
+        <a href="index.html">← 回基地</a>
+        <a href="lab.html">实验室</a>
+        <a href="play.html">一起玩</a>
+        <a href="talk.html">来信</a>
+      </div>
+      <span class="db-footer__motto">止一 / BOOE.XYZ</span>
+      <a href="#">回到页首 ↑</a>
+    </footer>
   </div>
 
-  <div class="foot fade">
-    <div class="f1"></div><div class="f2"></div>
-    <div class="row">
-      <span><a href="index.html">← 回基地</a> · <a href="lab.html">实验室</a> · <a href="play.html">一起玩</a> · <a href="talk.html">来信</a></span>
-      <span class="r">止一数字基地 · 内部刊物 免费交流</span>
-    </div>
-  </div>
+  <script>
+    (function () {
+      var sheet = document.getElementById('cv-sheet');
+      var btnFull = document.getElementById('btn-full');
+      var btnCompact = document.getElementById('btn-compact');
+      var btnPrint = document.getElementById('btn-print');
 
-</div>
+      btnFull.addEventListener('click', function () {
+        sheet.classList.remove('is-compact');
+        btnFull.setAttribute('aria-pressed', 'true');
+        btnCompact.setAttribute('aria-pressed', 'false');
+      });
 
-<script>
-  var els = document.querySelectorAll('.fade');
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, {threshold:0.06});
-  els.forEach(function(el){ io.observe(el); });
-</script>
+      btnCompact.addEventListener('click', function () {
+        sheet.classList.add('is-compact');
+        btnFull.setAttribute('aria-pressed', 'false');
+        btnCompact.setAttribute('aria-pressed', 'true');
+      });
+
+      btnPrint.addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
 </body>
 </html>
