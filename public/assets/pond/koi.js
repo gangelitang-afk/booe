@@ -17,21 +17,21 @@ export function shoal(w, h) {
   const positions = tall
     ? [
         [0.589, 0.485, -1.09, 1, 0],
-        [0.314, 0.475, -1.66, 0.81, 1],
+        [0.272, 0.555, -1.28, 0.81, 1],
         [0.45, 0.72, 2.83, 0.73, 2],
-        [0.805, 0.642, 1.74, 0.58, 0],
+        [0.78, 0.665, 1.74, 0.58, 0],
         [0.46, 0.37, -0.52, 0.44, 3],
         [0.69, 0.223, 2.64, 0.5, 4],
       ]
     : [
         [0.55, 0.46, -0.58, 1, 0],
-        [0.461, 0.342, -1.16, 0.76, 1],
+        [0.413, 0.235, -0.32, 0.76, 1],
         [0.59, 0.65, 2.79, 0.83, 2],
         [0.719, 0.486, 1.21, 0.54, 0],
         [0.31, 0.6, 2.31, 0.52, 3],
         [0.64, 0.235, 0.28, 0.55, 4],
         [0.357, 0.735, -0.47, 0.43, 1],
-        [0.26, 0.68, 2.29, 0.37, 0],
+        [0.215, 0.645, 2.29, 0.37, 0],
       ];
   const unit = min(w * 0.227, h * 0.358) * (tall ? min(1.76, h / w) : 1);
   return positions.map(([x, y, a, s, p], i) => {
@@ -69,6 +69,15 @@ export function shoal(w, h) {
   });
 }
 
+// Only the two closest fish pursue a grain. The rest keep cruising past the meal.
+function follows(f, fish, t) {
+  const distance = other => hypot(t.x - other.x, t.y - other.y);
+  const own = distance(f);
+  let closer = 0;
+  for (const other of fish) if (distance(other) < own && ++closer === 2) return false;
+  return true;
+}
+
 export function swim(f, fish, w, h, dt, time, food, lure) {
   const { x, y, a, len, offset } = f;
   const scale = min(w, h);
@@ -83,6 +92,9 @@ export function swim(f, fish, w, h, dt, time, food, lure) {
       target = grain;
     }
   }
+  if (target && !follows(f, fish, target)) target = null;
+  if (lure && !follows(f, fish, lure)) lure = null;
+  f.jaw = max(0, f.jaw - dt * 3);
   if (target || lure) {
     const t = target || lure;
     const dist = hypot(t.x - x, t.y - y);
@@ -107,7 +119,7 @@ export function swim(f, fish, w, h, dt, time, food, lure) {
     dy = sin(direction);
   for (const other of fish) {
     if (other === f) continue;
-    const gap = 0.165 * (len + other.len);
+    const gap = 0.19 * (len + other.len);
     const d = hypot(x - other.x, y - other.y);
     if (d < gap && d > 0) {
       const strength = (1 - d / gap) * (target ? 0.95 : 1.95);
@@ -135,7 +147,8 @@ export function swim(f, fish, w, h, dt, time, food, lure) {
   f.x += cos(f.a) * dt * f.speed;
   f.y += sin(f.a) * dt * f.speed;
   f.phase += dt * (2.1 + min(5, (f.speed / len) * 6));
-  f.jaw = max(0, f.jaw - dt * 3);
+  f.x = max(0, min(w, f.x));
+  f.y = max(0, min(h, f.y));
 }
 
 export function paintFish(c, f) {

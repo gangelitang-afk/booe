@@ -81,15 +81,28 @@ function resize() {
   const width = water.clientWidth,
     height = water.clientHeight;
   if (!width || !height) return;
-  const ratio = min(devicePixelRatio, 2, 2400 / max(width, height));
+  // Budget backing-store pixels across three layers, including 3x phones.
+  const ratio = min(devicePixelRatio, 4096 / max(width, height), Math.sqrt(5000000 / (width * height)));
   if (w === width && h === height && scale === ratio) return;
+  const oldW = w, oldH = h;
   w = width;
   h = height;
   scale = ratio;
-  fish = shoal(w, h);
-  lure = keyPoint = pointer = null;
-  food = [];
-  ripples = [];
+  if (!fish || (oldW < oldH * 0.95) !== (w < h * 0.95)) {
+    fish = shoal(w, h);
+    lure = keyPoint = pointer = null;
+    food = [];
+    ripples = [];
+  } else if (oldW !== w || oldH !== h) {
+    // Preserve the scene when the browser chrome or software keyboard moves.
+    const layout = shoal(w, h);
+    fish.forEach((f, i) => { f.len = layout[i].len; });
+    for (const item of [...fish, ...food, ...ripples, lure, keyPoint, pointer]) {
+      if (!item) continue;
+      item.x *= w / oldW;
+      item.y *= h / oldH;
+    }
+  }
   surface(water, ratio);
   bank(surface(shore, ratio), w, h, season, surface(plants, ratio));
   paint(water.getContext('2d'));
@@ -153,7 +166,7 @@ document.addEventListener('keydown', (e) => {
 
 // A short rising water bubble. No sound or AudioContext until explicitly enabled.
 function plop() {
-  if (!audio || $('sound').getAttribute('aria-pressed') !== 'true') return;
+  if (audio?.state !== "running" || $('sound').getAttribute('aria-pressed') !== 'true') return;
   const t = audio.currentTime;
   const o = audio.createOscillator(),
     g = audio.createGain();
@@ -163,20 +176,36 @@ function plop() {
   g.gain.linearRampToValueAtTime(0.085, t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
   o.connect(g).connect(audio.destination);
+  o.onended = () => { o.disconnect(); g.disconnect(); };
   o.start(t);
   o.stop(t + 0.17);
 }
 $('sound').onclick = async () => {
-  const on = $('sound').getAttribute('aria-pressed') === 'true';
+  const button = $('sound');
+  const on = button.getAttribute('aria-pressed') === 'true';
+  button.disabled = true;
   try {
-    audio ||= new AudioContext();
-    if (!on) await audio.resume();
-    $('sound').setAttribute('aria-pressed', !on);
-    plop();
+    if (on) {
+      await audio?.suspend();
+    } else {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      await audio.resume();
+      if (audio?.state !== 'running') throw Error();
+    }
+    button.setAttribute('aria-pressed', !on);
+    if (!on) plop();
   } catch {
+    releaseAudio();
     hint.textContent = '当前浏览器无法播放水声';
+  } finally {
+    button.disabled = false;
   }
 };
+function releaseAudio() {
+  $('sound').setAttribute('aria-pressed', false);
+  audio?.close().catch(() => {});
+  audio = null;
+}
 
 function ripple({ x, y }, size) {
   ripples.push({ x, y, size, start: time });
@@ -214,8 +243,8 @@ water.onpointermove = (e) => {
 water.onpointerup = (e) => {
   if (pointer?.id === e.pointerId && !pointer.drag) feed(pointer);
 };
-water.onlostpointercapture = () => {
-  pointer = null;
+water.onpointercancel = water.onlostpointercapture = (e) => {
+  if (pointer?.id === e.pointerId) pointer = null;
 };
 water.onkeydown = (e) => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(e.key)) return;
@@ -236,6 +265,8 @@ water.onblur = () => {
 };
 
 // Prepare the print once. Changing the seal never advances the scene.
+const fibre = new Image();
+fibre.src = getComputedStyle(document.documentElement).getPropertyValue('--db-fibre').trim().slice(5, -2);
 const plate = document.createElement('canvas');
 const paper = document.createElement('canvas');
 let stamp,
@@ -248,25 +279,35 @@ function makePlate() {
   bank(c, w, h, season, surface(foreground, ratio));
   paint(c, true);
   c.drawImage(foreground, 0, 0, w, h);
+  if (fibre.naturalWidth) {
+    c.save();
+    c.globalAlpha = 0.74;
+    c.globalCompositeOperation = 'multiply';
+    c.fillStyle = c.createPattern(fibre, 'repeat');
+    c.fillRect(0, 0, w, h);
+    c.restore();
+  }
   foreground.width = foreground.height = 0;
-  const title = document.querySelector('.inscription span').getBoundingClientRect();
-  const verse = $('verse').getBoundingClientRect();
+  const title = document.querySelector('.inscription span');
+  const verse = $('verse');
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.shadowColor = '#fff9eb';
   c.shadowBlur = ratio * 4;
-  function column(text, box, face, color) {
+  function column(text, element, face, color) {
+    const box = element.getBoundingClientRect();
     const step = box.height / text.length;
     c.fillStyle = color;
-    c.font = box.width + 'px ' + face;
+    c.font = parseFloat(getComputedStyle(element).fontSize) + 'px ' + face;
     [...text].forEach((ch, i) => c.fillText(ch, box.left + box.width / 2, box.top + step * (i + 0.5)));
   }
   column('一池游鱼', title, '"Ma Shan Zheng",serif', '#24221c');
   column(seasons[season][1], verse, '"Noto Serif SC",SimSun,serif', '#31473d');
+  const box = verse.getBoundingClientRect();
   stamp = {
-    x: (verse.left + verse.width / 2) * ratio,
-    y: (verse.bottom + 14) * ratio,
-    size: title.width * 0.67 * ratio,
+    x: (box.left + box.width / 2) * ratio,
+    y: (box.bottom + 14) * ratio,
+    size: title.getBoundingClientRect().width * 0.75 * ratio,
   };
   paper.width = plate.width;
   paper.height = plate.height;
@@ -309,14 +350,15 @@ function proof() {
   });
 }
 $('seal').onclick = () => {
+  if (dialog.open || !w) return;
   dialog.showModal();
   playback();
   makePlate();
   proof();
   if (document.fonts.status === 'loading') {
-    const current = edition;
+    const current = stamp;
     document.fonts.ready.then(() => {
-      if (current === edition && dialog.open) {
+      if (current === stamp && dialog.open) {
         makePlate();
         proof();
       }
@@ -341,16 +383,39 @@ $('name').oninput = () => {
     });
 };
 dialog.onclose = () => {
+  if (dialog.open) return;
   edition++;
   if (url) URL.revokeObjectURL(url);
   url = null;
   $('print').removeAttribute('src');
   $('save').removeAttribute('href');
+  stamp = null;
   paper.width = paper.height = plate.width = plate.height = 0;
   playback();
 };
 
 changeSeason(season);
 resize();
-new ResizeObserver(resize).observe(water);
+const observer = new ResizeObserver(resize);
+observer.observe(water);
+let density;
+function trackDensity() {
+  density = matchMedia('(resolution: ' + devicePixelRatio + 'dppx)');
+  density.addEventListener('change', trackDensity, { once: true });
+  resize();
+}
+trackDensity();
+window.addEventListener('pagehide', (event) => {
+  cancelAnimationFrame(frame);
+  releaseAudio();
+  if (event.persisted) return;
+  observer.disconnect();
+  density.removeEventListener('change', trackDensity);
+  document.removeEventListener('visibilitychange', playback);
+  reduce.onchange = null;
+  edition++;
+  if (url) URL.revokeObjectURL(url);
+  paper.width = plate.width = 0;
+});
+window.addEventListener('pageshow', playback);
 playback();

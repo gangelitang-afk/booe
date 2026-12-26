@@ -8,13 +8,16 @@ import { shoal, swim } from '../public/assets/pond/koi.js';
 function checkFish(w, h) {
   const fish = shoal(w, h);
   const food = Array.from({ length: 6 }, (_, i) => ({ x: w / 2 + i, y: h / 2 + i }));
+  let bites = 0;
   for (let step = 0; step < 1800; step++) {
     for (const f of fish) {
       swim(f, fish, w, h, 1 / 30, step / 30, food, null);
+      if (f.jaw === 1) bites++;
       assert.ok(f.x >= 0 && f.x <= w && f.y >= 0 && f.y <= h, 'fish stays in the pond');
     }
     if (step === 180) assert.equal(food.length, 0, 'all six grains eaten within six seconds');
   }
+  assert.equal(bites, 6, 'one ripple per bite');
 }
 
 const server = preview();
@@ -26,6 +29,7 @@ const errors = [];
 async function open(url, width, height) {
   const page = await browser.newPage({
     viewport: { width, height },
+    deviceScaleFactor: width === 390 ? 3 : 1,
     hasTouch: width < 600,
     isMobile: width < 600,
     reducedMotion: 'reduce',
@@ -60,6 +64,14 @@ async function checkPond(width, height) {
   const picture = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
   const scene = () => picture('#water');
   assert.equal(await page.getAttribute('#pause', 'aria-pressed'), 'true');
+  assert.equal(await page.locator('#water').evaluate(el => el.width), width * (width === 390 ? 3 : 1));
+  assert.ok(await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll('header, .seasons, #hide, .inscription, .hint')]
+      .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+    return boxes.every((a, i) => a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
+      boxes.slice(i + 1).every(b => a.right <= b.left || b.right <= a.left ||
+        a.bottom <= b.top || b.bottom <= a.top));
+  }), 'visible tools and title fit without collisions');
   const first = await scene();
   const plants = new Set();
   for (const i of [0, 1, 2, 3]) {
@@ -82,7 +94,8 @@ async function checkPond(width, height) {
   assert.ok(still !== beforeFeed, 'canvas changed');
   const pellets = await page.evaluate(() => {
     const c = document.querySelector('#water').getContext('2d');
-    const pixels = c.getImageData(innerWidth / 2 - 25, innerHeight / 2 - 25, 50, 50).data;
+    const { width, height } = c.canvas;
+    const pixels = c.getImageData(width / 2 - 70, height / 2 - 70, 140, 140).data;
     return pixels.some((v, i) => i % 4 === 0 && v === 141 && pixels[i + 1] === 68 && pixels[i + 2] === 30);
   });
   assert.ok(pellets, 'tap actually dropped feed');
@@ -118,6 +131,7 @@ async function checkPond(width, height) {
   await page.click('#sound');
   assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
   await page.click('#sound');
+  await page.waitForSelector('#sound[aria-pressed=false]:enabled');
   await page.goto(base + '/index.html?mode=editorial');
   assert.equal(await page.getAttribute('#resume-browsing', 'href'), 'pond.html');
   await page.close();
