@@ -21,10 +21,13 @@
     .projects > .pond {
       grid-column: 1 / -1;
       justify-content: center;
-      min-height: clamp(210px, 21vw, 275px);
+      --cover-height: clamp(210px, 21vw, 275px);
+      --art-height: calc(1.2 * var(--cover-height));
+      min-height: var(--cover-height);
       padding-left: 4%;
-      background: linear-gradient(90deg, #f7f2e7 24%, transparent 56%),
-                  url("assets/pond/cover.webp") right 48% / 76% auto no-repeat, var(--paper-card);
+      background: linear-gradient(90deg, var(--paper-card) calc(100% - 1.8 * var(--art-height)),
+                                  transparent calc(100% - 1.4 * var(--art-height))),
+                  url("assets/pond/cover.webp") right center / auto var(--art-height) no-repeat, var(--paper-card);
     }
     @media (max-width: 760px) {
       .projects > .pond {
