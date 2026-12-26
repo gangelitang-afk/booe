@@ -1,12 +1,14 @@
-import { inscription } from './inscription.js';
+import { collection } from './collection.js';
 import { breeze } from './sound.js';
 import { createScene } from './scene.js';
 const $ = (q) => document.querySelector(q);
-const canvas = $('canvas'),
+const canvas = $('#scroll'),
   ui = $('main');
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const state = {
   time: 0,
+  tower: [0, 0],
+  chime: -1,
   drift: 0,
   wind: 0.36,
   orb: [0, 0],
@@ -92,6 +94,7 @@ function soundLevel() {
 }
 async function switchSound() {
   const button = $('#sound');
+  if (button.disabled) return;
   button.disabled = true;
   clearTimeout(suspendTimer);
   try {
@@ -102,7 +105,7 @@ async function switchSound() {
     pressed(button, enabled);
     soundLevel();
     if (enabled) audio.ring(0, 483);
-    else suspendTimer = setTimeout(() => audio?.suspend(), 1000);
+    else suspendTimer = setTimeout(() => audio?.suspend().catch(() => {}), 1000);
   } catch {
     announce('浏览器未能开启声景');
   } finally {
@@ -152,19 +155,36 @@ function inSun(x, y) {
     state.orb[1];
   return Math.hypot(dx, dy) < 0.11 - state.portrait * 0.03;
 }
+// The near mountain, its lamps and the hit target share this anchor.
+function inTower(x, y) {
+  const [w, h] = state.viewport;
+  const zoom = state.eye[2];
+  const dx = (x / innerWidth - .5) * w / zoom - state.tower[0];
+  const dy = (y / innerHeight - .5) * h / zoom + .5 - state.tower[1];
+  const slop = 9 * h / innerHeight / zoom;
+  return dy > -.11 - slop && dy < .004 + slop && Math.abs(dx) < .041 + dy * .21 + slop;
+}
+function awaken(x) {
+  // A single envelope replaces any previous flourish. A still scroll gets one lit pose.
+  if (state.chime >= 0 && state.chime < 1.5) return;
+  state.chime = paused || motion.matches ? 1.85 : 0;
+  if (enabled) audio?.towerBell(2 * x / innerWidth - 1);
+  invalidate();
+}
 canvas.onpointerdown = (e) => {
   if (!scene || e.button !== 0 || contacts.size >= 2) return;
   canvas.setPointerCapture(e.pointerId);
   contacts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
   velocity.fill(0);
   dragging = contacts.size > 1;
-  lighting = !dragging && inSun(e.clientX, e.clientY);
+  lighting = !dragging && !inTower(e.clientX, e.clientY) && inSun(e.clientX, e.clientY);
   if (dragging) pinch = distance();
 };
 canvas.onpointermove = (e) => {
   const prev = contacts.get(e.pointerId);
   if (!prev) {
-    canvas.style.cursor = inSun(e.clientX, e.clientY) ? 'move' : '';
+    if (scene) canvas.style.cursor = inTower(e.clientX, e.clientY) ? 'pointer' :
+      inSun(e.clientX, e.clientY) ? 'move' : '';
     return;
   }
   const dx = e.clientX - prev.x,
@@ -198,6 +218,7 @@ canvas.onpointerup = (e) => {
   contacts.delete(e.pointerId);
   if (!dragging) {
     if (ui.inert) immerse(false);
+    else if (inTower(e.clientX, e.clientY)) awaken(e.clientX);
     else strike(e.clientX, e.clientY);
   }
   if (e.timeStamp - contact.t > 85) velocity.fill(0);
@@ -222,20 +243,28 @@ function recenter() {
   velocity.fill(0);
   invalidate();
 }
-canvas.ondblclick = recenter;
+canvas.ondblclick = (e) => {
+  if (!inTower(e.clientX, e.clientY)) recenter();
+};
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!scene || collect.dialog.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+      e.target.matches('input:not([type=range]),textarea,[contenteditable]')) return;
+  const key = e.key.toLowerCase();
+  if (['1','2','3','h','m','s',' '].includes(key)) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (key === 's') collect.open();
+    else if (key === 'm') switchSound();
+    else if (key === 'h') immerse(!ui.inert);
+    else if (key === ' ') freeze(!paused);
+    else select(Number(key) - 1);
+    return;
+  }
   if (e.key === 'Escape' && ui.inert) {
     e.preventDefault();
     immerse(false);
   }
-  if (e.key.toLowerCase() === 'h') immerse(!ui.inert);
-  if (e.target.matches('button,input,a')) return;
-  if (e.repeat && (e.key === ' ' || e.key === 'Enter')) return;
-  if (e.key === ' ') {
-    e.preventDefault();
-    freeze(!paused);
-  }
+  if (e.target.matches('button,input,a') || (e.repeat && e.key === 'Enter')) return;
   if (e.key === 'ArrowLeft') pan(-0.07, 0);
   if (e.key === 'ArrowRight') pan(0.07, 0);
   if (e.key === 'ArrowUp') pan(0, -0.05);
@@ -257,6 +286,8 @@ function resize() {
 }
 // A still frame can use the full pixel budget even after a slow animation.
 function paint() {
+  state.tower[0] = .304 - state.portrait * .17 - state.eye[0] * .74;
+  state.tower[1] = .37 - state.eye[1] * .74;
   if (paused) scene.draw(state, Math.round(innerWidth * scale), Math.round(innerHeight * scale), 1);
   else scene.draw(state, width, height, quality);
 }
@@ -268,6 +299,10 @@ function tick(now) {
   last = now;
   if (!paused) {
     state.time += dt;
+    if (state.chime >= 0) {
+      state.chime += dt;
+      if (state.chime >= 6) state.chime = -1;
+    }
     state.drift += dt * (0.24 + state.wind * 2.3);
     // Re-evaluate in batches so occasional slow frames don't resize the canvas.
     if (ms > 0 && ms < 1500) {
@@ -290,7 +325,7 @@ function tick(now) {
       }
     }
   }
-  if (!contacts.size && Math.hypot(...velocity) > 0.002) {
+  if (!motion.matches && !contacts.size && Math.hypot(...velocity) > 0.002) {
     pan(velocity[0] * dt, velocity[1] * dt);
     velocity[0] *= Math.exp(-dt * 7);
     velocity[1] *= Math.exp(-dt * 7);
@@ -300,7 +335,7 @@ function tick(now) {
     function approach(a, b, speed) {
       if (Math.abs(a - b) < 0.0001) return b;
       invalidate();
-      return a + (b - a) * (1 - Math.exp(-dt * speed));
+      return motion.matches ? b : a + (b - a) * (1 - Math.exp(-dt * speed));
     }
     for (let i = 0; i < 3; i++) {
       state.eye[i] = approach(state.eye[i], target[i], contacts.size ? 23 : 10);
@@ -322,51 +357,28 @@ function tick(now) {
   }
   if (!paused || dirty) schedule();
 }
-async function print() {
-  if (!scene) return;
-  const button = $('#print');
-  button.disabled = true;
-  announce('正在收卷…', 0);
-  await document.fonts.ready;
-  if (!scene) {
-    button.disabled = false;
-    return;
-  }
-  const scale = 3840 / Math.max(innerWidth, innerHeight);
-  const w = Math.round(innerWidth * scale),
-    h = Math.round(innerHeight * scale);
-  const name = '云阙 · ' + hours[chapter].textContent.trim() + ' · ' + Date.now() + '.png';
+const collect = collection(async (width, height, mark) => {
+  if (!active || !scene) throw Error('Scene unavailable');
+  const id = generation;
+  const title = hours[chapter].textContent.trim();
+  let png;
   try {
-    scene.draw(state, w, h, 2, inscription(w, h));
-    canvas.toBlob((blob) => {
-      button.disabled = false;
-      if (!active) return;
-      if (!blob) {
-        announce('收卷未完成，请重试');
-        return;
-      }
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      announce('已收卷  ·  ' + w + ' × ' + h);
-    }, 'image/png');
-  } catch {
-    button.disabled = false;
-    announce('收卷未完成，请重试');
+    scene.draw(state, width, height, 2, mark);
+    png = new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   } finally {
-    if (scene) paint();
+    paint();
     last = 0;
   }
-}
-$('#print').onclick = print;
+  const blob = await png;
+  return { blob: id === generation ? blob : null, title };
+}, announce);
+$('#print').onclick = () => { if (scene) collect.open(); };
 addEventListener('resize', resize);
 motion.addEventListener('change', () => freeze(motion.matches));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stop();
   else invalidate();
-  if (enabled && audio) document.hidden ? audio.suspend() : audio.resume();
+  if (enabled && audio) (document.hidden ? audio.suspend() : audio.resume()).catch(() => {});
 });
 function release() {
   generation++;
@@ -380,9 +392,9 @@ addEventListener('pagehide', (e) => {
   release();
   clearTimeout(suspendTimer);
   clearTimeout(toastTimer);
-  if (e.persisted) audio?.suspend();
+  if (e.persisted) audio?.suspend().catch(() => {});
   else {
-    audio?.close();
+    audio?.close().catch(() => {});
     audio = null;
     enabled = false;
   }
@@ -390,7 +402,7 @@ addEventListener('pagehide', (e) => {
 addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   active = true;
-  if (enabled) audio?.resume();
+  if (enabled) audio?.resume().catch(() => {});
   start();
 });
 canvas.addEventListener('webglcontextlost', (e) => {
@@ -413,8 +425,11 @@ async function start() {
   } catch (error) {
     if (id !== generation) return;
     release();
-    console.error(error);
-    announce('此设备无法运行 WebGL 2，展示静态画卷', 0);
+    console.warn(error);
+    document.body.classList.add('static');
+    canvas.tabIndex = -1;
+    canvas.setAttribute('aria-label', '云阙静态画卷');
+    announce('WebGL 2 不可用，当前为静态画卷', 0);
     document.querySelectorAll('button,input').forEach((b) => (b.disabled = true));
   }
 }

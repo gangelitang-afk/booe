@@ -10,21 +10,21 @@
 }
 body,
 main,
-canvas {
+#scroll {
   position: fixed;
   inset: 0;
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
 }
-canvas {
+#scroll {
   width: 100%;
   height: 100%;
   touch-action: none;
   cursor: grab;
   background: center/cover url(cover.webp);
 }
-canvas:active {
+#scroll:active {
   cursor: grabbing;
 }
 main {
@@ -198,7 +198,7 @@ i {
   background: currentColor;
   transform: translateX(-2px) rotate(45deg);
 }
-input {
+#wind {
   appearance: none;
   height: 38px;
   width: 110px;
@@ -206,7 +206,7 @@ input {
   background: linear-gradient(to right, var(--gold) var(--level, 36%), #fff6df60 0) center/100% 1px
     no-repeat;
 }
-input::-webkit-slider-thumb {
+#wind::-webkit-slider-thumb {
   appearance: none;
   background: var(--gold);
   width: 10px;
@@ -214,7 +214,7 @@ input::-webkit-slider-thumb {
   border-radius: 100%;
   box-shadow: 0 0 10px #ffd99180;
 }
-input::-moz-range-thumb {
+#wind::-moz-range-thumb {
   background: var(--gold);
   border: 0;
   width: 10px;
@@ -275,7 +275,7 @@ output:empty {
   .control {
     gap: 8px;
   }
-  input {
+  #wind {
     width: 78px;
   }
   #hours {
@@ -345,7 +345,7 @@ output:empty {
   main {
     background: linear-gradient(#03141e73, transparent 18%, transparent 72%, #020e1dd6);
   }
-  input {
+  #wind {
     width: 130px;
   }
 }
@@ -396,7 +396,7 @@ output:empty {
   nav button, #print { justify-content: center; width: 42px; padding: 0; }
   nav, #hours, .control { gap: 6px; }
   #hours button { min-width: 40px; }
-  input { width: clamp(44px, 13vw, 70px); }
+  #wind { width: clamp(44px, 13vw, 70px); }
   #pause { margin-left: 0; }
 }
 @media (max-height: 480px) {
@@ -406,4 +406,143 @@ output:empty {
 }
 @media (prefers-reduced-motion: reduce) {
   main, button, a { transition: none; }
+}
+
+/* The small paper proof uses the same seal die as the exported scroll. */
+#collect {
+  width: min(402px, 100% - 36px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid #efd1956b;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #46382ff5, #221e1bf7 70%);
+  color: #fff4d8;
+  box-shadow: 0 18px 70px #100b0870;
+  backdrop-filter: blur(18px);
+  overscroll-behavior: contain;
+}
+#collect::backdrop { background: #09141973; }
+#paper {
+  position: relative;
+  padding: 30px clamp(22px, 6vw, 34px) 32px;
+  font-size: 15px;
+  letter-spacing: .1em;
+}
+#close {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 44px;
+  justify-content: center;
+  outline-offset: -5px;
+}
+#collect-title {
+  margin: 0;
+  text-align: center;
+  font: 36px/1.25 'Ma Shan Zheng', serif;
+  letter-spacing: .12em;
+  padding-left: .12em;
+}
+#dimensions {
+  text-align: center;
+  margin: 8px 0 24px;
+  font-size: 13px;
+  color: #efd195;
+}
+.choices, .cut { display: flex; }
+.choices {
+  border: 1px solid #efd19550;
+  border-radius: 5px;
+}
+#paper label { cursor: pointer; }
+.choices label, .cut label {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.choices input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+.choices label:has(:checked) {
+  color: var(--gold);
+  background: #efd1951c;
+  box-shadow: 0 0 0 1px #efd195b3;
+  border-radius: 4px;
+}
+.choices label:has(:focus-visible) { outline: 2px solid currentColor; }
+#signing { margin: 26px 0 0; padding: 0; border: 0; min-width: 0; }
+.signature {
+  display: grid;
+  grid-template-columns: 1fr 32%;
+  grid-template-rows: auto 49px 44px;
+  gap: 5px 8%;
+  align-items: center;
+}
+.signature small { color: #e2d1bccc; margin-left: 6px; }
+#seal {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border-bottom: 1px solid #efd19565;
+  font-size: 21px;
+  cursor: text;
+}
+#seal:focus { outline: none; border-color: var(--gold); }
+.cut { gap: 8px; }
+.cut label { justify-content: flex-start; }
+.cut input {
+  appearance: none;
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #efd19599;
+  border-radius: 50%;
+}
+.cut input:checked {
+  background: radial-gradient(circle, var(--gold) 42%, transparent 48%);
+  border-color: var(--gold);
+}
+.proof {
+  grid-area: 1 / 2 / 4 / 3;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: linear-gradient(115deg, #fff4d8, #e8cea2);
+  outline: 1px solid #98603154;
+  outline-offset: -5px;
+  border-radius: 2px;
+}
+#preview { max-height: 92px; width: 75%; object-fit: contain; }
+#save {
+  width: 100%;
+  margin-top: 25px;
+  min-height: 48px;
+  border-radius: 5px;
+  background: #f6d89c;
+  color: #39281a;
+  justify-content: center;
+  font-weight: 600;
+}
+#save:hover { background: #ffe5b1; }
+#save:disabled { opacity: .78; cursor: wait; }
+body.static #scroll { cursor: default; }
+@media (orientation: portrait) {
+  body.static .title { top: max(8%, calc(60px + env(safe-area-inset-top))); }
+  body.static h1 { font-size: 44px; }
+  body.static .title p { font-size: 11px; }
+}
+body.static nav, body.static footer { display: none; }
+body.static output { top: auto; bottom: 7%; width: max-content; max-width: 94%; white-space: normal; text-wrap: balance; text-align: center; }
+@media (max-width: 359px) {
+  #paper { font-size: 14px; padding-inline: 16px; }
+  .cut label { gap: 5px; }
 }

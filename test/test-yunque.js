@@ -10,7 +10,7 @@ async function capture(page, name) {
   const png = await page.screenshot({ path: filename(name) });
   const { channels } = await sharp(png).stats();
   assert(channels[0].stdev > 18 && channels[1].stdev > 18, name + ' must contain detail');
-  if (!name.startsWith('lab') && name !== 'desk') {
+  if (!name.startsWith('lab') && !name.startsWith('collect') && name !== 'desk') {
     const top = await sharp(png).resize(64, 64, { fit: 'fill' })
       .extract({ left: 8, top: 6, width: 48, height: 23 }).removeAlpha().raw().toBuffer();
     assert(top.reduce((sum, c) => sum + c, 0) / top.length > 40, name + ' missing sky');
@@ -23,9 +23,47 @@ async function imageDiff(a, b) {
   return x.reduce((sum, value, i) => sum + Math.abs(value - y[i]), 0) / x.length;
 }
 async function verifyPrint(page, width, height, name) {
+  const clean = name.includes('clean');
+  const redInk = name === 'print-mobile';
+  if (clean) await page.keyboard.press('s');
+  else await page.click('#print');
+  await page.waitForSelector('#collect[open]');
+  if (clean) {
+    await page.check('[value=clean]');
+    assert(await page.isHidden('#signing'));
+  } else {
+    assert.equal(await page.inputValue('#seal'), '止一');
+    assert(await page.isChecked('[value=white]'));
+    if (redInk) {
+      await page.fill('#seal', '云');
+      await page.waitForFunction(() => document.querySelector('#preview').width === 240);
+      await page.fill('#seal', '山水间');
+      await page.fill('#seal', '松风入怀山水');
+      assert.equal(await page.inputValue('#seal'), '松风入怀');
+      await page.check('[value=red]');
+      await page.waitForFunction(() => {
+        const die = document.querySelector('#preview');
+        return die.getContext('2d').getImageData(20,20,1,1).data[1] > 190;
+      });
+    }
+    await page.waitForFunction((square) => {
+      const die = document.querySelector('#preview');
+      return die.height === 240 && (die.width === die.height) === square;
+    }, redInk);
+    await page.evaluate(() => document.fonts.ready);
+    await inspect(page);
+    await capture(page, 'collect-modal-' + (redInk ? 'mobile' : 'desktop'));
+  }
+  await page.evaluate(() => {
+    document.querySelector('#paper').addEventListener('submit', () => {
+      const save = document.querySelector('#save');
+      window.inking = save.disabled && save.textContent === '正在研墨落印…';
+    }, {once:true});
+  });
   const event = page.waitForEvent('download');
-  await page.click('#print');
+  await page.click('#save');
   const download = await event;
+  assert(await page.evaluate(() => window.inking));
   assert.match(download.suggestedFilename(), /^云阙.*\.png$/);
   if (out) await download.saveAs(filename(name));
   const img = sharp(await download.path());
@@ -39,7 +77,33 @@ async function verifyPrint(page, width, height, name) {
   let red = 0;
   for (let i = 0; i < stamp.length; i += 3)
     if (stamp[i] > 120 && stamp[i + 1] < 72 && stamp[i + 2] < 64) red++;
-  assert(red > 600, 'vermilion seal');
+  const size = Math.round(Math.min(height * .082, width * .104));
+  const left = Math.round(width * .048), top = height - Math.round(height * .924);
+  const crop = async (x, y, w, h) => sharp(await download.path()).extract({
+    left: left + Math.round(x * size), top: top + Math.round(y * size),
+    width: Math.round(w * size), height: Math.round(h * size)
+  }).removeAlpha().raw().toBuffer();
+  // Inspect the downloaded pixels, including the empty centre of the stop.
+  const ivory = (buf, i) => buf[i] > 220 && buf[i+1] > 205 && buf[i+2] > 168;
+  function count(buf, test) {
+    let hits = 0;
+    for (let i = 0; i < buf.length; i += 3) if (test(buf, i)) hits++;
+    return hits;
+  }
+  const comma = count(await crop(.28, 1.24, .08, .092), ivory);
+  const stop = count(await crop(.28, 2.475, .08, .083), ivory);
+  if (clean) {
+    assert.equal(red + comma + stop, 0);
+    assert.equal(count(await crop(.5, .14, 1, 2.1), ivory), 0, 'no title');
+  } else {
+    assert(red > 600, 'vermilion seal');
+    assert(comma > 20 && stop > 20, 'punctuation ' + [comma, stop]);
+    assert.equal(count(await crop(.314, 2.512, .01, .01), ivory), 0, 'hollow stop');
+    const body = await crop(.89, 2.425, .28, .46);
+    const ink = count(body, (p,i) => p[i] > 120 && p[i+1] < 72 && p[i+2] < 64);
+    assert(redInk ? ink < body.length / 6 : ink > body.length / 6, 'seal polarity');
+  }
+  console.log('✓ seal pixels', red, 'comma/stop', comma, stop);
   console.log(
     '✓ PNG',
     width,
@@ -90,6 +154,141 @@ async function inspect(page) {
   });
   assert.deepEqual(result, [0, false, false, false, 'yunque']);
 }
+async function exercise(page) {
+  const key = (k) => page.keyboard.press(k);
+  const pressed = (q) => page.getAttribute(q, 'aria-pressed');
+  await key('h');
+  assert(await page.locator('main').evaluate((m) => m.inert));
+  await key('h');
+  for (const n of [2, 3, 1]) {
+    await key(String(n));
+    assert.equal(await pressed('#hours button:nth-child(' + n + ')'), 'true');
+    await checkPause(page, false);
+  }
+  await key('Space');
+  await key('s');
+  await page.fill('#seal', '');
+  await page.keyboard.type('hms2');
+  await key('Space');
+  assert.equal(await page.inputValue('#seal'), 'hms2');
+  assert.equal(await pressed('#sound'), 'false');
+  assert.equal(await pressed('#hours button:first-child'), 'true');
+  assert(!await page.locator('main').evaluate((m) => m.inert));
+  await checkPause(page, true);
+  await key('Escape');
+  await page.waitForSelector('#collect', {state:'hidden'});
+  await key('s');
+  await page.mouse.click(8, 8);
+  await page.waitForSelector('#collect', {state:'hidden'});
+
+  // Count resources in this page only. Observe the real bell frequency and
+  // staged GPU envelopes without adding a public test API to the artwork.
+  await page.evaluate(() => {
+    const stats = window.probe = { contexts: 0, bells: 0, timers: new Set(), stages: new Set(), allocations: 0 };
+    const schedule = window.setTimeout, cancel = window.clearTimeout;
+    window.setTimeout = (fn, ms, ...args) => {
+      const id = schedule(() => { stats.timers.delete(id); fn(...args); }, ms);
+      stats.timers.add(id);
+      return id;
+    };
+    window.clearTimeout = (id) => { stats.timers.delete(id); cancel(id); };
+    window.AudioContext = class extends AudioContext {
+      constructor() { super(); stats.contexts++; stats.audio = this; }
+    };
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function(...args) {
+      if (this.frequency.value === 146) stats.bells++;
+      return start.apply(this, args);
+    };
+    const gl = document.querySelector('#scroll').getContext('webgl2');
+    for (const method of ['createTexture','createBuffer','createProgram','createFramebuffer']) {
+      const create = gl[method].bind(gl);
+      gl[method] = (...args) => { stats.allocations++; return create(...args); };
+    }
+    const draw = gl.drawArrays.bind(gl);
+    gl.drawArrays = (...args) => {
+      if (args[0] === gl.TRIANGLES) {
+        const program = gl.getParameter(gl.CURRENT_PROGRAM);
+        const loc = gl.getUniformLocation(program, 'chime');
+        const age = loc && gl.getUniform(program, loc);
+        if (age > 0) stats.stages.add(Math.min(5, Math.floor(age / .275) + 1));
+      }
+      draw(...args);
+    };
+  });
+  await key('m');
+  await page.waitForSelector('#sound[aria-pressed=true]');
+  await key('Space');
+  await page.mouse.click(859, 230);
+  await page.waitForFunction(() => window.probe.stages.has(5));
+  assert.equal(await page.evaluate(() => window.probe.stages.size), 5);
+  assert.equal(await page.evaluate(() => window.probe.bells), 1);
+  await key('Space');
+  const cdp = await page.context().newCDPSession(page);
+  async function memory() {
+    await cdp.send('HeapProfiler.collectGarbage');
+    const {usedSize} = await cdp.send('Runtime.getHeapUsage');
+    const {nodes, jsEventListeners} = await cdp.send('Memory.getDOMCounters');
+    return {usedSize, nodes, jsEventListeners};
+  }
+  const baseline = await memory();
+  for (let batch = 0; batch < 5; batch++) {
+    await page.evaluate(async () => {
+      const canvas = document.querySelector('#scroll');
+      const hours = document.querySelectorAll('#hours button');
+      for (let i = 0; i < 20; i++) {
+        hours[i % 3].click();
+        document.querySelector('#print').click();
+        document.querySelector('#close').click();
+        for (const [clientX,clientY] of [[859,230],[440+i,510]]) {
+          for (const type of ['pointerdown','pointerup'])
+            canvas.dispatchEvent(new PointerEvent(type, {pointerId:1,clientX,clientY}));
+        }
+        canvas.dispatchEvent(new WheelEvent('wheel',{deltaY: i % 2 ? 140 : -140}));
+      }
+      canvas.dispatchEvent(new WheelEvent('wheel',{deltaY: -90}));
+      await new Promise(requestAnimationFrame);
+      canvas.dispatchEvent(new WheelEvent('wheel',{deltaY: 90}));
+      await new Promise(requestAnimationFrame);
+    });
+    await key('m');
+    await page.waitForSelector('#sound[aria-pressed=false]');
+    await key('m');
+    await page.waitForSelector('#sound[aria-pressed=true]');
+  }
+  await key('m');
+  await page.waitForFunction(() => window.probe.audio.state === 'suspended');
+  await checkPause(page, true);
+  const after = await memory();
+  const resources = await page.evaluate(() => {
+    const {contexts, timers, allocations} = window.probe;
+    return {contexts, pending: timers.size, allocations};
+  });
+  console.log('✓ stress', baseline, after, resources);
+  assert.deepEqual(resources, {contexts:1, pending:0, allocations:0});
+  assert(after.usedSize - baseline.usedSize < 2e6 && after.nodes < baseline.nodes + 40);
+  assert(after.jsEventListeners < baseline.jsEventListeners + 15);
+  await inspect(page);
+}
+
+async function fallback(open) {
+  const page = await open(390,844,true);
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type,...args) {
+      return type === 'webgl2' ? null : original.call(this,type,...args);
+    };
+  });
+  await page.goto('/yunque.html');
+  await page.waitForSelector('body.static');
+  assert.match(await page.textContent('output'), /WebGL 2.*静态/);
+  assert(await page.isVisible('.back') && await page.isHidden('#print'));
+  await page.keyboard.press('s');
+  assert(await page.isHidden('#collect'));
+  await capture(page, 'fallback');
+  await page.close();
+}
+
 require('./browser.cjs')(async (open) => {
   const errors = [];
   for (const [w, h, mobile] of [
@@ -134,6 +333,7 @@ require('./browser.cjs')(async (open) => {
       await page.click('#pause');
       await checkPause(page, true);
       await verifyPrint(page, 3840, 2400, 'print');
+      await verifyPrint(page, 3840, 2400, 'print-clean-wallpaper');
       await page.waitForFunction(() => !document.querySelector('output').value);
       const pressed = (sel) => page.getAttribute(sel, 'aria-pressed');
       assert.equal(await pressed('#sound'), 'false');
@@ -162,21 +362,41 @@ require('./browser.cjs')(async (open) => {
       await page.click('#sound');
       assert.equal(await pressed('#sound'), 'false');
       await checkPause(page, true);
-      await page.locator('canvas').press('0');
+      await page.locator('#scroll').press('0');
       await page.waitForTimeout(1100);
-      const dawn = await page.screenshot();
+      // SwiftShader readback can take longer than the dissolve. Observe the actual
+      // uniforms delivered to WebGL, then compare the final rendered palettes.
+      await page.evaluate(() => {
+        const gl = document.querySelector('#scroll').getContext('webgl2');
+        const send = gl.uniform3fv.bind(gl);
+        gl.uniform3fv = (loc, v) => {
+          send(loc, v);
+          if (!loc) return;
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          const key = gl.getUniformLocation(program, 'hour');
+          if (!key) return;
+          const [a,b,c] = gl.getUniform(program, key);
+          if (a > 0 && b > 0 && Math.abs(a+b-1) < .001) window.mixed = true;
+          if (b === 1) window.atDusk = true;
+          if (c === 1) window.atNight = true;
+        };
+      });
       await page.click('#hours button:nth-child(2)');
-      await page.waitForTimeout(650);
-      const midway = await page.screenshot();
-      await page.waitForTimeout(1400);
+      await page.waitForFunction(() => window.atDusk);
+      assert(await page.evaluate(() => window.mixed), 'dissolve must include intermediate hues');
       const dusk = await capture(page, 'dusk');
-      assert((await imageDiff(dawn, midway)) > 2 && (await imageDiff(midway, dusk)) > 2,
-        'dissolve must include intermediate hues');
       assert((await imageDiff(before, dusk)) > 22, 'dusk');
       await page.click('#hours button:last-child');
-      await page.waitForTimeout(1950);
+      await page.waitForFunction(() => window.atNight);
       const night = await capture(page, 'moon');
       assert((await imageDiff(dusk, night)) > 18, 'night');
+      await checkPause(page, true);
+      await page.mouse.click(994, 290);
+      const lit = await capture(page, 'pavilion');
+      const tower = (png) => sharp(png).extract({left:955,top:235,width:80,height:100})
+        .removeAlpha().raw().toBuffer();
+      const brightness = (buf) => buf.reduce((sum, c) => sum + c, 0) / buf.length;
+      assert(brightness(await tower(lit)) - brightness(await tower(night)) > 5, 'tower lights');
       await page.click('#hide');
       await page.waitForFunction(
         () => document.querySelector('main').inert && !document.querySelector('output').value,
@@ -191,6 +411,8 @@ require('./browser.cjs')(async (open) => {
       await checkPause(page, true);
       await verifyPrint(page, 1774, 3840, 'print-mobile');
       await page.waitForFunction(() => !document.querySelector('output').value);
+      await page.touchscreen.tap(308, 269);
+      await checkPause(page, true);
       const session = await page.context().newCDPSession(page);
       const touch = (type, points) =>
         session.send('Input.dispatchTouchEvent', {
@@ -218,7 +440,7 @@ require('./browser.cjs')(async (open) => {
         assert(gap >= insets.bottom + 8, 'home indicator clearance');
       }
       if (w === 360) {
-        await page.locator('canvas').press('Space');
+        await page.locator('#scroll').press('Space');
         await checkPause(page, false);
         await page.keyboard.press('Space');
         await checkPause(page, true);
@@ -235,11 +457,13 @@ require('./browser.cjs')(async (open) => {
         await page.mouse.click(536, 442);
         await page.waitForTimeout(930);
         await capture(page, 'motion');
+        await exercise(page);
       }
     }
     await page.close();
   }
   assert.deepEqual(errors, []);
+  await fallback(open);
   const lab = await open(1440, 900);
   await lab.goto('/lab.html');
   const card = lab.locator('.projects a.yunque');

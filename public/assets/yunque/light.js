@@ -3,7 +3,8 @@ export const common = `#version 300 es
 precision highp float;
 uniform sampler2D haze, farRock, midRock, nearRock, pavilion;
 uniform vec3 hour, eye;
-uniform vec2 viewport, orb;
+uniform vec2 viewport, orb, towerBase;
+uniform float chime;
 uniform vec4 strikes[5];
 uniform float time, drift, portrait;
 vec3 tint(vec3 a,vec3 b,vec3 c){return a*hour.x+b*hour.y+c*hour.z;}
@@ -121,9 +122,22 @@ void main(){
     stone=mix(stone,malachite,smoothstep(.36,.74,pigment)*.52);
     stone+=smoothstep(.51,.82,pigment)*scatter*.32;
     if(i==2){
-      vec2 tower=(rock-vec2(.304,.37))*1760.;
+      vec2 tower=(p-towerBase)*1760.;
       vec2 tile=(tower+vec2(76.,201.))/vec2(152.,208.);
       vec2 dx=dFdx(tile),dy=dFdy(tile);
+      if(chime>=0. && abs(tower.x)<215. && abs(tower.y+68.)<155.){
+        // Each band follows the eave above its windows, from the ground up.
+        float fade=1.-smoothstep(2.3,4.9,chime);
+        float level=clamp(floor(-tower.y/27.),0.,4.);
+        float lit=smoothstep(0.,.32,chime-level*.275)*fade;
+        float fx=tower.x/(1.-level*.108);
+        float fy=tower.y+level*27.+11.;
+        float halo=exp(-abs(fy)*.092-fx*fx*.00032);
+        float swirl=sin(tower.x*.038-chime*3.1+level*.85);
+        float ribbon=exp(-abs(fy+swirl*7.)*.21);
+        float wings=smoothstep(24.,72.,abs(fx))*(1.-smoothstep(76.,202.,abs(fx)));
+        sky+=vec3(1.,.62,.19)*lit*(halo*.88+wings*ribbon*(.18+.09*swirl));
+      }
       if(abs(tower.x)<76. && tower.y<7. && tower.y> -201.){
         vec4 timber=textureGrad(pavilion,tile,dx,dy);
         float level=clamp(floor(-tower.y/27.),0.,4.);
@@ -135,6 +149,8 @@ void main(){
         float bounce=exp(-abs(floorY+14.)*.118)*(1.-smoothstep(33.,54.,abs(wing)));
         float rim=smoothstep(.18,.63,timber.g)*(.58-.36*sign(rock.x-sun().x)*wing/68.);
         vec3 wood=shade()*.6+scatter*rim+lamp*candle*(lantern*.89+.24*bounce);
+        float rise=smoothstep(0.,.32,chime-level*.275)*(1.-smoothstep(2.3,4.9,chime));
+        wood+=rise*vec3(1.22,.8,.32)*(lantern*1.42+bounce*.55+rim*.49);
         stone=mix(stone,wood,timber.a);
         m.a+=timber.a*(1.-m.a);
       }
@@ -143,7 +159,8 @@ void main(){
     vec3 steam=mix(teal*1.65,fog,clamp(.44+.67*shine+.28*(n-.5)-.119*k,0.,1.));
     steam+=gilt()*(.155*shine+max(0.,wisps-.49)*.42);
     sky=mix(sky,mix(stone,steam,air),m.a);
-    sky=mix(sky,steam,bank*.66);
+    float gauze=smoothstep(.42,.6,sea)*smoothstep(.36,.68,wisps);
+    sky=mix(sky,steam,bank*.64+gauze*.13);
     sky+=scatter*rays*(.115-.032*k)*(.53+.56*wisps);
   }
   sky+=glow*gilt()*.043;
@@ -159,6 +176,7 @@ void main(){
 export const seaVertex = `
 layout(location=0) in vec2 grid;
 out vec3 loom;
+out vec2 gradient;
 out vec2 pos;
 out float pulse;
 void main(){
@@ -168,13 +186,20 @@ void main(){
   float a=x+eye.x*(.78+z*.64);
   float t=drift*.19;
   float u=a*1.6+z*.47;
-  float swell=sin(6.2*u+z*8.-t)+.68*sin(7.*a-z*14.+.75*t);
-  float bend=sin(a*4.+z*17.+t*.5);
+  float phaseA=6.2*u+z*8.-t, phaseB=7.*a-z*14.+.75*t, phaseC=a*4.+z*17.+t*.5;
+  float swell=sin(phaseA)+.68*sin(phaseB);
+  float bend=sin(phaseC);
   float phi=z*32.+a*5.+swell*1.29-t;
   float h=.049*swell+.061*sin(phi)+.029*bend;
   vec2 weave=vec2(a*.62+z*.22-.015*drift,z*.56+.022*swell);
-  vec3 tex=textureLod(haze,weave,1.).rgb-.5;
+  vec3 tex=textureLod(haze,weave,2.).rgb-.5;
   h+=tex.r*.084+tex.g*.023;
+  // Differentiate the long waves in (a,z). Interpolate their tangent
+  // slopes instead of reflecting a separate face normal per triangle.
+  vec2 ds=vec2(9.92,10.914)*cos(phaseA)+.68*vec2(7.,-14.)*cos(phaseB);
+  gradient=.049*ds+.061*cos(phi)*(vec2(5.,32.)+1.29*ds)+.029*vec2(4.,17.)*cos(phaseC);
+  gradient.y+=gradient.x*eye.x*.64;
+  gradient=gradient*(.24+z*.79)+vec2(0.,.79*h);
   h*=.24+z*.79;
   float y=.545+.78*z*z+.098*z-h-eye.y*(.78+z*.45);
   float energy=0.;
@@ -196,6 +221,7 @@ void main(){
 }`;
 export const seaFragment = `
 in vec3 loom;
+in vec2 gradient;
 in vec2 pos;
 in float pulse;
 out vec4 color;
@@ -206,12 +232,9 @@ void main(){
   vec3 fine=texture(haze,st*vec2(2.6,6.)+silk.r*.053).rgb-.5;
   float fold=sin(z*31.+a*6.+silk.r*6.-t*.22);
   float w=z+silk.b*.057+.011*fold+.001*fine.r;
-  float slope=abs(dFdy(z))/max(.00001,length(dFdy(pos)));
+  float slope=1./max(.035,abs(.098+1.56*z-eye.y*.45-gradient.y));
   float crest=smoothstep(.97,4.7,slope);
-  // Reconstruct the displaced sheet in 3D. Reflect the same moving source
-  // as the sky, including camera parallax and changes in elevation.
-  vec3 surface=vec3(pos.x, (.545+.78*z*z+.098*z-eye.y*(.78+z*.45)-pos.y)*.45,z);
-  vec3 normal=normalize(cross(dFdy(surface),dFdx(surface)));
+  vec3 normal=normalize(vec3(-gradient.x*.45,1.,-gradient.y*.45));
   vec2 source=sun();
   vec3 L=normalize(vec3(source.x-pos.x,.61-source.y,-.29-z));
   vec3 V=normalize(vec3(-pos.x,.42,1.56-z));
@@ -226,28 +249,36 @@ void main(){
   vec3 paint=mix(ink,jade,clamp(body+crest*.4,0.,1.));
   float luminous=clamp(path*.72+crest*.37+silk.b*.4,0.,1.);
   paint+=jade*.34*luminous;
-  // Fine gold wire, with an analytic pixel footprint near the horizon.
+  // Integrate a repeating strip over the pixel footprint. Unresolved
+  // threads converge to their mean coverage instead of beating at grazing angles.
   float thread=w*201.;
-  float aa=max(fwidth(thread),.001);
-  float wire=(1.-smoothstep(.021,.021+aa*.65,abs(fract(thread)-.5)))*min(1.,.32/aa);
-  float seam=abs(fract(w*8.4+.16+silk.g*.46)-.5);
+  float aa=max(length(vec2(dFdx(thread),dFdy(thread))),.045);
+  float breadth=.085+.085*smoothstep(.04,.32,aa);
+  vec2 edge=thread+vec2(-.56,.56)*aa+.5*breadth;
+  vec2 area=floor(edge)*breadth+min(fract(edge),vec2(breadth));
+  float cover=(area.y-area.x)/(1.12*aa);
+  float wire=mix(cover,breadth,smoothstep(.35,.9,aa));
+  float strand=w*8.4+.16+silk.g*.46;
+  float spread=fwidth(strand)*.34;
+  float seam=abs(fract(strand)-.5);
   float vein=exp(-seam*14.);
   float leaf=pow(max(0.,.52+silk.g*.99+fine.r*.65),3.);
   float spark=grain(gl_FragCoord.xy);
   float foil=texture(haze,st*vec2(4.,9.)+fine.b*.16).g;
   float fire=smoothstep(.54,1.16,crest*.56+leaf*.48+vein*.51+foil*.32+path*.42);
-  float braid=exp(-seam*125.)+exp(-abs(seam-.026)*160.)*.52;
+  float softness=inversesqrt(1.+pow(spread*110.,2.));
+  float braid=softness*(exp(-seam*114.*softness)+exp(-abs(seam-.026)*146.*softness)*.52);
   float light=(.052+wire*.78)*(crest*.64+.24+leaf*.5);
   light+=vein*(.19+wire*.85+leaf*.55)+crest*leaf*.47;
   light*=.23+luminous*.91+leaf*.36;
-  light+=fire*(.39+wire*.95+spark*.51+smoothstep(.55,.73,foil)*.82);
-  light+=braid*(.45+path*.63+spark*.51);
+  light+=fire*(.39+wire*.95+spark*.19+smoothstep(.55,.73,foil)*.82);
+  light+=braid*(.45+path*.63+spark*.17);
   light+=pulse*(.24+wire+leaf*.48);
-  light*=1.+spark*.59;
+  light*=1.+spark*.21+fine.g*.32;
   light+=spec*(.21+.78*wire+.54*vein+.37*leaf)*(.35+path);
   paint+=gold*light*vec3(1.,.91,.82);
   float depth=exp(-z*5.);
   paint=mix(paint,mist+gold*(path*.4+(silk.r+fine.g*.5)*.32),depth*.99);
   paint+=gold*path*exp(-z*3.5)*(.42+spark*.21);
-  color=vec4(finish(paint,screen(pos),gl_FragCoord.xy),smoothstep(0.,.078,z));
+  color=vec4(finish(paint,screen(pos),gl_FragCoord.xy),smoothstep(.006,.125,z));
 }`;

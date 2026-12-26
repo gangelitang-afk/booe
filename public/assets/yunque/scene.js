@@ -82,7 +82,8 @@ void main(){
     d=min(d,brush(wrist,end,.084,.003));
   }
   vec3 feather=mix(shade(),vec3(.84,.77,.62),.072+hour.z*.53);
-  color=vec4(feather,motion.z*(1.-smoothstep(-widthAA,widthAA,d)));
+  if(motion.z<0.) feather=vec3(1.,.974,.864);
+  color=vec4(feather,abs(motion.z)*(1.-smoothstep(-widthAA,widthAA,d)));
 }`;
 function flock(state, vertices) {
   let count = 0;
@@ -125,6 +126,20 @@ function flock(state, vertices) {
         sign,
       );
     }
+  }
+  // Negative opacity selects the ivory flock. Bank around the eaves, then
+  // follow the tangent out across the valley, opening up the formation.
+  for (let i = 0; i < 7; i++) {
+    const t = state.chime - .18 - i * .165;
+    if (t <= 0) continue;
+    const angle = 2.32 * Math.min(t, 1.34);
+    const radius = (.081 + i * .003) * Math.min(1, .52 + t);
+    const glide = Math.max(0, t - 1.34);
+    const x = state.tower[0] + Math.sin(angle) * radius - glide * (.204 - i * .007);
+    const y = state.tower[1] - .025 - .084 * t + radius * .235 * Math.cos(angle)
+      + .012 * Math.sin(t * 2.5 + i * 4.1) + glide * .044;
+    bird(x, y, (.008 + i % 3 * .002) * (1 - .075 * t), t * 5 + i * 2.1,
+      -Math.min(1, t * 3, (6 - state.chime) * .82), angle < 1.57 ? 1 : -1);
   }
   return count / 5;
 }
@@ -220,6 +235,8 @@ function renderer(canvas, gl, images, allocate) {
       'drift',
       'portrait',
       'density',
+      'towerBase',
+      'chime',
     ])
       loc[key] = gl.getUniformLocation(pr, key);
     locations.set(pr, loc);
@@ -253,7 +270,7 @@ function renderer(canvas, gl, images, allocate) {
     return { vao, vbo };
   }
   const flight = mesh(4);
-  const wings = new Float32Array((10 + 6 * 5) * 5);
+  const wings = new Float32Array((10 + 6 * 5 + 7) * 5);
   gl.bufferData(gl.ARRAY_BUFFER, wings.byteLength, gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0);
   gl.enableVertexAttribArray(1);
@@ -311,7 +328,7 @@ function renderer(canvas, gl, images, allocate) {
   let skyTime, skyDrift;
   function background(state, w, h, low) {
     const movingMist = state.strikes.some((tap) => tap[3] && state.time - tap[2] < 3.6);
-    if (!low || movingMist || ((cw !== w || ch !== h) && !prepareLayers(w, h))) {
+    if (!low || state.chime >= 0 || movingMist || ((cw !== w || ch !== h) && !prepareLayers(w, h))) {
       cachedView = '';
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return;
@@ -351,7 +368,10 @@ function renderer(canvas, gl, images, allocate) {
   }
   const taps = new Float32Array(20);
   return function draw(state, width, height, quality, mark) {
-    if (gl.isContextLost()) return;
+    if (gl.isContextLost()) {
+      if (quality === 2) throw Error('WebGL context lost');
+      return;
+    }
     for (let i = 0; i < state.strikes.length; i++) taps.set(state.strikes[i], 4 * i);
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
@@ -366,6 +386,8 @@ function renderer(canvas, gl, images, allocate) {
       gl.uniform3fv(loc.hour, state.hour);
       gl.uniform3fv(loc.eye, state.eye);
       gl.uniform2fv(loc.orb, state.orb);
+      gl.uniform2fv(loc.towerBase, state.tower);
+      gl.uniform1f(loc.chime, state.chime);
       gl.uniform2fv(loc.viewport, state.viewport);
       gl.uniform4fv(loc.strikes, taps);
       for (const key of ['time', 'drift', 'portrait']) gl.uniform1f(loc[key], state[key]);
