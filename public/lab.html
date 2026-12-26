@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#efe8d8">
   <title>实验室 · 止一的数字基地</title>
-  <meta name="description" content="止一的实验室：25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
+  <meta name="description" content="止一的实验室：云阙互动山水、25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
   <link rel="canonical" href="https://booe.xyz/lab.html">
   <meta property="og:title" content="实验室 · 止一的数字基地">
-  <meta property="og:description" content="止一的实验室：25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
+  <meta property="og:description" content="止一的实验室：云阙互动山水、25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://booe.xyz/lab.html">
   <meta property="og:image" content="https://booe.xyz/assets/studio-v2.webp">
@@ -18,6 +18,30 @@
   <link rel="stylesheet" href="assets/digital-base.css">
   <link rel="stylesheet" href="assets/base.css">
   <script src="assets/resume-browsing.js" defer></script>
+  <style>
+    .projects > .yunque {
+      grid-column: 1 / -1;
+      justify-content: center;
+      min-height: clamp(300px, 32vw, 390px);
+      padding: 5%;
+      color: #fff5dd;
+      background: linear-gradient(90deg, #021721e8, #04202c99 30%, transparent 54%),
+        url(assets/yunque/cover.webp) center 31% / cover;
+    }
+    .projects .yunque .kicker { color: #ffda91; }
+    .projects .yunque h2 { margin: 12px 0; font-size: clamp(28px, 3vw, 44px); color: inherit; }
+    .projects .yunque p { color: inherit; max-width: min(35%, 21em); text-wrap: balance; }
+    .projects .yunque:hover h2 { color: #ffda91; }
+    @media(max-width: 720px) {
+      .projects > .yunque {
+        justify-content: flex-end;
+        min-height: 385px;
+        padding: 22px;
+        background: linear-gradient(transparent 39%, #021721e8 78%), url(assets/yunque/cover.webp) 67% 0 / auto 90% no-repeat, #021721;
+      }
+      .projects .yunque p { max-width: 100%; }
+    }
+  </style>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -56,6 +80,12 @@
       </figure>
 
       <section class="projects" aria-label="实验室项目列表">
+        <a class="yunque" href="yunque.html">
+          <span class="kicker">互动山水 / 实时声景</span>
+          <h2>云阙 ↗</h2>
+          <p>拖动看群山，轻点拨起金色云浪。<br>在晨光、晚霞与月色间，收一幅长卷。</p>
+        </a>
+
         <a href="ai-death-stranding.html">
           <div class="project-meta">
             <span class="kicker">阅读 / AI 年度随笔</span>

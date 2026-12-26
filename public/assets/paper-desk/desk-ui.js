@@ -3,7 +3,7 @@
    - 方向二：点击地标时镜头推近左 64% 特写，右侧滑出轻薄折页抽屉（绝不遮死 3D）
    - 底部快捷直达坞（全景 / 01-04 / 随便逛逛），支持在 3D 建筑间丝滑飞转
    - 抽屉内玩具直连 3D 机关：掷 3D 红骰、放飞纸飞机、摇动竹签筒
-   - 保留实验室 3 分类 Tab、火漆暗号解锁、16 站无重复抽签与铺纸阅览画框
+   - 保留实验室 3 分类 Tab、火漆暗号解锁、17 站无重复抽签与铺纸阅览画框
    ============================================================ */
 (() => {
   let audioCtx = null;
@@ -290,8 +290,9 @@
   gateBtn?.addEventListener('click', verifyDeskGate);
   gateInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyDeskGate(); });
 
-  // ---- 竹林签亭：16 站 Fisher-Yates 洗牌袋无重复抽签 ----
+  // ---- 竹林签亭：17 站 Fisher-Yates 洗牌袋无重复抽签 ----
   const FORTUNE_ITEMS = [
+    { href: 'yunque.html', tag: '实验室 · 互动山水', title: '云阙 · 指尖金山水', desc: '移步看群山，指尖拨起金色云浪。任选曦光、绛霞或月白，收一幅高清长卷。' },
     { href: 'office-survivor.html', tag: '一起玩 · 办公室肉鸽', title: '撑到周五 18:00', desc: '三赛道工位防线肉鸽。善用带薪如厕、冰美式与抛物线甩锅熬过周五老板查岗。' },
     { href: 'ink-field.html', tag: '实验室 · 3D 机械声学', title: '浑天 · 精密天文机芯', desc: '30+ 枚真渐开线啮合黄铜齿轮、飞行陀飞轮、二十四节气浑天仪与生成式室内乐。' },
     { href: 'agent-memory.html', tag: '实验室 · 深度长读', title: 'Agent Memory 体系与原理', desc: '上下完结篇与 42 张本地手绘图解：从认知科学四类记忆到智能体五大实现。' },

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102d38">
+  <title>云阙 · 指尖金山水 | 止一的数字基地</title>
+  <meta name="description" content="拖动看群山，点起一阵金风。晨光、绛霞与月色间，留下一幅自己的云海。">
+  <link rel="canonical" href="https://booe.xyz/yunque.html">
+  <meta property="og:image" content="https://booe.xyz/assets/yunque/cover.webp">
+  <link rel="icon" href="favicon.svg">
+  <link rel="preload" as="image" href="assets/yunque/cover.webp">
+  <link rel="modulepreload" href="assets/yunque/scene.js">
+  <link rel="modulepreload" href="assets/yunque/light.js">
+  <link rel="stylesheet" href="fonts/mashanzheng.css">
+  <link rel="stylesheet" href="assets/yunque/style.css">
+  <script defer src="assets/resume-browsing.js"></script>
+  <script type="module" src="assets/yunque/main.js"></script>
+</head>
+<body>
+  <canvas id="scroll" aria-label="云阙，拖动群山或日月，双击复位，轻点起风，滚轮或双指缩放。空格停驻，H 切换沉浸模式。" tabindex="0"></canvas>
+  <main>
+    <header>
+      <a href="lab.html" class="back"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>实验室</a>
+      <nav aria-label="画卷工具">
+        <button id="sound" aria-pressed="false" aria-label="风铃声景" title="风铃声景">
+          <svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg><span>声景</span>
+        </button>
+        <button id="hide" aria-label="沉浸模式" title="沉浸模式 (H)">
+          <svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg><span>沉浸</span>
+        </button>
+        <button id="print" aria-label="收藏高清 PNG" title="收藏高清 PNG">
+          <svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg><span>收藏</span>
+        </button>
+      </nav>
+    </header>
+    <div class="title">
+      <h1>云阙</h1><div class="mark">止一</div>
+      <p>一川风起，万壑流金。</p>
+    </div>
+    <footer>
+      <div class="guide">拖动山与日<i></i>轻点起风<i></i><span>滚轮</span>缩放</div>
+      <div id="hours" role="group" aria-label="时辰">
+        <button aria-pressed="true">
+          <svg viewBox="0 0 40 28"><path d="M2 19h36M8 23h24m-19 4h14M10 19a10 10 0 0 1 20 0M20 2v3M6 6l3 3m25-3-3 3"/></svg>曦光
+        </button>
+        <button aria-pressed="false">
+          <svg viewBox="0 0 40 28"><path d="M2 22h36M11 26h18M11 18a10 10 0 1 1 18 0M1 14h17m5 4h16"/></svg>绛霞
+        </button>
+        <button aria-pressed="false">
+          <svg viewBox="0 0 40 28"><path d="M20 2a12 12 0 1 0 13 16A13 13 0 0 1 20 2Zm10 2v8m-4-4h8"/></svg>月白
+        </button>
+      </div>
+      <div class="control">
+        <label for="wind">风势</label>
+        <input id="wind" type="range" min="0" max="100" value="36">
+        <button id="pause" aria-label="停驻" title="停驻 / 继续 (空格)" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/><path d="m7 4 12 8-12 8Z"/></svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+  <output role="status"></output>
+</body>
+</html>

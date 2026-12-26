@@ -1,0 +1,385 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #fff4d8;
+  background: #0d2935;
+  font-family: 'Songti SC', 'Microsoft YaHei', sans-serif;
+  --edge: clamp(28px, 4vw, 88px);
+  --gold: #ffda91;
+}
+body,
+main,
+canvas {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  background: center/cover url(cover.webp);
+}
+canvas:active {
+  cursor: grabbing;
+}
+main {
+  background: linear-gradient(#03141e57, transparent 16%, transparent 79%, #020e1db3);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.42s;
+  text-shadow: 0 2px 9px #06192199;
+}
+main[inert] {
+  opacity: 0;
+}
+main[inert] * {
+  pointer-events: none;
+}
+a,
+button,
+input {
+  pointer-events: auto;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  outline-offset: 5px;
+  font: inherit;
+  padding: 0;
+  letter-spacing: 0.14em;
+}
+button,
+a,
+header,
+nav,
+footer,
+.control,
+#hours,
+.guide {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  justify-content: space-between;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+}
+header {
+  top: max(env(safe-area-inset-top), 3vh);
+}
+button,
+a {
+  gap: 9px;
+  min-height: 44px;
+  text-shadow: inherit;
+  transition: color 0.25s;
+}
+a:hover,
+button:hover,
+button[aria-pressed='true'] {
+  color: var(--gold);
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px #02151e55);
+}
+nav {
+  gap: 32px;
+}
+#print {
+  border: 1px solid #ffebbe80;
+  border-radius: 40px;
+  padding: 0 20px;
+}
+.title {
+  position: absolute;
+  left: 6.1%;
+  top: 14%;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: center;
+  gap: 16px 10px;
+}
+h1,
+p,
+.mark {
+  writing-mode: vertical-rl;
+  margin: 0;
+  font-weight: 400;
+}
+h1 {
+  grid-column: 2;
+  font:
+    clamp(68px, 6.5vw, 128px) / 1 'Ma Shan Zheng',
+    serif;
+  letter-spacing: 0.06em;
+}
+.title p {
+  grid-area: 1/1/3/2;
+  padding-top: 0.65em;
+  font-size: clamp(15px, 1.2vw, 23px);
+  letter-spacing: 0.32em;
+}
+.mark {
+  grid-column: 2;
+  border-radius: 3px;
+  background: #b3341e;
+  outline: 1px solid #f8ce99;
+  outline-offset: -3px;
+  padding: 6px 4px;
+  font:
+    17px/1 'Ma Shan Zheng',
+    serif;
+}
+footer {
+  bottom: max(env(safe-area-inset-bottom), 4.6vh);
+  font-size: 14px;
+}
+.guide,
+.control {
+  gap: 14px;
+}
+.guide {
+  gap: 0;
+  color: #eee7cf;
+}
+i {
+  width: 3px;
+  height: 3px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  margin: 0 13px;
+}
+#hours {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 42px;
+  bottom: 0;
+}
+#hours button {
+  position: relative;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 16px;
+  letter-spacing: 0.25em;
+  padding: 0 0 13px 0.25em;
+}
+#hours svg {
+  width: 36px;
+  height: 26px;
+  stroke-width: 1.25;
+  margin-right: 0.25em;
+}
+#hours button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: translateX(-2px) rotate(45deg);
+}
+input {
+  appearance: none;
+  height: 38px;
+  width: 110px;
+  margin: 0;
+  background: linear-gradient(to right, var(--gold) var(--level, 36%), #fff6df60 0) center/100% 1px
+    no-repeat;
+}
+input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--gold);
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  box-shadow: 0 0 10px #ffd99180;
+}
+input::-moz-range-thumb {
+  background: var(--gold);
+  border: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+}
+#pause {
+  width: 42px;
+  border: 1px solid #fff3d662;
+  border-radius: 50%;
+  justify-content: center;
+  min-height: 42px;
+  margin-left: 9px;
+}
+#pause[aria-pressed='false'] path + path,
+#pause[aria-pressed='true'] path:first-child {
+  display: none;
+}
+output {
+  pointer-events: none;
+  position: fixed;
+  left: 50%;
+  top: 10%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  background: #10262ce0;
+  border-radius: 32px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+output:empty {
+  display: none;
+}
+@media (max-width: 920px) {
+  :root {
+    --edge: 22px;
+  }
+  .guide,
+  .control {
+    font-size: 12px;
+  }
+  .guide i {
+    margin: 0 7px;
+  }
+  .control {
+    gap: 8px;
+  }
+  input {
+    width: 78px;
+  }
+  #hours {
+    gap: 24px;
+  }
+  nav {
+    gap: 18px;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  header {
+    top: calc(10px + env(safe-area-inset-top));
+    font-size: 14px;
+  }
+  nav span {
+    display: none;
+  }
+  nav {
+    gap: 5px;
+    margin-right: -8px;
+  }
+  nav button,
+  #print {
+    width: 42px;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+  }
+  .title {
+    top: 10%;
+    left: 6%;
+    gap: 10px 4px;
+  }
+  h1 {
+    font-size: 54px;
+  }
+  .title p {
+    font-size: 12px;
+  }
+  .mark {
+    font-size: 13px;
+  }
+  footer {
+    bottom: calc(17px + env(safe-area-inset-bottom));
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  #hours {
+    position: relative;
+    inset: auto;
+    transform: none;
+    gap: 47px;
+  }
+  #hours button {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .guide {
+    order: -1;
+  }
+  #pause {
+    background: #07192766;
+  }
+  .guide span {
+    font-size: 0;
+  }
+  .guide span:before {
+    content: '双指';
+    font-size: 12px;
+  }
+  .control {
+    gap: 14px;
+  }
+  main {
+    background: linear-gradient(#03141e73, transparent 18%, transparent 72%, #020e1dd6);
+  }
+  input {
+    width: 130px;
+  }
+  #pause {
+    min-height: 36px;
+    width: 36px;
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) {
+  h1 {
+    font-size: 46px;
+  }
+  .title {
+    top: 22%;
+    gap: 8px 2px;
+  }
+  .title p,
+  .mark {
+    font-size: 11px;
+  }
+  .guide {
+    display: none;
+  }
+  #hours {
+    position: static;
+    transform: none;
+  }
+  #hours button {
+    flex-direction: row;
+    font-size: 13px;
+    padding-bottom: 6px;
+  }
+  #hours button[aria-pressed='true']:after {
+    left: 50%;
+  }
+  #hours svg {
+    width: 24px;
+  }
+  footer {
+    bottom: 8px;
+  }
+  header {
+    top: 4px;
+  }
+}
