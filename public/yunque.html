@@ -69,7 +69,7 @@
       <div id="dimensions"></div>
       <div class="choices" role="group" aria-label="画幅">
         <label><input type="radio" name="edition" value="scroll" checked>题字画卷</label>
-        <label><input type="radio" name="edition" value="clean">无字壁纸</label>
+        <label><input type="radio" name="edition" value="clean" aria-describedby="clean-note">无字壁纸</label>
       </div>
       <fieldset id="signing">
         <div class="signature">
@@ -82,6 +82,7 @@
           <div class="proof"><canvas id="preview" aria-label="私印预览"></canvas></div>
         </div>
       </fieldset>
+      <div id="clean-note">无字壁纸不落题款与私印</div>
       <button id="save" aria-live="polite">导出高清 PNG</button>
     </form>
   </dialog>

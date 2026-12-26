@@ -5,7 +5,13 @@ const $ = (q) => document.querySelector(q);
 const canvas = $('#scroll'),
   ui = $('main');
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lifetime = new AbortController();
+function listen(node, event, handler) {
+  node.addEventListener(event, handler, { signal: lifetime.signal });
+}
 const state = {
+  meteor: new Float32Array(4), // head, trail length, intensity
+  starlight: 0,
   time: 0,
   tower: [0, 0],
   chime: -1,
@@ -35,6 +41,11 @@ let audio,
   chapter = 0,
   dirty = true,
   active = true,
+  sleeping = document.hidden,
+  centering = false,
+  tap,
+  nextStar = 0,
+  meteorAge = Infinity,
   generation = 0,
   frame = 0,
   transition;
@@ -46,7 +57,7 @@ let last = 0,
   pinch = 0,
   lastStrike = -1;
 function schedule() {
-  if (scene && active && !frame && !document.hidden) frame = requestAnimationFrame(tick);
+  if (scene && active && !frame && !sleeping) frame = requestAnimationFrame(tick);
 }
 function invalidate() {
   dirty = true;
@@ -55,13 +66,15 @@ function invalidate() {
 function stop() {
   cancelAnimationFrame(frame);
   frame = last = elapsed = frames = 0;
+  tap = null;
+  for (const id of contacts.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   contacts.clear();
   velocity.fill(0);
 }
 function announce(message, duration = 2200) {
   clearTimeout(toastTimer);
   $('output').value = message;
-  if (duration) toastTimer = setTimeout(() => ($('output').value = ''), duration);
+  if (duration && message) toastTimer = setTimeout(() => ($('output').value = ''), duration);
 }
 function pressed(el, on) {
   el.setAttribute('aria-pressed', String(on));
@@ -85,16 +98,19 @@ function immerse(on) {
 function select(i) {
   if (chapter === i) return;
   chapter = i;
-  transition = { from: state.hour.slice(), start: performance.now() };
+  transition = { from: state.hour.slice(), elapsed: 0 };
+  if (i === 2) nextStar = state.time + 9 + Math.random() * 7;
+  meteorAge = Infinity;
+  state.meteor[3] = 0;
   hours.forEach((button, j) => pressed(button, i === j));
   invalidate();
 }
 function soundLevel() {
-  audio?.set(state.wind, enabled);
+  audio?.set(state.wind, enabled && !sleeping);
 }
 async function switchSound() {
   const button = $('#sound');
-  if (button.disabled) return;
+  if (button.disabled || sleeping) return;
   button.disabled = true;
   clearTimeout(suspendTimer);
   try {
@@ -104,7 +120,8 @@ async function switchSound() {
     enabled = !enabled;
     pressed(button, enabled);
     soundLevel();
-    if (enabled) audio.ring(0, 483);
+    if (sleeping) audio.suspend().catch(() => {});
+    else if (enabled) audio.ring(0, 483);
     else suspendTimer = setTimeout(() => audio?.suspend().catch(() => {}), 1000);
   } catch {
     announce('浏览器未能开启声景');
@@ -115,19 +132,18 @@ async function switchSound() {
 function strike(x, y, strength = 1) {
   const sx = x / innerWidth - 0.5,
     sy = y / innerHeight - 0.5;
-  state.strikes.shift();
-  state.strikes.push([
-    (sx * state.viewport[0]) / state.eye[2],
-    0.5 + (sy * state.viewport[1]) / state.eye[2],
-    state.time,
-    strength,
-  ]);
+  const hit = state.strikes.shift();
+  hit[0] = sx * state.viewport[0] / state.eye[2];
+  hit[1] = .5 + sy * state.viewport[1] / state.eye[2];
+  hit[2] = state.time;
+  hit[3] = strength;
+  state.strikes.push(hit);
   lastStrike = state.time;
   if (enabled && audio && strength === 1) audio.ring(2 * sx, 450 - 200 * sy);
   invalidate();
 }
 function distance() {
-  const [a, b] = [...contacts.values()];
+  const [a, b] = contacts.values();
   return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
 }
 function zoom(factor) {
@@ -171,16 +187,19 @@ function awaken(x) {
   if (enabled) audio?.towerBell(2 * x / innerWidth - 1);
   invalidate();
 }
-canvas.onpointerdown = (e) => {
+listen(canvas, 'pointerdown', (e) => {
   if (!scene || e.button !== 0 || contacts.size >= 2) return;
   canvas.setPointerCapture(e.pointerId);
   contacts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
   velocity.fill(0);
   dragging = contacts.size > 1;
   lighting = !dragging && !inTower(e.clientX, e.clientY) && inSun(e.clientX, e.clientY);
-  if (dragging) pinch = distance();
-};
-canvas.onpointermove = (e) => {
+  if (dragging) {
+    tap = null;
+    pinch = distance();
+  }
+});
+listen(canvas, 'pointermove', (e) => {
   const prev = contacts.get(e.pointerId);
   if (!prev) {
     if (scene) canvas.style.cursor = inTower(e.clientX, e.clientY) ? 'pointer' :
@@ -190,9 +209,12 @@ canvas.onpointermove = (e) => {
   const dx = e.clientX - prev.x,
     dy = e.clientY - prev.y;
   if (!dragging && Math.hypot(dx, dy) < 5) return;
+  tap = null;
   dragging = true;
   const dt = Math.max(12, e.timeStamp - prev.t);
-  contacts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+  prev.x = e.clientX;
+  prev.y = e.clientY;
+  prev.t = e.timeStamp;
   if (contacts.size === 2) {
     const span = distance();
     zoom(span / pinch);
@@ -201,6 +223,7 @@ canvas.onpointermove = (e) => {
   }
   const k = -state.viewport[1] / innerHeight / state.eye[2];
   if (lighting) {
+    centering = false;
     const bound = state.viewport[0] * 0.385;
     state.orb[0] = clamp(state.orb[0] - dx * k, -bound, bound);
     state.orb[1] = clamp(state.orb[1] - dy * k, -0.16, 0.133);
@@ -211,44 +234,52 @@ canvas.onpointermove = (e) => {
   velocity[1] = clamp((dy * k * 1000) / dt, -0.32, 0.32);
   pan(dx * k, dy * k);
   if (!paused && state.time - lastStrike > 0.165) strike(e.clientX, e.clientY, 0.48);
-};
-canvas.onpointerup = (e) => {
+});
+listen(canvas, 'pointerup', (e) => {
   const contact = contacts.get(e.pointerId);
   if (!contact) return;
   contacts.delete(e.pointerId);
   if (!dragging) {
-    if (ui.inert) immerse(false);
-    else if (inTower(e.clientX, e.clientY)) awaken(e.clientX);
-    else strike(e.clientX, e.clientY);
+    const { clientX: x, clientY: y, timeStamp: now } = e;
+    const blank = !inTower(x, y) && !lighting && !inSun(x, y);
+    const twice = blank && tap && tap.kind === e.pointerType &&
+      now - tap.t < 340 && Math.hypot(x - tap.x, y - tap.y) < 25;
+    tap = blank && !twice ? { x, y, t: now, kind: e.pointerType } : null;
+    if (twice) recenter();
+    else if (ui.inert) immerse(false);
+    else if (inTower(x, y)) awaken(x);
+    else strike(x, y);
   }
   if (e.timeStamp - contact.t > 85) velocity.fill(0);
-};
-canvas.onlostpointercapture = (e) => contacts.delete(e.pointerId);
-canvas.onwheel = (e) => {
+});
+listen(canvas, 'lostpointercapture', (e) => contacts.delete(e.pointerId));
+listen(canvas, 'wheel', (e) => {
   e.preventDefault();
   zoom(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 16 : 1), -300, 300) * 0.0011));
-};
-hours.forEach((b, i) => (b.onclick = () => select(i)));
-$('#hide').onclick = () => immerse(true);
-$('#pause').onclick = () => freeze(!paused);
-$('#sound').onclick = switchSound;
-$('#wind').oninput = (e) => {
+});
+hours.forEach((b, i) => listen(b, 'click', () => select(i)));
+listen($('#hide'), 'click', () => immerse(true));
+listen($('#pause'), 'click', () => freeze(!paused));
+listen($('#sound'), 'click', switchSound);
+listen($('#wind'), 'input', (e) => {
   state.wind = e.target.valueAsNumber / 100;
   e.target.style.setProperty('--level', e.target.value + '%');
   soundLevel();
-};
+});
 function recenter() {
-  target.splice(0, 3, 0, 0, 1);
-  state.orb.fill(0);
+  target[0] = target[1] = 0;
+  target[2] = 1;
+  centering = true;
   velocity.fill(0);
   invalidate();
 }
-canvas.ondblclick = (e) => {
-  if (!inTower(e.clientX, e.clientY)) recenter();
-};
-addEventListener('keydown', (e) => {
+listen(canvas, 'dblclick', (e) => {
+  if (!inTower(e.clientX, e.clientY) && !inSun(e.clientX, e.clientY)) recenter();
+});
+listen(window, 'keydown', (e) => {
   if (!scene || collect.dialog.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
       e.target.matches('input:not([type=range]),textarea,[contenteditable]')) return;
+  if (e.key === ' ' && e.target.matches('button')) return;
   const key = e.key.toLowerCase();
   if (['1','2','3','h','m','s',' '].includes(key)) {
     e.preventDefault();
@@ -291,14 +322,43 @@ function paint() {
   if (paused) scene.draw(state, Math.round(innerWidth * scale), Math.round(innerHeight * scale), 1);
   else scene.draw(state, width, height, quality);
 }
+function approach(a, b, factor) {
+  if (motion.matches || Math.abs(a - b) < .0001) return b;
+  dirty = true;
+  return a + (b - a) * factor;
+}
+// Use visible scene time, including on slow devices and after a tab switch.
+function nightSky(dt) {
+  if (motion.matches) {
+    state.meteor[3] = 0;
+    return;
+  }
+  state.starlight += dt;
+  if (chapter !== 2) return;
+  const m = state.meteor;
+  if (state.time >= nextStar) {
+    nextStar = state.time + 9 + Math.random() * 7;
+    m[0] = (.08 + .23 * Math.random()) * state.viewport[0];
+    m[1] = .094 + Math.random() * .046;
+    m[2] = Math.min(.11, state.viewport[0] * .18);
+    meteorAge = 0;
+  }
+  if (meteorAge >= 1.35) return;
+  meteorAge += dt;
+  m[0] -= dt * m[2] * 2;
+  m[1] += dt * m[2] * .71;
+  m[3] = Math.sin(Math.PI * Math.min(1, meteorAge / 1.35)) ** 2;
+  if (meteorAge >= 1.35) m[3] = 0;
+}
 function tick(now) {
   frame = 0;
-  if (!scene || !active || document.hidden) return;
+  if (!scene || !active || sleeping) return;
   const ms = last ? now - last : 0,
     dt = Math.min(0.1, Math.max(0, ms * 0.001));
   last = now;
   if (!paused) {
     state.time += dt;
+    nightSky(dt);
     if (state.chime >= 0) {
       state.chime += dt;
       if (state.chime >= 6) state.chime = -1;
@@ -325,24 +385,24 @@ function tick(now) {
       }
     }
   }
-  if (!motion.matches && !contacts.size && Math.hypot(...velocity) > 0.002) {
+  if (!motion.matches && !contacts.size && Math.hypot(velocity[0], velocity[1]) > 0.002) {
     pan(velocity[0] * dt, velocity[1] * dt);
-    velocity[0] *= Math.exp(-dt * 7);
-    velocity[1] *= Math.exp(-dt * 7);
+    const decay = Math.exp(-dt * 7);
+    velocity[0] *= decay;
+    velocity[1] *= decay;
   }
   if (!paused || dirty) {
     dirty = false;
-    function approach(a, b, speed) {
-      if (Math.abs(a - b) < 0.0001) return b;
-      invalidate();
-      return motion.matches ? b : a + (b - a) * (1 - Math.exp(-dt * speed));
-    }
-    for (let i = 0; i < 3; i++) {
-      state.eye[i] = approach(state.eye[i], target[i], contacts.size ? 23 : 10);
+    const factor = 1 - Math.exp(-dt * (contacts.size ? 23 : 10));
+    for (let i = 0; i < 3; i++) state.eye[i] = approach(state.eye[i], target[i], factor);
+    if (centering) {
+      for (let i = 0; i < 2; i++) state.orb[i] = approach(state.orb[i], 0, factor);
+      centering = !!(state.orb[0] || state.orb[1]);
     }
     if (transition) {
       // All passes use the same weights, even when a dissolve is interrupted.
-      const u = motion.matches ? 1 : clamp((now - transition.start) / 1650, 0, 1);
+      transition.elapsed += dt;
+      const u = motion.matches ? 1 : Math.min(transition.elapsed / 1.65, 1);
       const mix = u * u * (3 - 2 * u);
       for (let i = 0; i < 3; i++)
         state.hour[i] = transition.from[i] * (1 - mix) + Number(i === chapter) * mix;
@@ -356,6 +416,7 @@ function tick(now) {
     }
   }
   if (!paused || dirty) schedule();
+  else last = 0;
 }
 const collect = collection(async (width, height, mark) => {
   if (!active || !scene) throw Error('Scene unavailable');
@@ -371,15 +432,39 @@ const collect = collection(async (width, height, mark) => {
   }
   const blob = await png;
   return { blob: id === generation ? blob : null, title };
-}, announce);
-$('#print').onclick = () => { if (scene) collect.open(); };
-addEventListener('resize', resize);
-motion.addEventListener('change', () => freeze(motion.matches));
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stop();
-  else invalidate();
-  if (enabled && audio) (document.hidden ? audio.suspend() : audio.resume()).catch(() => {});
+}, announce, listen);
+listen($('#print'), 'click', () => { if (scene) collect.open(); });
+listen(window, 'resize', resize);
+listen(motion, 'change', () => {
+  if (motion.matches) {
+    meteorAge = Infinity;
+    state.meteor[3] = 0;
+  }
+  freeze(motion.matches);
 });
+// Focus can move between the paper reader's toolbar and its same-origin frame.
+const host = window.frameElement ? window.parent : window;
+function sleep(on) {
+  if (!active || sleeping === on) return;
+  sleeping = on;
+  clearTimeout(suspendTimer);
+  if (on) stop();
+  else invalidate();
+  if (!audio) return;
+  soundLevel();
+  if (on) audio.suspend().catch(() => {});
+  else if (enabled) audio.resume().catch(() => {});
+}
+function syncFocus() {
+  sleep(document.hidden || !host.document.hasFocus());
+}
+listen(document, 'visibilitychange', syncFocus);
+listen(host, 'focus', syncFocus);
+listen(host, 'blur', () => sleep(host === window || !host.document.hasFocus()));
+if (host !== window) {
+  listen(window, 'focus', syncFocus);
+  listen(window, 'blur', syncFocus);
+}
 function release() {
   generation++;
   stop();
@@ -387,30 +472,34 @@ function release() {
   scene?.dispose();
   scene = null;
 }
-addEventListener('pagehide', (e) => {
+listen(window, 'pagehide', (e) => {
   active = false;
   release();
   clearTimeout(suspendTimer);
   clearTimeout(toastTimer);
-  if (e.persisted) audio?.suspend().catch(() => {});
-  else {
+  if (e.persisted) {
+    sleeping = true;
+    soundLevel();
+    audio?.suspend().catch(() => {});
+  } else {
+    lifetime.abort();
     audio?.close().catch(() => {});
     audio = null;
     enabled = false;
   }
 });
-addEventListener('pageshow', (e) => {
+listen(window, 'pageshow', (e) => {
   if (!e.persisted) return;
   active = true;
-  if (enabled) audio?.resume().catch(() => {});
+  syncFocus();
   start();
 });
-canvas.addEventListener('webglcontextlost', (e) => {
+listen(canvas, 'webglcontextlost', (e) => {
   e.preventDefault();
   release();
   announce('正在恢复画卷…', 0);
 });
-canvas.addEventListener('webglcontextrestored', () => {
+listen(canvas, 'webglcontextrestored', () => {
   if (active) start();
 });
 async function start() {
@@ -421,7 +510,7 @@ async function start() {
     if (id !== generation) return next.dispose();
     scene = next;
     announce('');
-    tick(performance.now());
+    if (!sleeping) tick(performance.now());
   } catch (error) {
     if (id !== generation) return;
     release();
@@ -433,5 +522,6 @@ async function start() {
     document.querySelectorAll('button,input').forEach((b) => (b.disabled = true));
   }
 }
+syncFocus();
 freeze(motion.matches);
 start();

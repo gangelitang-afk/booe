@@ -95,8 +95,8 @@ function flock(state, vertices) {
     vertices[count++] = phase;
   }
   const { time, eye, portrait } = state;
+  const dx = ((time * 0.012 + 1.12) % 2.76) - 1.29;
   for (let i = 0; i < 10; i++) {
-    let dx = ((time * 0.012 + 1.12) % 2.76) - 1.29;
     let x =
       dx * (1 - portrait * 0.54) + portrait * 0.127 - i * 0.024 * (1 - portrait * 0.46) - eye[0] * 0.44;
     let y =
@@ -108,9 +108,11 @@ function flock(state, vertices) {
       eye[1] * 0.44;
     bird(x, y, 0.0047 + (i % 4) * 0.0022, time * 3.4 + i * 7.2, 0.87, 1);
   }
-  for (const [x, y, t, power] of state.strikes) {
-    const age = time - t;
-    if (age >= 6 || power < 0.9) continue;
+  for (let j = 0; j < state.strikes.length; j++) {
+    const hit = state.strikes[j];
+    const age = time - hit[2];
+    if (age >= 6 || hit[3] < 0.9) continue;
+    const x = hit[0], y = hit[1];
     for (let i = 0; i < 6; i++) {
       const sign = x < 0 ? 1 : -1;
       const flight = age - i * 0.065;
@@ -225,27 +227,16 @@ function renderer(canvas, gl, images, allocate) {
       );
     gl.useProgram(pr);
     const loc = {};
-    for (const key of [
-      'hour',
-      'eye',
-      'orb',
-      'viewport',
-      'strikes',
-      'time',
-      'drift',
-      'portrait',
-      'density',
-      'towerBase',
-      'chime',
-    ])
+    const count = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < count; i++) {
+      const key = gl.getActiveUniform(pr, i).name.replace(/\[0\]$/, '');
       loc[key] = gl.getUniformLocation(pr, key);
+      const unit = ['haze', 'farRock', 'midRock', 'nearRock', 'pavilion'].indexOf(key);
+      if (unit >= 0) gl.uniform1i(loc[key], unit);
+    }
     locations.set(pr, loc);
-    ['haze', 'farRock', 'midRock', 'nearRock', 'pavilion'].forEach((key, i) =>
-      gl.uniform1i(gl.getUniformLocation(pr, key), i),
-    );
   }
-  const source = gl.getUniformLocation(imprint, 'image');
-  const flip = gl.getUniformLocation(imprint, 'flip');
+  const { image: source, flip } = locations.get(imprint);
   const paper = allocate('Texture');
   function sign(mark, width, height) {
     gl.useProgram(imprint);
@@ -305,7 +296,9 @@ function renderer(canvas, gl, images, allocate) {
   const layers = [5, 6].map((unit) => ({
     unit, texture: allocate('Texture'), target: allocate('Framebuffer'),
   }));
-  let front = 0, strip = 0, cachedView = '', cw = 0, ch = 0;
+  const view = new Float64Array(11);
+  const cachedView = new Float64Array(11);
+  let front = 0, strip = 0, valid = false, cw = 0, ch = 0;
   function prepareLayers(w, h) {
     for (const {unit, texture, target} of layers) {
       gl.activeTexture(gl.TEXTURE0 + unit);
@@ -320,29 +313,37 @@ function renderer(canvas, gl, images, allocate) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       if (!complete) return false;
     }
-    cachedView = '';
+    valid = false;
     cw = w;
     ch = h;
     return true;
   }
-  let skyTime, skyDrift;
+  let skyTime, skyDrift, skyStars;
   function background(state, w, h, low) {
-    const movingMist = state.strikes.some((tap) => tap[3] && state.time - tap[2] < 3.6);
-    if (!low || state.chime >= 0 || movingMist || ((cw !== w || ch !== h) && !prepareLayers(w, h))) {
-      cachedView = '';
+    const latest = state.strikes[4];
+    const movingMist = latest[3] && state.time - latest[2] < 3.6;
+    if (!low || state.chime >= 0 || state.meteor[3] || movingMist || ((cw !== w || ch !== h) && !prepareLayers(w, h))) {
+      valid = false;
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return;
     }
-    const view = [...state.hour, ...state.eye, ...state.orb, state.portrait, ...state.viewport].join(',');
-    const refresh = view !== cachedView;
+    view.set(state.hour);
+    view.set(state.eye, 3);
+    view.set(state.orb, 6);
+    view[8] = state.portrait;
+    view.set(state.viewport, 9);
+    let refresh = !valid;
+    for (let i = 0; i < view.length && !refresh; i++) refresh = view[i] !== cachedView[i];
     gl.bindFramebuffer(gl.FRAMEBUFFER, layers[1 - front].target);
     if (!refresh) {
       if (!strip) {
         skyTime = state.time;
         skyDrift = state.drift;
+        skyStars = state.starlight;
       }
       gl.uniform1f(locations.get(sky).time, skyTime);
       gl.uniform1f(locations.get(sky).drift, skyDrift);
+      gl.uniform1f(locations.get(sky).starlight, skyStars);
       // Past z=.08 the sheet is opaque. Bound its lowest possible
       // horizon with the maximum swell, including camera tilt and zoom.
       const horizon = 0.5 + (0.15 - state.eye[1] * 0.81) * state.eye[2] / state.viewport[1];
@@ -358,7 +359,8 @@ function renderer(canvas, gl, images, allocate) {
     if (refresh || strip === 6) {
       front = 1 - front;
       strip = 0;
-      cachedView = view;
+      cachedView.set(view);
+      valid = true;
     }
     // Use a textured draw instead of blitting to a discarded back buffer.
     gl.useProgram(imprint);
@@ -367,6 +369,26 @@ function renderer(canvas, gl, images, allocate) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const taps = new Float32Array(20);
+  function use(pr, state) {
+    gl.useProgram(pr);
+    const loc = locations.get(pr);
+    gl.uniform3fv(loc.hour, state.hour);
+    gl.uniform3fv(loc.eye, state.eye);
+    gl.uniform2fv(loc.viewport, state.viewport);
+    if (pr === birds) return;
+    gl.uniform4fv(loc.strikes, taps);
+    gl.uniform1f(loc.time, state.time);
+    gl.uniform1f(loc.drift, state.drift);
+    if (pr === gold) return;
+    gl.uniform2fv(loc.orb, state.orb);
+    gl.uniform1f(loc.portrait, state.portrait);
+    if (pr === sky) {
+      gl.uniform2fv(loc.towerBase, state.tower);
+      gl.uniform1f(loc.chime, state.chime);
+      gl.uniform4fv(loc.meteor, state.meteor);
+      gl.uniform1f(loc.starlight, state.starlight);
+    }
+  }
   return function draw(state, width, height, quality, mark) {
     if (gl.isContextLost()) {
       if (quality === 2) throw Error('WebGL context lost');
@@ -380,40 +402,30 @@ function renderer(canvas, gl, images, allocate) {
     if (quality === 2 && (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height))
       throw Error('4K render target unavailable');
     gl.viewport(0, 0, width, height);
-    function use(pr) {
-      gl.useProgram(pr);
-      const loc = locations.get(pr);
-      gl.uniform3fv(loc.hour, state.hour);
-      gl.uniform3fv(loc.eye, state.eye);
-      gl.uniform2fv(loc.orb, state.orb);
-      gl.uniform2fv(loc.towerBase, state.tower);
-      gl.uniform1f(loc.chime, state.chime);
-      gl.uniform2fv(loc.viewport, state.viewport);
-      gl.uniform4fv(loc.strikes, taps);
-      for (const key of ['time', 'drift', 'portrait']) gl.uniform1f(loc[key], state[key]);
-      gl.uniform1f(loc.density, height / 800 / state.viewport[1]);
-    }
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
-    use(sky);
+    use(sky, state);
     background(state, width, height, quality === 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (!grids[quality]) grids[quality] = grid(690, 360);
     const geo = grids[quality];
-    use(sea);
+    use(sea, state);
     gl.bindVertexArray(geo.vao);
     gl.drawElements(gl.TRIANGLE_STRIP, geo.count, gl.UNSIGNED_INT, 0);
-    use(birds);
+    use(birds, state);
     const count = flock(state, wings);
     gl.bindVertexArray(flight.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, flight.vbo);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, wings, 0, count * 5);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     gl.bindVertexArray(null);
-    use(gold);
+    use(gold, state);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    gl.drawArrays(gl.POINTS, 0, [1560, 3260, 3260][quality]);
+    gl.uniform1f(locations.get(gold).density, height / 800 / state.viewport[1]);
+    const last = state.strikes[4];
+    const first = last[3] && state.time - last[2] < 8 ? 0 : 650;
+    gl.drawArrays(gl.POINTS, first, (quality ? 3260 : 1560) - first);
     if (mark) sign(mark, width, height);
   };
 }

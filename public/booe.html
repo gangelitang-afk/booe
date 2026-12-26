@@ -41,6 +41,8 @@
     .stat-card--accent .stat-card__num {
       color: var(--red);
     }
+    .stat-card:has(#launched) { container-type: inline-size; }
+    #launched { font-size: min(15cqi, clamp(24px, 2.8vw, 34px)); }
 
     .stat-card__label {
       margin-top: 8px;

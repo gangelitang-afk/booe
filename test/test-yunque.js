@@ -30,7 +30,14 @@ async function verifyPrint(page, width, height, name) {
   await page.waitForSelector('#collect[open]');
   if (clean) {
     await page.check('[value=clean]');
-    assert(await page.isHidden('#signing'));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#signing')).opacity < .5);
+    assert(await page.isVisible('#signing'));
+    for (const field of ['#seal', '[value=white]', '[value=red]']) assert(await page.isDisabled(field));
+    assert(await page.isVisible('#clean-note'));
+    await capture(page, 'collect-clean-state');
+    await page.check('[value=scroll]');
+    assert(await page.isEnabled('#seal') && await page.isEnabled('[value=red]'));
+    await page.check('[value=clean]');
   } else {
     assert.equal(await page.inputValue('#seal'), '止一');
     assert(await page.isChecked('[value=white]'));
@@ -271,6 +278,132 @@ async function exercise(page) {
   await inspect(page);
 }
 
+// Drive the page clock independently of Chromium's compositor. Read actual
+// shader inputs, without exposing scene state or a test API in production.
+async function details(open) {
+  const page = await open(640, 400);
+  await page.addInitScript(() => {
+    const callbacks = new Map();
+    let id = 0, now = 10000;
+    window.requestAnimationFrame = cb => { callbacks.set(++id, cb); return id; };
+    window.cancelAnimationFrame = key => callbacks.delete(key);
+    window.advance = (ms = 100) => {
+      now += ms;
+      const batch = [...callbacks.values()];
+      callbacks.clear();
+      for (const cb of batch) cb(now);
+      return batch.length;
+    };
+    window.AudioContext = class extends AudioContext {
+      constructor() { super(); window.ctx = this; }
+    };
+    const proto = WebGL2RenderingContext.prototype;
+    const locate = proto.getUniformLocation;
+    const names = new WeakMap();
+    window.values = {};
+    proto.getUniformLocation = function(program, key) {
+      const loc = locate.call(this, program, key);
+      if (loc) names.set(loc, key);
+      return loc;
+    };
+    for (const op of ['uniform1f','uniform2fv','uniform3fv','uniform4fv']) {
+      const send = proto[op];
+      proto[op] = function(loc, data) {
+        values[names.get(loc)] = typeof data === 'number' ? data : [...data];
+        return send.call(this, loc, data);
+      };
+    }
+  });
+  const ready = async () => page.waitForSelector('#scroll[data-ready]');
+  await page.goto('/yunque.html');
+  await ready();
+  await page.keyboard.press('m');
+  await page.waitForSelector('#sound[aria-pressed=true]');
+  await page.keyboard.press('3');
+  for (const mode of ['visibility', 'focus']) {
+    const frozen = await page.evaluate(async mode => {
+      advance();
+      advance();
+      window.wake = on => {
+        if (mode === 'focus') window.dispatchEvent(new Event(on ? 'focus' : 'blur'));
+        else {
+          Object.defineProperty(document, 'hidden', { configurable:true, value:!on });
+          document.dispatchEvent(new Event('visibilitychange'));
+        }
+      };
+      wake(false);
+      const pending = advance(60000);
+      return { pending, time: values.time, hour: values.hour };
+    }, mode);
+    assert.equal(frozen.pending, 0);
+    await page.waitForFunction(() => ctx.state === 'suspended', null, { polling: 20 });
+    const resume = await page.evaluate(() => {
+      wake(true);
+      const pending = advance();
+      const first = { pending, time: values.time, hour: values.hour };
+      advance(16);
+      return [first, values.time];
+    });
+    assert.deepEqual(resume[0], {...frozen, pending:1});
+    assert(Math.abs(resume[1] - frozen.time - .016) < .00001);
+    await page.waitForFunction(() => ctx.state === 'running', null, { polling: 20 });
+  }
+  await page.keyboard.press('m');
+  const meteor = await page.evaluate(() => {
+    for (let i = 0; i < 170 && values.meteor[3] < .95; i++) advance();
+    return [values.time, values.meteor[3]];
+  });
+  assert(meteor[0] >= 9 && meteor[0] < 17 && meteor[1] >= .95);
+  await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(() => { advance(); return advance(60000); }), 0);
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.waitForFunction(() => advance() === 1, null, {polling: 25});
+  await page.screenshot({path: filename('meteor')});
+  await page.setViewportSize({width: 640, height: 400});
+  await page.waitForFunction(() => advance() === 1, null, {polling: 25});
+  await page.mouse.move(301, 123);
+  await page.mouse.down();
+  await page.mouse.move(354, 144);
+  await page.mouse.up();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('+');
+  const view = n => page.evaluate(n => {
+    for (let i = 0; i < n; i++) advance(60);
+    return [...values.eye, ...values.orb];
+  }, n);
+  const moved = await view(22);
+  assert(moved[0] > .06 && moved[2] > 1.15 && moved[3] > .1 && moved[4] > .04);
+  await page.mouse.dblclick(200, 245);
+  const halfway = await view(2);
+  for (const i of [0,2,3,4]) {
+    assert(halfway[i] < moved[i] && halfway[i] > (i === 2 ? 1 : 0), 'damped axis ' + i);
+  }
+  assert.deepEqual(await view(20), [0,0,1,0,0]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => advance() === 1, null, { polling: 25 });
+  await page.evaluate(() => advance());
+  assert.equal(await page.evaluate(() => values.meteor[3]), 0);
+  await page.keyboard.press('s');
+  await page.fill('#seal', '松间明月');
+  await page.check('[value=red]');
+  await page.reload();
+  await ready();
+  await page.keyboard.press('s');
+  assert.equal(await page.inputValue('#seal'), '松间明月');
+  assert(await page.isChecked('[value=red]'));
+  await page.fill('#seal', '');
+  await page.locator('#seal').blur();
+  assert.equal(await page.inputValue('#seal'), '止一');
+  assert.equal(await page.evaluate(() => localStorage.getItem('booe:yunque:seal')), null);
+  await page.reload();
+  await ready();
+  await page.keyboard.press('s');
+  assert.equal(await page.inputValue('#seal'), '止一');
+  assert(await page.isChecked('[value=white]'));
+  await page.close();
+  console.log('✓ hidden/blur, audio, zero dt, meteor', meteor, 'damped reset, seal storage');
+}
+
 async function fallback(open) {
   const page = await open(390,844,true);
   await page.addInitScript(() => {
@@ -397,6 +530,11 @@ require('./browser.cjs')(async (open) => {
         .removeAlpha().raw().toBuffer();
       const brightness = (buf) => buf.reduce((sum, c) => sum + c, 0) / buf.length;
       assert(brightness(await tower(lit)) - brightness(await tower(night)) > 5, 'tower lights');
+      const foot = async png => (await sharp(await sharp(png).extract({
+        left:870, top:418, width:245, height:56,
+      }).toBuffer()).stats()).channels.map(c => c.mean);
+      const a = await foot(night), b = await foot(lit);
+      assert(b[0] - a[0] > 5 && b[0] - a[0] > b[2] - a[2], 'warm light in cliff mist');
       await page.click('#hide');
       await page.waitForFunction(
         () => document.querySelector('main').inert && !document.querySelector('output').value,
@@ -424,6 +562,14 @@ require('./browser.cjs')(async (open) => {
       await touch('touchEnd', []);
       await page.waitForTimeout(650);
       assert((await imageDiff(portrait, await page.screenshot())) > 7, 'pinch');
+      await page.touchscreen.tap(120, 480);
+      await page.touchscreen.tap(122, 481);
+      await page.waitForFunction(() => {
+        const gl = document.querySelector('#scroll').getContext('webgl2');
+        const pr = gl.getParameter(gl.CURRENT_PROGRAM);
+        return gl.getUniform(pr, gl.getUniformLocation(pr, 'eye'))[2] === 1;
+      });
+      console.log('✓ touch double-tap after pinch');
       await page.tap('#pause');
       await page.touchscreen.tap(157, 536);
       await page.waitForTimeout(500);
@@ -463,34 +609,55 @@ require('./browser.cjs')(async (open) => {
     await page.close();
   }
   assert.deepEqual(errors, []);
+  await details(open);
   await fallback(open);
-  const lab = await open(1440, 900);
-  await lab.goto('/lab.html');
-  const card = lab.locator('.projects a.yunque');
-  await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await capture(lab, 'lab');
-  await card.click();
-  await lab.waitForSelector('canvas[data-ready]');
-  await lab.close();
-  const phone = await open(390, 844, true);
-  await phone.goto('/lab.html');
-  await phone
-    .locator('.yunque')
-    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await capture(phone, 'lab-mobile');
-  await phone.close();
-  const desk = await open(1440, 900, false, { reducedMotion: 'reduce' });
-  await desk.goto('/index.html?mode=paper');
-  await desk.waitForFunction(() => !!window.__booeDesk?.walkToZone);
-  await desk.locator('[data-dock-zone="lab"]').dblclick();
-  await desk.locator('#tab-lab-tool').click();
-  await desk.locator('#panel-lab-tool [data-desk-open="yunque.html"]').click();
-  const reader = desk.frameLocator('#pdesk-reader-frame');
-  await reader.locator('canvas[data-ready]').waitFor();
-  assert(await reader.locator('html.in-paper-desk').count());
-  await capture(desk, 'desk');
-  await desk.click('[data-close-dialog]');
-  await desk.locator('#pdesk-reader').waitFor({ state: 'hidden' });
-  await desk.close();
-  console.log('✓ desktop, touch, pinch, audio, hours, hide, print, lab, WebGL, offline');
+  await entrances(open);
+  console.log('✓ desktop, touch, pinch, audio, hours, hide, print, entries, WebGL, offline');
 });
+
+async function entrances(open) {
+  for (const mobile of [false, true]) {
+    const w = mobile ? 390 : 1440, h = mobile ? 844 : 900;
+    const suffix = mobile ? '-mobile' : '';
+    const page = await open(w, h, mobile, { reducedMotion: 'reduce' });
+    for (const [name, url, root] of [
+      ['lab', 'lab.html', '.projects'],
+      ['index', 'index.html?mode=editorial', '#editorial-shell'],
+      ['booe', 'booe.html', '.timeline-text'],
+    ]) {
+      await page.goto('/' + url);
+      const link = page.locator(root + ' a[href="yunque.html"]:not(#resume-browsing)');
+      await page.evaluate(() => document.fonts.ready);
+      await link.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await link.click({ trial: true });
+      await page.screenshot({ path: filename(name + suffix) });
+      await link.click();
+      await page.waitForSelector('canvas[data-ready]');
+    }
+    await page.goto('/index.html?mode=paper');
+    await page.waitForFunction(() => !!window.__booeDesk?.walkToZone);
+    await page.locator('[data-dock-zone="lab"]').dblclick();
+    await page.locator('#tab-lab-tool').click();
+    const entry = page.locator('#panel-lab-tool [data-desk-open="yunque.html"]');
+    await entry.click({ trial: true });
+    await page.screenshot({ path: filename('index-paper' + suffix) });
+    await entry.click();
+    const reader = page.frameLocator('#pdesk-reader-frame');
+    await reader.locator('canvas[data-ready]').waitFor({timeout: 90000});
+    assert(await reader.locator('html.in-paper-desk').count());
+    const rect = await page.locator('#pdesk-reader-frame').boundingBox();
+    assert(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= w && rect.y + rect.height <= h);
+    const canvas = await reader.locator('#scroll').boundingBox();
+    for (const key of Object.keys(rect)) assert(Math.abs(canvas[key] - rect[key]) < 1, key);
+    await page.screenshot({ path: filename('desk' + suffix) });
+    await reader.locator('#print').click();
+    await reader.locator('#seal').fill('云外');
+    await page.keyboard.press('Escape');
+    await reader.locator('#collect').waitFor({ state: 'hidden' });
+    assert(await page.isVisible('#pdesk-reader'));
+    await page.click('[data-close-dialog]');
+    await page.locator('#pdesk-reader').waitFor({ state: 'hidden' });
+    await page.close();
+    console.log('✓ lab, index, booe, desk iframe', w);
+  }
+}

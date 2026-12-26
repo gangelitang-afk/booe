@@ -28,13 +28,16 @@ void main(){
 }`;
 export const skyFragment = `
 in vec2 uv;
+uniform vec4 meteor;
+uniform float starlight;
 out vec4 color;
 float cloud(vec2 p){
   return texture(haze,p).g*.72+texture(haze,p*2.17).r*.28;
 }
 void main(){
   vec2 p=world(uv);
-  vec2 s=p-sun();
+  vec2 source=sun();
+  vec2 s=p-source;
   float d=length(s);
   float r=mix(.102,.072,portrait);
   float glow=exp(-d*3.45);
@@ -51,6 +54,7 @@ void main(){
   sky+=dust*(.23+.69*glow)*gilt()*(1.-hour.z*.65);
   sky+=vec3(.09,.06,.035)*(silk-.48);
 
+  float echo=0.;
   if(hour.z>.001){
     // A rift of starlight, fixed behind the passing cloud deck.
     vec2 field=p+eye.xy*.08;
@@ -62,8 +66,21 @@ void main(){
     vec2 cell=floor(tile);
     vec2 center=vec2(grain(cell),grain(cell.yx+12.))*.81;
     float distanceToStar=length(fract(tile)-.5-center);
-    float stars=step(.438-river*.16,grain(cell+55.))*exp(-distanceToStar*18.);
+    float phase=center.y*87.+starlight*(1.26+center.x*1.4);
+    float breath=1.+(.14+.19*center.y)*sin(phase);
+    float stars=step(.438-river*.16,grain(cell+55.))*exp(-distanceToStar*18.)*breath;
     sky+=hour.z*(vec3(.36,.34,.56)*dustLane+stars*(.82+river*.58))*(1.-smoothstep(.21,.39,p.y));
+    if(meteor.w>0.){
+      vec2 delta=field-meteor.xy;
+      vec2 trail=vec2(dot(delta,vec2(.942,-.334)),dot(delta,vec2(.334,.942)));
+      float tail=1.-smoothstep(0.,meteor.z,trail.x);
+      float pixel=max(fwidth(trail.y),.00055);
+      float width=max(pixel,.00105);
+      float line=exp(-abs(trail.y)*2.6/width)*tail*min(1.,.00105/pixel);
+      float head=exp(-length(delta)*620.);
+      sky+=vec3(.59,.82,1.)*meteor.w*(head*.64+line*.56*smoothstep(-width,0.,trail.x))*(1.-dust*.72);
+      echo=meteor.w*exp(-delta.x*delta.x*36.-abs(field.y-.441)*9.);
+    }
   }
   // Approximate forward scattering through two depths of moving vapour.
   // Only the luminous disc has a boundary. The aureole decays continuously.
@@ -78,15 +95,15 @@ void main(){
   vec3 scatter=tint(vec3(1.,.74,.38),vec3(1.,.41,.23),vec3(.41,.72,1.));
   sky+=scatter*(.139*corona+.196*bloom)*(.39+.61*transmission);
   vec3 sunCol=tint(vec3(1.14,1.045,.795),vec3(1.22,.985,.676),vec3(.967,1.02,1.11));
-  float maria=cloud(s*vec2(1.4,1.47)+.38);
-  sunCol-=hour.z*smoothstep(.39,.72,maria)*.165;
+  if(hour.z>0.) sunCol-=hour.z*smoothstep(.39,.72,cloud(s*vec2(1.4,1.47)+.38))*.165;
   sunCol-=min(1.,radial*radial)*vec3(.028,.046,.103);
   sky=mix(sky,sunCol-(mist-.45)*.15,disc);
   sky=mix(sky,light+scatter*.086*glow,veil*.76);
   // Project gaps in the lower cloud deck along the light direction.
   float angle=s.x/max(.065,s.y+.049);
-  float gap=cloud(vec2(angle*.24-drift*.007+sun().x*.38,.413));
-  float rays=smoothstep(.36,.69,gap)*smoothstep(.035,.152,s.y)
+  float gap=cloud(vec2(angle*.24-drift*.007+source.x*.38,.413));
+  float aperture=cloud(vec2(source.x*.62+angle*.051-drift*.004,.28));
+  float rays=smoothstep(.36,.69,gap+(aperture-.5)*.34)*smoothstep(.035,.152,s.y)
     *exp(-abs(s.x)*3.9)*(.56+.44*transmission);
   float shine=exp(-abs(s.x)*5.);
   sky+=scatter*rays*.24;
@@ -103,6 +120,8 @@ void main(){
   }
   // Independent depth planes, each with its own advected bank of vapour.
   vec3 teal=tint(vec3(.053,.29,.32),vec3(.294,.146,.24),vec3(.047,.18,.302));
+  vec3 mineral=tint(vec3(.12,.399,.405),vec3(.49,.204,.24),vec3(.103,.28,.46));
+  vec3 malachite=tint(vec3(.27,.50,.39),vec3(.72,.32,.24),vec3(.23,.44,.52));
   for(int i=0;i<3;i++){
     float k=float(i);
     vec2 rock=p+eye.xy*(.26+.24*k);
@@ -116,8 +135,6 @@ void main(){
     float sea=airPos.y+(n-.5)*.225+(wisps-.5)*.135;
     float bank=smoothstep(.335+.073*k,.528+.071*k,sea);
     float pigment=m.g;
-    vec3 mineral=tint(vec3(.12,.399,.405),vec3(.49,.204,.24),vec3(.103,.28,.46));
-    vec3 malachite=tint(vec3(.27,.50,.39),vec3(.72,.32,.24),vec3(.23,.44,.52));
     vec3 stone=mix(shade(),mineral,smoothstep(.05,.7,pigment)*.77);
     stone=mix(stone,malachite,smoothstep(.36,.74,pigment)*.52);
     stone+=smoothstep(.51,.82,pigment)*scatter*.32;
@@ -125,31 +142,27 @@ void main(){
       vec2 tower=(p-towerBase)*1760.;
       vec2 tile=(tower+vec2(76.,201.))/vec2(152.,208.);
       vec2 dx=dFdx(tile),dy=dFdy(tile);
-      if(chime>=0. && abs(tower.x)<215. && abs(tower.y+68.)<155.){
+      float level=clamp(floor(-tower.y/27.),0.,4.);
+      float rise=smoothstep(0.,.32,chime-level*.275)*(1.-smoothstep(2.3,4.9,chime));
+      float wing=tower.x/(1.-.108*level);
+      float floorY=tower.y+level*27.;
+      if(rise>0. && abs(tower.x)<215. && abs(tower.y+68.)<155.){
         // Each band follows the eave above its windows, from the ground up.
-        float fade=1.-smoothstep(2.3,4.9,chime);
-        float level=clamp(floor(-tower.y/27.),0.,4.);
-        float lit=smoothstep(0.,.32,chime-level*.275)*fade;
-        float fx=tower.x/(1.-level*.108);
-        float fy=tower.y+level*27.+11.;
-        float halo=exp(-abs(fy)*.092-fx*fx*.00032);
+        float fy=floorY+11.;
+        float halo=exp(-abs(fy)*.092-wing*wing*.00032);
         float swirl=sin(tower.x*.038-chime*3.1+level*.85);
         float ribbon=exp(-abs(fy+swirl*7.)*.21);
-        float wings=smoothstep(24.,72.,abs(fx))*(1.-smoothstep(76.,202.,abs(fx)));
-        sky+=vec3(1.,.62,.19)*lit*(halo*.88+wings*ribbon*(.18+.09*swirl));
+        float wings=smoothstep(24.,72.,abs(wing))*(1.-smoothstep(76.,202.,abs(wing)));
+        sky+=vec3(1.,.62,.19)*rise*(halo*.88+wings*ribbon*(.18+.09*swirl));
       }
       if(abs(tower.x)<76. && tower.y<7. && tower.y> -201.){
         vec4 timber=textureGrad(pavilion,tile,dx,dy);
-        float level=clamp(floor(-tower.y/27.),0.,4.);
-        float floorY=tower.y+level*27.;
-        float wing=tower.x/(1.-.108*level);
         float candle=.95+.046*sin(2.9*time+level*3.7)+.031*sin(5.3*time+floor(wing*.13));
         vec3 lamp=tint(vec3(1.09,.605,.24),vec3(1.48,.833,.304),vec3(1.65,.91,.38));
         float lantern=smoothstep(.034,.57,timber.r-timber.g);
         float bounce=exp(-abs(floorY+14.)*.118)*(1.-smoothstep(33.,54.,abs(wing)));
-        float rim=smoothstep(.18,.63,timber.g)*(.58-.36*sign(rock.x-sun().x)*wing/68.);
+        float rim=smoothstep(.18,.63,timber.g)*(.58-.36*sign(rock.x-source.x)*wing/68.);
         vec3 wood=shade()*.6+scatter*rim+lamp*candle*(lantern*.89+.24*bounce);
-        float rise=smoothstep(0.,.32,chime-level*.275)*(1.-smoothstep(2.3,4.9,chime));
         wood+=rise*vec3(1.22,.8,.32)*(lantern*1.42+bounce*.55+rim*.49);
         stone=mix(stone,wood,timber.a);
         m.a+=timber.a*(1.-m.a);
@@ -158,10 +171,20 @@ void main(){
     float air=clamp(.62-.302*k+bank*.88+shine*(.28-.105*k),0.,1.);
     vec3 steam=mix(teal*1.65,fog,clamp(.44+.67*shine+.28*(n-.5)-.119*k,0.,1.));
     steam+=gilt()*(.155*shine+max(0.,wisps-.49)*.42);
+    if(i==0) steam+=vec3(.016,.037,.056)*echo;
     sky=mix(sky,mix(stone,steam,air),m.a);
     float gauze=smoothstep(.42,.6,sea)*smoothstep(.36,.68,wisps);
     sky=mix(sky,steam,bank*.64+gauze*.13);
     sky+=scatter*rays*(.115-.032*k)*(.53+.56*wisps);
+    if(i==2 && chime>0.){
+      // Diffuse light travels further along the bank than through solid rock.
+      vec2 foot=p-towerBase;
+      float spread=smoothstep(0.,1.65,chime);
+      vec2 offset=vec2(foot.x,foot.y-.142+(n-.5)*.072)*vec2(6.4,13.)/(.64+.36*spread);
+      float warmth=exp(-dot(offset,offset))*smoothstep(.0,.072,foot.y);
+      warmth*=spread*(1.-smoothstep(2.1,5.85,chime))*(.28+.72*wisps);
+      sky+=vec3(.45,.239,.062)*warmth*mix(1.,.1+.7*bank+.45*gauze,m.a);
+    }
   }
   sky+=glow*gilt()*.043;
   // Keep hue and separation in the hottest column of mist.

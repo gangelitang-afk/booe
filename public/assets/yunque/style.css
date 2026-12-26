@@ -153,13 +153,13 @@ footer {
   bottom: max(env(safe-area-inset-bottom), 4.6vh);
   font-size: 14px;
 }
-.guide,
 .control {
   gap: 14px;
 }
 .guide {
-  gap: 0;
   color: #eee7cf;
+  white-space: nowrap;
+  letter-spacing: .08em;
 }
 i {
   width: 3px;
@@ -236,10 +236,6 @@ i {
 #pause[aria-pressed='true'] .pause,
 .guide .touch {
   display: none;
-}
-.guide {
-  white-space: nowrap;
-  letter-spacing: .08em;
 }
 @media (pointer: coarse), (max-width: 720px) and (orientation: portrait) {
   .guide .wheel { display: none; }
@@ -480,6 +476,20 @@ output:empty {
 }
 .choices label:has(:focus-visible) { outline: 2px solid currentColor; }
 #signing { margin: 26px 0 0; padding: 0; border: 0; min-width: 0; }
+#clean-note {
+  text-align: center;
+  color: #efd195;
+  font-size: 13px;
+  line-height: 25px;
+  visibility: hidden;
+  opacity: 0;
+}
+#signing:disabled { opacity: .36; }
+#signing:disabled + #clean-note { visibility: visible; opacity: 1; }
+#paper #signing:disabled :is(label, input) { cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) {
+  #signing, #clean-note { transition: opacity .22s, visibility .22s; }
+}
 .signature {
   display: grid;
   grid-template-columns: 1fr 32%;
@@ -524,7 +534,6 @@ output:empty {
 #preview { max-height: 92px; width: 75%; object-fit: contain; }
 #save {
   width: 100%;
-  margin-top: 25px;
   min-height: 48px;
   border-radius: 5px;
   background: #f6d89c;
