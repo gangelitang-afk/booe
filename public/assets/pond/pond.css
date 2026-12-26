@@ -1,0 +1,132 @@
+* { box-sizing: border-box; }
+:root {
+  --edge: clamp(18px, 3.6vw, 76px);
+  --top: max(env(safe-area-inset-top), clamp(16px, 4vh, 52px));
+  --bottom: max(env(safe-area-inset-bottom), clamp(18px, 4vh, 48px));
+  --brush: 'Ma Shan Zheng', var(--db-serif);
+}
+body { margin: 0; color: var(--db-ink); background: var(--db-paper-card); font: 600 15px var(--db-serif); }
+main, canvas, main::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+main { isolation: isolate; user-select: none; overflow: hidden; }
+#plants { pointer-events: none; }
+#bank { z-index: -2; }
+#water { z-index: -1; touch-action: none; cursor: crosshair; }
+main::after { content: ''; background: var(--db-fibre); mix-blend-mode: multiply; opacity: .74; pointer-events: none; }
+button, a, input { color: inherit; font: inherit; letter-spacing: .08em; }
+button, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .25s, transform .25s, opacity .4s, background .25s;
+}
+:focus-visible { outline: 2px solid var(--db-red); outline-offset: 4px; }
+#water:focus-visible { outline-offset: -4px; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; width: 20px; height: 20px; }
+header { position: absolute; top: var(--top); left: var(--edge); right: var(--edge); display: flex; gap: clamp(12px, 2.2vw, 40px); justify-content: end; }
+.back { margin-right: auto; }
+.in-paper-desk .back, [aria-pressed=true] :is(.mute,.still), [aria-pressed=false] .run { display: none; }
+#sound[aria-pressed=true], #pause[aria-pressed=true] { color: var(--db-red-deep); }
+.cinnabar { padding: 0 18px; color: #fffaf0; background: var(--db-red) var(--db-fibre); border-radius: 3px 5px 3px 4px; }
+.inscription {
+  position: absolute;
+  top: 19%;
+  left: 7%;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: start;
+  pointer-events: none;
+  gap: clamp(10px, 1.25vw, 24px);
+}
+.inscription :is(span,p), .hint, header button:not(.cinnabar), .back, .seasons button, #hide {
+  text-shadow: 0 0 5px var(--db-paper-card), 0 0 12px var(--db-paper-card);
+}
+.inscription span, .inscription p, .inscription b { writing-mode: vertical-rl; }
+.inscription span { font: 400 clamp(44px, min(5vw, 8.5vh), 96px)/1 var(--brush); letter-spacing: .08em; }
+.inscription div { display: grid; justify-items: center; gap: 18px; }
+.inscription p { font-size: clamp(14px, 1.22vw, 22px); letter-spacing: .28em; margin: 1em 0 0; color: #344a40; }
+.inscription b { font: 400 19px/1 var(--brush); padding: 3px 1px; color: var(--db-paper-card); background: var(--db-red) var(--db-fibre); border: 1px solid var(--db-paper-card); outline: 1px solid var(--db-red); border-radius: 4px 2px; transform: rotate(-3deg); }
+.seasons { display: flex; position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); gap: clamp(18px, 2.6vw, 48px); }
+.seasons button { position: relative; min-width: 54px; font-size: 18px; gap: 9px; }
+.seasons svg { width: 24px; height: 24px; stroke-width: 1.4; }
+.seasons button[aria-pressed=true] { color: var(--db-red); }
+.seasons button::after { content: ''; position: absolute; bottom: -2px; width: 100%; height: 2px; background: currentColor; clip-path: polygon(0 45%,86% 0,100% 70%,14% 100%); transform: scaleX(0); transition: transform .32s; }
+.seasons button[aria-pressed=true]::after { transform: scaleX(1); }
+.hint, #hide { position: absolute; bottom: var(--bottom); margin: 0; font-size: 14px; }
+.hint { left: var(--edge); line-height: 44px; color: #47493c; letter-spacing: .1em; pointer-events: none; }
+#hide { right: var(--edge); }
+.quiet :is(.tools,.inscription) { visibility: hidden; opacity: 0; }
+.quiet #hide { opacity: .62; }
+.tools, .inscription { transition: opacity .4s, visibility .4s; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+dialog { width: min(92vw, 680px); padding: 24px; background: var(--db-paper-card) var(--db-fibre); border: 1px solid #afa38b; box-shadow: 0 16px 80px #18232238; color: inherit; }
+dialog::backdrop { background: #222a25a8; }
+.close { position: absolute; top: 10px; right: 10px; min-width: 44px; font: 26px var(--db-serif); }
+h2 { font: 400 32px var(--brush); margin: 0 0 18px; }
+#print { display: block; width: auto; height: auto; max-width: 100%; max-height: 54dvh; margin: auto; box-shadow: 0 2px 9px #3b321433; }
+.edition { display: flex; gap: 16px; align-items: center; margin-top: 20px; }
+input { width: 6em; border: 0; border-bottom: 1px solid var(--db-line); background: transparent; padding: 8px 4px; font-size: 16px; }
+#style { min-width: 44px; color: var(--db-paper-card); background: var(--db-red); border: 1px solid var(--db-red); border-radius: 3px; }
+#style[aria-pressed=true] { color: var(--db-red); background: transparent; }
+#save { margin-left: auto; }
+#save:not([href]) { cursor: wait; opacity: .6; }
+@media (max-height: 420px) {
+  dialog { padding: 12px 18px; }
+  dialog h2 { font-size: 25px; margin-bottom: 10px; }
+  dialog .edition { margin-top: 10px; }
+  dialog p { margin-top: 6px; }
+}
+dialog p { color: var(--db-muted); font-size: 13px; font-weight: 500; line-height: 1.7; margin: 14px 0 0; }
+@media (hover: hover) {
+  button:hover, a:hover { color: var(--db-red); transform: translateY(-2px); }
+  .cinnabar:hover { background-color: var(--db-red-deep); color: var(--db-paper-card); }
+  .quiet #hide:hover { opacity: 1; }
+}
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  header { gap: 8px; }
+  header button:not(.cinnabar) { min-width: 40px; }
+  header button:not(.cinnabar) span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .cinnabar { padding: 0 10px; gap: 5px; min-height: 40px; }
+  .inscription { top: 14%; left: 6%; gap: 7px; }
+  .inscription span { font-size: clamp(34px, 10.5vw, 54px); }
+  .inscription p { font-size: 12px; letter-spacing: .15em; margin-top: 4px; }
+  .inscription div { gap: 12px; }
+  .inscription b { font-size: 15px; }
+  .seasons { bottom: calc(var(--bottom) + 46px); gap: min(6vw, 34px); }
+  .seasons button { font-size: 16px; gap: 6px; }
+  .hint, #hide { font-size: 12px; bottom: max(6px, env(safe-area-inset-bottom)); }
+  .hint { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  #hide { min-width: 40px; }
+  #hide span { position: absolute; clip-path: inset(50%); }
+  dialog { padding: 16px; }
+  .edition { gap: 8px; }
+  #style { min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 380px) {
+  .seasons { bottom: calc(var(--bottom) + 37px); }
+  .edition label { position: absolute; clip-path: inset(50%); }
+  header { gap: 4px; }
+  .back { gap: 4px; }
+}
+@media (max-height: 530px) {
+  :root { --top: 6px; --bottom: 8px; }
+  .inscription { top: 19%; gap: 6px; }
+  .inscription span { font-size: 8vh; }
+  .inscription p { font-size: 11px; margin: 0; }
+  .inscription div { gap: 6px; }
+  .inscription b { font-size: 13px; }
+  .seasons { bottom: 9px; gap: 8px; }
+  #hide { right: 8px; }
+  #hide span { position: absolute; clip-path: inset(50%); }
+  .hint { display: none; }
+  #print { max-height: 40dvh; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

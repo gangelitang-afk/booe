@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2e7">
+  <title>一池游鱼 · 止一的数字基地</title>
+  <meta name="description" content="一方纸池，四时游鱼。轻点投食，牵着鱼群游一程，再盖一方自己的印，把此刻存成画笺。">
+  <link rel="canonical" href="https://booe.xyz/pond.html">
+  <meta property="og:image" content="https://booe.xyz/assets/pond/cover.webp">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="assets/digital-base.css">
+  <link rel="stylesheet" href="fonts/mashanzheng.css">
+  <link rel="stylesheet" href="assets/pond/pond.css">
+  <script defer src="assets/resume-browsing.js"></script>
+  <script type="module" src="assets/pond/pond.js"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr">一池游鱼</h1>
+    <canvas id="water" tabindex="0" role="button" aria-label="鱼池。轻点投食，拖动引鱼。用方向键移动，回车或空格投食。">请使用支持 Canvas 的浏览器打开鱼池。</canvas>
+    <canvas id="plants" aria-hidden="true"></canvas>
+    <canvas id="bank" aria-hidden="true"></canvas>
+    <div class="inscription" aria-hidden="true">
+      <span>一池游鱼</span>
+      <div><p id="verse"></p><b>止一</b></div>
+    </div>
+    <header class="tools">
+      <a href="lab.html" class="back"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>实验室</a>
+      <button id="sound" aria-pressed="false" title="投食水声">
+        <svg viewBox="0 0 24 24"><path d="M12 3C9 8 5.5 11 5.5 15a6.5 6.5 0 0 0 13 0C18.5 11 15 8 12 3Z"/><path d="M9 15q0 2 2 3"/><path class="mute" d="m3 3 18 18"/></svg>
+        <span>水声</span>
+      </button>
+      <button id="pause" aria-pressed="false" title="定格">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path class="still" d="M9.5 8v8m5-8v8"/><path class="run" d="M10 8v8l6-4Z"/></svg>
+        <span>定格</span>
+      </button>
+      <button id="seal" class="cinnabar" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16M4 16v-2q0-2 2-2h3q2-1 0-5a3.3 3.3 0 1 1 6 0q-2 4 0 5h3q2 0 2 2v2Z"/></svg>落印存笺
+      </button>
+    </header>
+    <div class="seasons tools" role="group" aria-label="换一季">
+      <button data-season="0" aria-pressed="false" aria-label="春 · 桃溪">
+        <svg viewBox="0 0 32 32"><path id="petal" d="M16 15C8 9 12 2 15 3l1 2 1-2c4-1 6 7-1 12Z"/><use href="#petal" transform="rotate(72 16 16)"/><use href="#petal" transform="rotate(144 16 16)"/><use href="#petal" transform="rotate(216 16 16)"/><use href="#petal" transform="rotate(288 16 16)"/><circle cx="16" cy="16" r="2"/></svg>春
+      </button>
+      <button data-season="1" aria-pressed="true" aria-label="夏 · 听荷">
+        <svg viewBox="0 0 32 32"><path d="M16 25Q6 15 16 4q10 11 0 21ZM12 13 5 9q0 12 11 16 11-4 11-16l-7 4M6 16l-4-1q3 13 14 10 11 3 14-10l-4 1"/></svg>夏
+      </button>
+      <button data-season="2" aria-pressed="false" aria-label="秋 · 枫渡">
+        <svg viewBox="0 0 32 32"><path d="M16 22 8 25l2-4-8-5 6-1-2-7 7 5 3-11 3 11 7-5-2 7 6 1-8 5 2 4-8-3Zm0-10v17"/></svg>秋
+      </button>
+      <button data-season="3" aria-pressed="false" aria-label="冬 · 寒汀">
+        <svg viewBox="0 0 32 32"><path id="frost" d="M16 2v28M12 5l4 4 4-4m-8 22 4-4 4 4"/><use href="#frost" transform="rotate(60 16 16)"/><use href="#frost" transform="rotate(120 16 16)"/></svg>冬
+      </button>
+    </div>
+    <p class="hint tools" aria-live="polite">轻点投食　·　拖动引鱼</p>
+    <button id="hide" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="2"/></svg><span>观画</span>
+    </button>
+    <noscript>请启用 JavaScript，让游鱼入池。</noscript>
+  </main>
+
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><button aria-label="返回鱼池" class="close">×</button></form>
+    <h2 id="dialog-title">落一方印</h2>
+    <img id="print" alt="画笺预览，长按可存图">
+    <div class="edition">
+      <label for="name">印文</label>
+      <input id="name" size="5" maxlength="4" placeholder="止一" autocomplete="off">
+      <button id="style" aria-pressed="false">白文</button>
+      <a class="cinnabar" id="save" download>保存画笺 ↓</a>
+    </div>
+    <p>一至四字，点「白文 / 朱文」换印。也可长按画笺保存。</p>
+  </dialog>
+</body>
+</html>

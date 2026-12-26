@@ -30,6 +30,7 @@
     "twenty-four": "24 点",
     "reflex": "眼明手快",
     "office-survivor": "撑到周五 18:00",
+    "pond": "一池游鱼",
     "ink-field": "浑天 · 精密天文机芯",
     "job-radar": "job-radar 求职雷达",
     "zishen": "紫神 · 天纪命理",

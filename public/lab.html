@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#efe8d8">
   <title>实验室 · 止一的数字基地</title>
-  <meta name="description" content="止一的实验室：25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
+  <meta name="description" content="止一的实验室：一池游鱼互动水墨画、25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
   <link rel="canonical" href="https://booe.xyz/lab.html">
   <meta property="og:title" content="实验室 · 止一的数字基地">
-  <meta property="og:description" content="止一的实验室：25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
+  <meta property="og:description" content="止一的实验室：一池游鱼互动水墨画、25至26年AI使用史（死亡搁浅）、Agent Memory 体系与原理合集、浑天精密天文机芯 3D 渲染、job-radar 开源求职雷达 Skill、采购机会看板、鸭哥 43 条决策公理全集、Google Antigravity 观察、印度社会观察、AI 助手与网站建造日志。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://booe.xyz/lab.html">
   <meta property="og:image" content="https://booe.xyz/assets/studio-v2.webp">
@@ -17,6 +17,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/digital-base.css">
   <link rel="stylesheet" href="assets/base.css">
+  <style>
+    .projects > .pond {
+      grid-column: 1 / -1;
+      justify-content: center;
+      min-height: clamp(210px, 21vw, 275px);
+      padding-left: 4%;
+      background: linear-gradient(90deg, #f7f2e7 24%, transparent 56%),
+                  url("assets/pond/cover.webp") right 48% / 76% auto no-repeat, var(--paper-card);
+    }
+    @media (max-width: 760px) {
+      .projects > .pond {
+        padding: 24px 20px 48%;
+        background: linear-gradient(#f7f2e7 112px, transparent 49%),
+                    url("assets/pond/cover.webp") bottom / 100% auto no-repeat, var(--paper-card);
+      }
+    }
+  </style>
   <script src="assets/resume-browsing.js" defer></script>
 </head>
 <body>
@@ -56,6 +73,12 @@
       </figure>
 
       <section class="projects" aria-label="实验室项目列表">
+        <a class="pond" href="pond.html">
+          <div class="project-meta"><span class="kicker">互动水墨 / 四时画笺</span></div>
+          <h2>一池游鱼 ↗</h2>
+          <p>指尖一点，鱼从荷叶底下游来。<br>换一季风景，盖上自己的印。</p>
+        </a>
+
         <a href="ai-death-stranding.html">
           <div class="project-meta">
             <span class="kicker">阅读 / AI 年度随笔</span>

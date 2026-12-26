@@ -11,6 +11,13 @@
 
   const STOPS = Object.freeze([
     {
+      href: 'pond.html',
+      tag: '实验室 · 互动水墨',
+      tone: 'green',
+      title: '一池游鱼',
+      desc: '撒一把鱼食，等鱼从荷叶底下游来。挑一季风景，给画笺盖上自己的印。'
+    },
+    {
       href: 'office-survivor.html',
       tag: '一起玩 · 办公室肉鸽',
       tone: 'green',
