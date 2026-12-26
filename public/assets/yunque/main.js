@@ -1,3 +1,4 @@
+import { inscription } from './inscription.js';
 import { breeze } from './sound.js';
 import { createScene } from './scene.js';
 const $ = (q) => document.querySelector(q);
@@ -13,24 +14,28 @@ const state = {
   hour: [1, 0, 0],
   strikes: Array.from({ length: 5 }, () => [0, 0, 0, 0]),
 };
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const hours = [...document.querySelectorAll('#hours button')];
 const target = [0, 0, 1],
   velocity = [0, 0],
   contacts = new Map();
 let width,
   height,
-  draw,
+  scene,
   scale,
   quality = 1,
   ratio = 1,
-  paused = reduced;
+  paused = motion.matches;
 let audio,
   enabled = false,
   suspendTimer,
   toastTimer,
   chapter = 0,
-  dirty = true;
+  dirty = true,
+  active = true,
+  generation = 0,
+  frame = 0,
+  transition;
 let last = 0,
   frames = 0,
   elapsed = 0,
@@ -38,6 +43,19 @@ let last = 0,
   lighting = false,
   pinch = 0,
   lastStrike = -1;
+function schedule() {
+  if (scene && active && !frame && !document.hidden) frame = requestAnimationFrame(tick);
+}
+function invalidate() {
+  dirty = true;
+  schedule();
+}
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = last = elapsed = frames = 0;
+  contacts.clear();
+  velocity.fill(0);
+}
 function announce(message, duration = 2200) {
   clearTimeout(toastTimer);
   $('output').value = message;
@@ -47,10 +65,13 @@ function pressed(el, on) {
   el.setAttribute('aria-pressed', String(on));
 }
 function freeze(on) {
-  pressed($('#pause'), (paused = on));
-  $('#pause').setAttribute('aria-label', on ? '继续' : '停驻');
+  const button = $('#pause');
+  paused = on;
+  pressed(button, paused);
+  button.title = paused ? '继续播放' : '暂停';
+  button.setAttribute('aria-label', button.title);
   frames = elapsed = last = 0;
-  dirty = true;
+  invalidate();
 }
 function immerse(on) {
   ui.inert = on;
@@ -60,9 +81,11 @@ function immerse(on) {
   } else announce('');
 }
 function select(i) {
+  if (chapter === i) return;
   chapter = i;
+  transition = { from: state.hour.slice(), start: performance.now() };
   hours.forEach((button, j) => pressed(button, i === j));
-  dirty = true;
+  invalidate();
 }
 function soundLevel() {
   audio?.set(state.wind, enabled);
@@ -72,13 +95,14 @@ async function switchSound() {
   button.disabled = true;
   clearTimeout(suspendTimer);
   try {
-    if (!audio) audio = await breeze();
+    if (!audio) audio = breeze();
     if (!enabled) await audio.resume();
+    if (!active || !audio) return;
     enabled = !enabled;
     pressed(button, enabled);
     soundLevel();
     if (enabled) audio.ring(0, 483);
-    else suspendTimer = setTimeout(() => audio.suspend(), 1000);
+    else suspendTimer = setTimeout(() => audio?.suspend(), 1000);
   } catch {
     announce('浏览器未能开启声景');
   } finally {
@@ -96,8 +120,8 @@ function strike(x, y, strength = 1) {
     strength,
   ]);
   lastStrike = state.time;
-  if (enabled && strength === 1) audio.ring(2 * sx, 450 - 200 * sy);
-  dirty = true;
+  if (enabled && audio && strength === 1) audio.ring(2 * sx, 450 - 200 * sy);
+  invalidate();
 }
 function distance() {
   const [a, b] = [...contacts.values()];
@@ -105,12 +129,12 @@ function distance() {
 }
 function zoom(factor) {
   target[2] = clamp(target[2] * factor, 1, 2.65);
-  dirty = true;
+  invalidate();
 }
 function pan(dx, dy) {
   target[0] = clamp(target[0] + dx, -0.45, 0.45);
   target[1] = clamp(target[1] + dy, -0.155, 0.215);
-  dirty = true;
+  invalidate();
 }
 // Match the shader's projected disc for direct manipulation of the light.
 function inSun(x, y) {
@@ -129,7 +153,7 @@ function inSun(x, y) {
   return Math.hypot(dx, dy) < 0.11 - state.portrait * 0.03;
 }
 canvas.onpointerdown = (e) => {
-  if (e.button !== 0 || contacts.size >= 2) return;
+  if (!scene || e.button !== 0 || contacts.size >= 2) return;
   canvas.setPointerCapture(e.pointerId);
   contacts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
   velocity.fill(0);
@@ -160,7 +184,7 @@ canvas.onpointermove = (e) => {
     const bound = state.viewport[0] * 0.385;
     state.orb[0] = clamp(state.orb[0] - dx * k, -bound, bound);
     state.orb[1] = clamp(state.orb[1] - dy * k, -0.16, 0.133);
-    dirty = true;
+    invalidate();
     return;
   }
   velocity[0] = clamp((dx * k * 1000) / dt, -0.53, 0.53);
@@ -196,7 +220,7 @@ function recenter() {
   target.splice(0, 3, 0, 0, 1);
   state.orb.fill(0);
   velocity.fill(0);
-  dirty = true;
+  invalidate();
 }
 canvas.ondblclick = recenter;
 addEventListener('keydown', (e) => {
@@ -207,6 +231,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.key.toLowerCase() === 'h') immerse(!ui.inert);
   if (e.target.matches('button,input,a')) return;
+  if (e.repeat && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key === ' ') {
     e.preventDefault();
     freeze(!paused);
@@ -228,16 +253,18 @@ function resize() {
   scale = Math.min(devicePixelRatio, 2, Math.sqrt(2100000 / (innerWidth * innerHeight)));
   width = Math.round(innerWidth * scale * ratio);
   height = Math.round(innerHeight * scale * ratio);
-  dirty = true;
+  invalidate();
 }
 // A still frame can use the full pixel budget even after a slow animation.
 function paint() {
-  if (paused) draw(state, Math.round(innerWidth * scale), Math.round(innerHeight * scale), 1);
-  else draw(state, width, height, quality);
+  if (paused) scene.draw(state, Math.round(innerWidth * scale), Math.round(innerHeight * scale), 1);
+  else scene.draw(state, width, height, quality);
 }
 function tick(now) {
+  frame = 0;
+  if (!scene || !active || document.hidden) return;
   const ms = last ? now - last : 0,
-    dt = Math.min(0.1, ms * 0.001);
+    dt = Math.min(0.1, Math.max(0, ms * 0.001));
   last = now;
   if (!paused) {
     state.time += dt;
@@ -272,12 +299,20 @@ function tick(now) {
     dirty = false;
     function approach(a, b, speed) {
       if (Math.abs(a - b) < 0.0001) return b;
-      dirty = true;
+      invalidate();
       return a + (b - a) * (1 - Math.exp(-dt * speed));
     }
     for (let i = 0; i < 3; i++) {
       state.eye[i] = approach(state.eye[i], target[i], contacts.size ? 23 : 10);
-      state.hour[i] = approach(state.hour[i], Number(i === chapter), reduced ? 45 : 4.2);
+    }
+    if (transition) {
+      // All passes use the same weights, even when a dissolve is interrupted.
+      const u = motion.matches ? 1 : clamp((now - transition.start) / 1650, 0, 1);
+      const mix = u * u * (3 - 2 * u);
+      for (let i = 0; i < 3; i++)
+        state.hour[i] = transition.from[i] * (1 - mix) + Number(i === chapter) * mix;
+      if (u < 1) invalidate();
+      else transition = null;
     }
     paint();
     if (!canvas.dataset.ready) {
@@ -285,21 +320,27 @@ function tick(now) {
       canvas.dataset.ready = 'true';
     }
   }
-  requestAnimationFrame(tick);
+  if (!paused || dirty) schedule();
 }
-function print() {
-  if (!draw) return;
+async function print() {
+  if (!scene) return;
   const button = $('#print');
   button.disabled = true;
   announce('正在收卷…', 0);
+  await document.fonts.ready;
+  if (!scene) {
+    button.disabled = false;
+    return;
+  }
   const scale = 3840 / Math.max(innerWidth, innerHeight);
   const w = Math.round(innerWidth * scale),
     h = Math.round(innerHeight * scale);
   const name = '云阙 · ' + hours[chapter].textContent.trim() + ' · ' + Date.now() + '.png';
   try {
-    draw(state, w, h, 2);
+    scene.draw(state, w, h, 2, inscription(w, h));
     canvas.toBlob((blob) => {
       button.disabled = false;
+      if (!active) return;
       if (!blob) {
         announce('收卷未完成，请重试');
         return;
@@ -315,28 +356,67 @@ function print() {
     button.disabled = false;
     announce('收卷未完成，请重试');
   } finally {
-    paint();
+    if (scene) paint();
     last = 0;
   }
 }
 $('#print').onclick = print;
 addEventListener('resize', resize);
+motion.addEventListener('change', () => freeze(motion.matches));
 document.addEventListener('visibilitychange', () => {
-  last = 0;
-  if (enabled) document.hidden ? audio.suspend() : audio.resume();
+  if (document.hidden) stop();
+  else invalidate();
+  if (enabled && audio) document.hidden ? audio.suspend() : audio.resume();
+});
+function release() {
+  generation++;
+  stop();
+  delete canvas.dataset.ready;
+  scene?.dispose();
+  scene = null;
+}
+addEventListener('pagehide', (e) => {
+  active = false;
+  release();
+  clearTimeout(suspendTimer);
+  clearTimeout(toastTimer);
+  if (e.persisted) audio?.suspend();
+  else {
+    audio?.close();
+    audio = null;
+    enabled = false;
+  }
+});
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  active = true;
+  if (enabled) audio?.resume();
+  start();
 });
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
+  release();
   announce('正在恢复画卷…', 0);
 });
-canvas.addEventListener('webglcontextrestored', () => location.reload());
-freeze(reduced);
-resize();
-try {
-  draw = await createScene(canvas);
-  tick(performance.now());
-} catch (error) {
-  console.error(error);
-  announce('此设备无法运行 WebGL 2，展示静态画卷', 0);
-  document.querySelectorAll('button,input').forEach((b) => (b.disabled = true));
+canvas.addEventListener('webglcontextrestored', () => {
+  if (active) start();
+});
+async function start() {
+  const id = ++generation;
+  resize();
+  try {
+    const next = await createScene(canvas);
+    if (id !== generation) return next.dispose();
+    scene = next;
+    announce('');
+    tick(performance.now());
+  } catch (error) {
+    if (id !== generation) return;
+    release();
+    console.error(error);
+    announce('此设备无法运行 WebGL 2，展示静态画卷', 0);
+    document.querySelectorAll('button,input').forEach((b) => (b.disabled = true));
+  }
 }
+freeze(motion.matches);
+start();

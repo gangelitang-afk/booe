@@ -74,7 +74,7 @@ const ranges = [
     [-0.31, 0.46],
     [-0.25, 0.39],
     [-0.18, 0.51],
-    [-0.07, 0.47],
+    [-0.07, 0.51],
     [0.01, 0.55],
     [0.14, 0.435],
     [0.18, 0.49],
@@ -98,7 +98,7 @@ const ranges = [
     [-0.325, 0.435],
     [-0.285, 0.46],
     [-0.255, 0.58],
-    [-0.21, 0.535],
+    [-0.21, 0.6],
     [-0.14, 0.602],
     [0.005, 0.64],
     [0.1, 0.56],
@@ -196,7 +196,7 @@ async function ridge(layer) {
     let [a, b] = path[j - 1],
       [c, d] = path[j];
     const profile = mix(b, d, mix((x - a) / (c - a), fade((x - a) / (c - a)), 0.55));
-    const rough = fb(24 * x, layer * 8, 9) * 0.105 + fb(79 * x, 58) * 0.041;
+    const rough = fb(24 * x, layer * 8, 6) * 0.094 + fb(79 * x, 58, 4) * 0.028;
     let top =
       layer === 2
         ? mix(
@@ -206,50 +206,61 @@ async function ridge(layer) {
           )
         : profile + rough;
     tops.push(top);
-    if (layer && rand() < 0.045 && !roof)
+    if (layer && rand() < 0.022 && !roof && top < 0.49)
       pine(i, top * scale + 1, (0.002 + rand() ** 3 * 0.015) * scale * layer * 0.5);
   }
   // March the exposed vertical face. Warp strata by local slope and
   // measure the grazing light hitting folds of stone from the valley.
   for (let j = 0; j < height; j++) {
-    let prev = 0;
+    let prev;
     for (let i = 0; i < width; i++) {
       const x = i / scale - 1,
         y = j / scale;
       const dx = (y - 0.41) * (0.054 * Math.sin(38 * x + layer) + 0.15 * Math.sin(x * 10));
-      if (y < tops[i] - 0.13) continue;
+      if (y < tops[i] - 0.13) {
+        prev = undefined;
+        continue;
+      }
       let f = fb(x * 16 + 42, y * 7 + layer);
       let u = x + f * 0.044 + dx * 0.32;
-      let ix = Math.min(
-        width - 1,
-        Math.max(0, Math.round(i + (u - x) * scale * Math.min(1, Math.abs(y - tops[i]) * 14))),
-      );
-      let z = y - tops[ix];
-      if (z < 0) continue;
-      const r = fb(u * 92, y * 15) + 0.63 * fb(u * 273, y * 51) + 0.35 * fb(u * 632, y * 211);
-      const relief = fb(u * 29, y * 5) + 0.58 * r;
-      let lit = ((prev - relief) * (x > 0 ? 1 : -1) * scale) / 240;
+      const offset = (u - x) * scale * Math.min(1, Math.abs(y - tops[i]) * 14);
+      const sample = Math.max(0, Math.min(width - 1, i + offset));
+      const ix = Math.min(width - 2, Math.floor(sample));
+      const z = y - mix(tops[ix], tops[ix + 1], sample - ix);
+      // Coverage across a pixel projected onto the local ridge normal.
+      const slope = (tops[ix + 1] - tops[ix]) * scale;
+      const coverage = Math.min(1, 0.5 + z * scale / Math.sqrt(1 + slope * slope));
+      if (coverage <= 0) {
+        prev = undefined;
+        continue;
+      }
+      // Long ink washes follow the face. Keep the dry-brush grain out of
+      // the derivative: a single bright texel becomes a streak at 4K.
+      const flutes = fb(u * 65, y * 12, 4) + 0.42 * fb(u * 153, y * 31, 3);
+      const relief = fb(u * 24, y * 6, 5) + 0.68 * flutes;
+      const side = x > 0 ? 1 : -1;
+      const lit = Math.tanh(((prev ?? relief) - relief) * side * scale / 42);
       prev = relief;
-      let col = 48 + 146 * relief + lit * 71 + rand() * 26 + Math.max(0, 1 - z * 80) * 34;
-      if (lit > 0.67 && rand() > 0.69) col += 100;
+      const brush = fb(u * 302, y * 77, 3);
+      const col = 74 + 136 * relief + 39 * lit + brush * 30 + rand() * 7 +
+        Math.max(0, 1 - z * 63) * 34;
       let p = (j * width + i) * 4;
-      bytes[p] = bytes[p + 1] = bytes[p + 2] = Math.max(5, Math.min(238, col));
-      bytes[p + 3] = 255;
+      bytes[p] = bytes[p + 1] = bytes[p + 2] = Math.max(5, Math.min(198, col));
+      bytes[p + 3] = Math.round(coverage * 255);
     }
   }
   if (layer === 2) {
-    for (let i = 0; i < 38; i++) {
-      let x = 0.303 + (rand() > 0.5 ? 1 : -1) * (0.024 + rand() * 0.08);
+    for (let i = 0; i < 24; i++) {
+      let x = 0.303 + (rand() > 0.5 ? 1 : -1) * (0.037 + rand() * 0.066);
       pine(
         (1 + x) * scale,
         tops[Math.floor((1 + x) * scale)] * scale + 4,
         scale * (0.006 + rand() * 0.016),
       );
     }
-    // A red channel marks illuminated windows in the otherwise grey map.
-    svg.push(
-      '<g transform="translate(' + 1.304 * scale + ' ' + 0.37 * scale + ') scale(' + scale / 1760 + ')">',
-    );
+    // A separate four-sample-per-unit inset keeps fine roof lines and
+    // window mullions sharp in portrait prints without a huge ridge map.
+    const start = svg.length;
     for (let i = 0; i < 5; i++) {
       const k = 1 - 0.108 * i;
       svg.push('<g transform="translate(0 ' + -i * 27 + ') scale(' + k + ' 1)">');
@@ -306,8 +317,8 @@ async function ridge(layer) {
       );
       const peak = i === 4 ? -58 : -38;
       const roof = [
-        [-63, -34],
-        [-56, -29],
+        [-68, -38],
+        [-56, -30],
         [-44, -28],
         [-30, -30],
         [-20, -33],
@@ -315,8 +326,8 @@ async function ridge(layer) {
         [20, -33],
         [30, -30],
         [44, -28],
-        [56, -29],
-        [63, -34],
+        [56, -30],
+        [68, -38],
         [54, -23],
         [38, -19],
         [0, -18],
@@ -335,7 +346,12 @@ async function ridge(layer) {
           0.7,
         );
       }
-      line(roof.slice(0, 11), 191, 1.3);
+      line(roof.slice(0, 11), 210, 1.65);
+      line(roof.slice(11), 84, 1.1);
+      for (const x of [-39, -24, 24, 39]) {
+        line([[x, -2], [x, -20]], 9, 2.1);
+        line([[x - 4, -18], [x, -14], [x + 4, -18]], 68, 1.5);
+      }
       for (let s of [-1, 1]) {
         line(
           [
@@ -373,7 +389,9 @@ async function ridge(layer) {
         28,
         1.5,
       );
-    svg.push('</g>');
+    const detail = '<svg width="608" height="832" viewBox="-76 -201 152 208">' +
+      svg.splice(start).join('') + '</svg>';
+    await sharp(Buffer.from(detail)).webp({ lossless: true }).toFile(dir + 'pavilion.webp');
   }
   let img = sharp(bytes, { raw: { width, height, channels: 4 } });
   if (layer)
@@ -384,7 +402,7 @@ async function ridge(layer) {
         ),
       },
     ]);
-  await img.webp({ quality: 89 }).toFile(dir + 'ridge' + layer + '.webp');
+  await img.webp({ quality: layer === 2 ? 94 : 89, smartSubsample: true }).toFile(dir + 'ridge' + layer + '.webp');
 }
 (async () => {
   await cloud();

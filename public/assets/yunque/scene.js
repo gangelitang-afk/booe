@@ -22,10 +22,15 @@ void main(){
   if(gl_VertexID<650){
     vec4 tap=strikes[gl_VertexID%5];
     float age=time-tap.z;
-    float angle=r.x*6.283+age*.72;
-    float l=(1.-exp(-age*1.38))*(.03+.23*r.y);
-    p=tap.xy+vec2(cos(angle)*l,sin(angle)*l*.54-age*.11*k);
-    opacity=tap.w*exp(-age*.97)*(.73+shine);
+    // Advection along a sheared current with two counter-rotating eddies.
+    float a=age*(.74+.42*r.y);
+    float rad=(1.-exp(-a*1.65))*(.016+.185*r.y);
+    float angle=r.x*6.283+sin(4.*a+r.z)*.48+a*(r.z>.53?1.7:-1.1);
+    vec2 eddy=vec2(cos(angle),.53*sin(angle))*rad;
+    float side=tap.x<0.?1.:-1.;
+    p=tap.xy+eddy+vec2(side*a*(.055+.09*k),-.088*a*(.43+k));
+    p.y+=.033*(sin(24.*p.x+2.*a)-sin(24.*tap.x))*smoothstep(0.,.45,a);
+    opacity=tap.w*exp(-age*.86)*(.62+shine)*smoothstep(0.,.13,age);
     size*=1.43;
   }
   gl_Position=project(p);
@@ -41,28 +46,52 @@ void main(){
   color=vec4(pigment.rgb,pigment.a*(1.-smoothstep(.03,.49,r)));
 }`;
 
-// Hinged, tapered primaries. A click launches another flock from that
-// point with a spreading formation and a delayed downstroke per bird.
-function flock(state) {
-  const vertices = [];
+// Each bird is one instance. Tapered strokes stay continuous even when
+// a distant wing becomes narrower than a screen pixel.
+const birdVertex = `
+layout(location=0) in vec4 bird;
+layout(location=1) in float phase;
+out vec2 local;
+out vec3 motion;
+void main(){
+  vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-2.;
+  local=v;
+  motion=vec3(sin(phase),sin(phase-.72),bird.w);
+  gl_Position=project(bird.xy+v*vec2(bird.z,abs(bird.z)));
+}`;
+const birdFragment = `
+in vec2 local;
+in vec3 motion;
+out vec4 color;
+float brush(vec2 a,vec2 b,float base,float tip){
+  vec2 v=b-a;
+  float u=clamp(dot(local-a,v)/dot(v,v),0.,1.);
+  return length(local-a-u*v)-mix(base,tip,u);
+}
+void main(){
+  float widthAA=.65*fwidth(local.x);
+  float d=brush(vec2(-.61,.105),vec2(.19,0),.022,.105);
+  d=min(d,brush(vec2(.19,0),vec2(.67,-.135),.081,.012));
+  for(int i=-1;i<=1;i+=2){
+    float side=float(i);
+    vec2 joint=vec2(side*.65-.04,motion.x*.52-.32);
+    vec2 wrist=joint+vec2(side*.32-.09,motion.y*.21+.01);
+    vec2 end=wrist+vec2(side*.48-.15,motion.y*.43+.18);
+    d=min(d,brush(vec2(.01,0),joint,.097,.111));
+    d=min(d,brush(joint,wrist,.111,.084));
+    d=min(d,brush(wrist,end,.084,.003));
+  }
+  vec3 feather=mix(shade(),vec3(.84,.77,.62),.072+hour.z*.53);
+  color=vec4(feather,motion.z*(1.-smoothstep(-widthAA,widthAA,d)));
+}`;
+function flock(state, vertices) {
+  let count = 0;
   function bird(x, y, s, phase, alpha, sign) {
-    const lift = Math.sin(phase),
-      tip = Math.sin(phase - 0.63);
-    function shape(tone, ...points) {
-      for (let j = 1; j < points.length - 1; j++) {
-        for (const [a, b] of [points[0], points[j], points[j + 1]])
-          vertices.push(x + a * s * sign, y + b * s, tone, alpha);
-      }
-    }
-    shape(0.09, [-1, 0.11], [-0.14, -0.13], [0.65, -0.09], [1.15, -0.19], [0.8, 0.01], [-0.21, 0.09]);
-    for (const side of [-1, 1]) {
-      const a = side * 0.64 - 0.14,
-        b = lift * 0.66 - 0.25;
-      const c = side * 1.32 - 0.37,
-        d = b + tip * 0.68 + 0.13;
-      shape(side < 0 ? 0.16 : 0.3, [0.27, 0], [a, b - 0.06], [a + 0.06, b + 0.16], [-0.4, 0.07]);
-      shape(0.05, [a, b - 0.06], [c, d], [c + 0.24, d + 0.18], [a + 0.06, b + 0.16]);
-    }
+    vertices[count++] = x;
+    vertices[count++] = y;
+    vertices[count++] = s * sign;
+    vertices[count++] = alpha;
+    vertices[count++] = phase;
   }
   const { time, eye, portrait } = state;
   for (let i = 0; i < 10; i++) {
@@ -70,8 +99,8 @@ function flock(state) {
     let x =
       dx * (1 - portrait * 0.54) + portrait * 0.127 - i * 0.024 * (1 - portrait * 0.46) - eye[0] * 0.44;
     let y =
-      0.279 -
-      portrait * 0.059 +
+      0.269 -
+      portrait * 0.054 +
       Math.sin(i * 4.23) * 0.026 +
       (i % 2) * 0.008 +
       Math.sin(time * 0.27 + i) * 0.008 -
@@ -83,21 +112,25 @@ function flock(state) {
     if (age >= 6 || power < 0.9) continue;
     for (let i = 0; i < 6; i++) {
       const sign = x < 0 ? 1 : -1;
+      const flight = age - i * 0.065;
+      if (flight <= 0) continue;
+      const climb = 1 - Math.exp(-flight * 1.4);
       bird(
-        x + sign * (age * (0.08 + i * 0.018) + 0.024 * Math.sin(i * 7)),
-        y - (1 - Math.exp(-age * 0.92)) * (0.12 + 0.12 * Math.sin(i * 7)) - 0.038 * age,
-        0.007 + 0.003 * (i % 3),
-        age * 5 + i,
-        Math.min(1, age * 4, (6 - age) * 0.7),
+        x + sign * (flight * (0.099 + i * 0.014) + 0.036 * Math.sin(i * 7 + flight)),
+        y - climb * (0.09 + Math.max(0, y - 0.47) * 0.55 + 0.046 * Math.sin(i * 4)) -
+          0.04 * flight + 0.021 * Math.sin(flight * 2 + i),
+        (0.007 + 0.0028 * (i % 3)) * (1 - 0.08 * flight),
+        flight * 4.6 + 2.2 * climb + i,
+        Math.min(1, flight * 4, (6 - age) * 0.7),
         sign,
       );
     }
   }
-  return new Float32Array(vertices);
+  return count / 5;
 }
 
 export async function createScene(canvas) {
-  const names = ['haze', 'ridge0', 'ridge1', 'ridge2'];
+  const names = ['haze', 'ridge0', 'ridge1', 'ridge2', 'pavilion'];
   const images = await Promise.all(
     names.map(async (name) => {
       const image = new Image();
@@ -113,15 +146,36 @@ export async function createScene(canvas) {
     preserveDrawingBuffer: false,
   });
   if (!gl) throw Error('需要 WebGL 2');
+  const releases = [];
+  function allocate(type) {
+    const handle = gl['create' + type]();
+    if (!handle) throw Error('WebGL allocation failed: ' + type);
+    releases.push(() => gl['delete' + type](handle));
+    return handle;
+  }
+  function dispose() {
+    gl.useProgram(null);
+    gl.bindVertexArray(null);
+    while (releases.length) releases.pop()();
+  }
+  try {
+    return { draw: renderer(canvas, gl, images, allocate), dispose };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}
+
+function renderer(canvas, gl, images, allocate) {
   images.forEach((image, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.bindTexture(gl.TEXTURE_2D, allocate('Texture'));
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i ? gl.CLAMP_TO_EDGE : gl.REPEAT);
     gl.generateMipmap(gl.TEXTURE_2D);
   });
   function program(v, f) {
-    const pr = gl.createProgram();
+    const pr = allocate('Program');
     for (const [kind, code] of [
       [gl.VERTEX_SHADER, v],
       [gl.FRAGMENT_SHADER, f],
@@ -138,18 +192,14 @@ export async function createScene(canvas) {
   const sky = program(skyVertex, skyFragment);
   const sea = program(seaVertex, seaFragment);
   const gold = program(pointVertex, pointFragment);
-  const birds = program(
-    `
-    layout(location=0) in vec4 bird;
-    out vec4 plumage;
-    void main(){
-      gl_Position=project(bird.xy);
-      plumage=vec4(mix(shade(),vec3(.88,.76,.58),bird.z+hour.z*.62),bird.w);
-    }`,
-    `in vec4 plumage; out vec4 color; void main(){color=plumage;}`,
-  );
+  const birds = program(birdVertex, birdFragment);
+  const imprint = program(skyVertex, `in vec2 uv;
+    uniform sampler2D image;
+    uniform bool flip;
+    out vec4 color;
+    void main(){ color=texture(image,vec2(uv.x,flip ? 1.-uv.y : uv.y)); }`);
   const locations = new Map();
-  for (const pr of [sky, sea, gold, birds]) {
+  for (const pr of [sky, sea, gold, birds, imprint]) {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS))
       throw Error(
         gl.getProgramInfoLog(pr) +
@@ -173,20 +223,43 @@ export async function createScene(canvas) {
     ])
       loc[key] = gl.getUniformLocation(pr, key);
     locations.set(pr, loc);
-    ['haze', 'farRock', 'midRock', 'nearRock'].forEach((key, i) =>
+    ['haze', 'farRock', 'midRock', 'nearRock', 'pavilion'].forEach((key, i) =>
       gl.uniform1i(gl.getUniformLocation(pr, key), i),
     );
   }
+  const source = gl.getUniformLocation(imprint, 'image');
+  const flip = gl.getUniformLocation(imprint, 'flip');
+  const paper = allocate('Texture');
+  function sign(mark, width, height) {
+    gl.useProgram(imprint);
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, paper);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mark);
+    gl.uniform1i(source, 7);
+    gl.uniform1i(flip, 0);
+    gl.viewport(Math.round(width * .048), Math.round(height * .924) - mark.height,
+      mark.width, mark.height);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
   function mesh(stride) {
-    const vao = gl.createVertexArray();
+    const vao = allocate('VertexArray');
     gl.bindVertexArray(vao);
-    const vbo = gl.createBuffer();
+    const vbo = allocate('Buffer');
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, stride, gl.FLOAT, false, 0, 0);
     return { vao, vbo };
   }
   const flight = mesh(4);
+  const wings = new Float32Array((10 + 6 * 5) * 5);
+  gl.bufferData(gl.ARRAY_BUFFER, wings.byteLength, gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
+  gl.vertexAttribDivisor(0, 1);
+  gl.vertexAttribDivisor(1, 1);
   function grid(nx, ny) {
     const { vao } = mesh(2);
     const points = new Float32Array((nx + 1) * (ny + 1) * 2);
@@ -205,55 +278,87 @@ export async function createScene(canvas) {
       if (j < ny) indices[l++] = 0xffffffff;
     }
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate('Buffer'));
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     return { vao, count: l };
   }
   const grids = [grid(160, 100), grid(330, 194)];
-  // On slow devices reuse the distant mist across several crest updates.
-  // Never reuse it when the view, light or export dimensions change.
-  const cache = gl.createFramebuffer(),
-    layer = gl.createRenderbuffer();
-  let cachedView = '',
-    strip = 0,
-    cw = 0,
-    ch = 0;
+  // On slow devices paint a frozen instant of the sky into a second
+  // texture over six frames. Swap only complete frames: no moving seams.
+  const layers = [5, 6].map((unit) => ({
+    unit, texture: allocate('Texture'), target: allocate('Framebuffer'),
+  }));
+  let front = 0, strip = 0, cachedView = '', cw = 0, ch = 0;
+  function prepareLayers(w, h) {
+    for (const {unit, texture, target} of layers) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (!complete) return false;
+    }
+    cachedView = '';
+    cw = w;
+    ch = h;
+    return true;
+  }
+  let skyTime, skyDrift;
   function background(state, w, h, low) {
-    if (!low) {
+    const movingMist = state.strikes.some((tap) => tap[3] && state.time - tap[2] < 3.6);
+    if (!low || movingMist || ((cw !== w || ch !== h) && !prepareLayers(w, h))) {
+      cachedView = '';
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return;
     }
     const view = [...state.hour, ...state.eye, ...state.orb, state.portrait, ...state.viewport].join(',');
-    if (w !== cw || h !== ch) {
-      cw = w;
-      ch = h;
-      gl.bindRenderbuffer(gl.RENDERBUFFER, layer);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, cache);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, layer);
-      cachedView = '';
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cache);
-    // Sweep across the haze like a rolling shutter instead of stalling
-    // every few frames. A moving camera always gets a full refresh.
-    if (view === cachedView) {
-      const start = Math.floor((strip * w) / 8);
+    const refresh = view !== cachedView;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, layers[1 - front].target);
+    if (!refresh) {
+      if (!strip) {
+        skyTime = state.time;
+        skyDrift = state.drift;
+      }
+      gl.uniform1f(locations.get(sky).time, skyTime);
+      gl.uniform1f(locations.get(sky).drift, skyDrift);
+      // Past z=.08 the sheet is opaque. Bound its lowest possible
+      // horizon with the maximum swell, including camera tilt and zoom.
+      const horizon = 0.5 + (0.15 - state.eye[1] * 0.81) * state.eye[2] / state.viewport[1];
+      const bottom = Math.max(0, Math.floor(h * (1 - horizon)));
+      const x = Math.floor(strip * w / 6);
+      strip++;
       gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(start, 0, Math.floor(((strip + 1) * w) / 8) - start, h);
-      strip = (strip + 1) % 8;
+      gl.scissor(x, bottom, Math.floor(strip * w / 6) - x, h - bottom);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.SCISSOR_TEST);
-    cachedView = view;
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (refresh || strip === 6) {
+      front = 1 - front;
+      strip = 0;
+      cachedView = view;
+    }
+    // Use a textured draw instead of blitting to a discarded back buffer.
+    gl.useProgram(imprint);
+    gl.uniform1i(source, layers[front].unit);
+    gl.uniform1i(flip, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  return function draw(state, width, height, quality) {
+  const taps = new Float32Array(20);
+  return function draw(state, width, height, quality, mark) {
+    if (gl.isContextLost()) return;
+    for (let i = 0; i < state.strikes.length; i++) taps.set(state.strikes[i], 4 * i);
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
     }
+    if (quality === 2 && (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height))
+      throw Error('4K render target unavailable');
     gl.viewport(0, 0, width, height);
     function use(pr) {
       gl.useProgram(pr);
@@ -262,7 +367,7 @@ export async function createScene(canvas) {
       gl.uniform3fv(loc.eye, state.eye);
       gl.uniform2fv(loc.orb, state.orb);
       gl.uniform2fv(loc.viewport, state.viewport);
-      gl.uniform4fv(loc.strikes, state.strikes.flat());
+      gl.uniform4fv(loc.strikes, taps);
       for (const key of ['time', 'drift', 'portrait']) gl.uniform1f(loc[key], state[key]);
       gl.uniform1f(loc.density, height / 800 / state.viewport[1]);
     }
@@ -278,14 +383,15 @@ export async function createScene(canvas) {
     gl.bindVertexArray(geo.vao);
     gl.drawElements(gl.TRIANGLE_STRIP, geo.count, gl.UNSIGNED_INT, 0);
     use(birds);
-    const wings = flock(state);
+    const count = flock(state, wings);
     gl.bindVertexArray(flight.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, flight.vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, wings, gl.DYNAMIC_DRAW);
-    gl.drawArrays(gl.TRIANGLES, 0, wings.length / 4);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, wings, 0, count * 5);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     gl.bindVertexArray(null);
     use(gold);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.drawArrays(gl.POINTS, 0, [1560, 3260, 3260][quality]);
+    if (mark) sign(mark, width, height);
   };
 }

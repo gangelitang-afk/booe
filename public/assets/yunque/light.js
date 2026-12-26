@@ -1,7 +1,7 @@
 // All passes share scroll space, with y increasing downwards.
 export const common = `#version 300 es
 precision highp float;
-uniform sampler2D haze, farRock, midRock, nearRock;
+uniform sampler2D haze, farRock, midRock, nearRock, pavilion;
 uniform vec3 hour, eye;
 uniform vec2 viewport, orb;
 uniform vec4 strikes[5];
@@ -16,7 +16,7 @@ vec3 gilt(){return tint(vec3(1.,.72,.34),vec3(1.,.53,.29),vec3(.60,.86,1.));}
 vec3 shade(){return tint(vec3(.016,.077,.12),vec3(.064,.042,.117),vec3(.01,.038,.102));}
 vec3 finish(vec3 col,vec2 uv,vec2 pixel){
   vec2 q=uv-.5;
-  return col*(1.-.48*dot(q,q)-.36*smoothstep(.8,1.06,uv.y))+grain(pixel)*.038;
+  return col*(1.-.48*dot(q,q)-.36*smoothstep(.8,1.06,uv.y))+grain(pixel)*.022;
 }
 `;
 export const skyVertex = `
@@ -39,8 +39,8 @@ void main(){
   float glow=exp(-d*3.45);
   vec3 zenith=tint(vec3(.003,.080,.162),vec3(.138,.091,.21),vec3(.012,.036,.098));
   vec3 middle=tint(vec3(.225,.54,.57),vec3(.72,.30,.33),vec3(.08,.235,.383));
-  vec3 light=tint(vec3(1.09,.761,.504),vec3(1.18,.58,.315),vec3(.36,.63,.78));
-  vec3 fog=tint(vec3(.955,.80,.59),vec3(.94,.48,.37),vec3(.20,.44,.634));
+  vec3 light=tint(vec3(1.04,.726,.474),vec3(1.18,.58,.315),vec3(.36,.63,.78));
+  vec3 fog=tint(vec3(.941,.78,.565),vec3(.94,.48,.37),vec3(.20,.44,.634));
   vec3 sky=mix(zenith,middle,smoothstep(-.04,.39,p.y-orb.y*.38));
   sky=mix(sky,light,clamp(.67*smoothstep(.14,.47,p.y)+glow*.71,0.,1.));
   vec2 q=p+eye.xy*.18;
@@ -49,7 +49,7 @@ void main(){
   float dust=smoothstep(.48,.79,mist*.5+silk*.5);
   sky+=dust*(.23+.69*glow)*gilt()*(1.-hour.z*.65);
   sky+=vec3(.09,.06,.035)*(silk-.48);
-  sky+=gilt()*exp(-abs(d-r)*13.)*.19;
+
   if(hour.z>.001){
     // A rift of starlight, fixed behind the passing cloud deck.
     vec2 field=p+eye.xy*.08;
@@ -64,18 +64,42 @@ void main(){
     float stars=step(.438-river*.16,grain(cell+55.))*exp(-distanceToStar*18.);
     sky+=hour.z*(vec3(.36,.34,.56)*dustLane+stars*(.82+river*.58))*(1.-smoothstep(.21,.39,p.y));
   }
-  // Double filament around the disc, translucent veils passing in front.
-  float aa=fwidth(d);
-  float rim=abs(d-r*1.18);
-  sky+=gilt()*(1.-smoothstep(.00012,.00012+aa,rim))*.54;
+  // Approximate forward scattering through two depths of moving vapour.
+  // Only the luminous disc has a boundary. The aureole decays continuously.
+  float aa=max(fwidth(d)*.78,.0003);
   float disc=1.-smoothstep(r-aa,r+aa,d);
-  vec3 sunCol=mix(vec3(1.34,1.11,.85),vec3(.925,1.,1.09),hour.z);
+  float radial=d/r;
+  float ribbon=cloud(vec2(q.x*.33-drift*.004,q.y*5.8+mist*.19));
+  float veil=smoothstep(.49,.76,ribbon*.78+silk*.22)*smoothstep(.095,.35,q.y);
+  float transmission=exp(-1.46*veil-.82*dust);
+  float corona=exp(-max(0.,radial-1.)*3.7);
+  float bloom=exp(-radial*radial*.33);
+  vec3 scatter=tint(vec3(1.,.74,.38),vec3(1.,.41,.23),vec3(.41,.72,1.));
+  sky+=scatter*(.139*corona+.196*bloom)*(.39+.61*transmission);
+  vec3 sunCol=tint(vec3(1.14,1.045,.795),vec3(1.22,.985,.676),vec3(.967,1.02,1.11));
   float maria=cloud(s*vec2(1.4,1.47)+.38);
-  sunCol-=hour.z*(smoothstep(.41,.68,maria)*.21+.09*min(1.,d/r));
-  sky=mix(sky,sunCol-(mist-.4)*(.18+hour.z*.24),disc);
-  float ribbon=cloud(vec2(q.x*.33-drift*.003,q.y*6.2+mist*.19));
-  sky=mix(sky,light,smoothstep(.53,.75,ribbon)*smoothstep(.13,.38,q.y)*.76);
+  sunCol-=hour.z*smoothstep(.39,.72,maria)*.165;
+  sunCol-=min(1.,radial*radial)*vec3(.028,.046,.103);
+  sky=mix(sky,sunCol-(mist-.45)*.15,disc);
+  sky=mix(sky,light+scatter*.086*glow,veil*.76);
+  // Project gaps in the lower cloud deck along the light direction.
+  float angle=s.x/max(.065,s.y+.049);
+  float gap=cloud(vec2(angle*.24-drift*.007+sun().x*.38,.413));
+  float rays=smoothstep(.36,.69,gap)*smoothstep(.035,.152,s.y)
+    *exp(-abs(s.x)*3.9)*(.56+.44*transmission);
   float shine=exp(-abs(s.x)*5.);
+  sky+=scatter*rays*.24;
+  // A gust curls the mist and lifts the bank along a travelling front.
+  vec2 curl=vec2(0.);
+  for(int j=0;j<5;j++){
+    vec4 tap=strikes[j];
+    float age=time-tap.z;
+    if(tap.w==0. || age>3.6) continue;
+    vec2 delta=p-tap.xy;
+    float front=length(delta)-age*.225;
+    float lift=tap.w*exp(-front*front*82.-age*.93)*smoothstep(0.,.3,age);
+    curl+=lift*(vec2(-delta.y,delta.x)*.21+vec2(.018,.058)*cos(front*26.));
+  }
   // Independent depth planes, each with its own advected bank of vapour.
   vec3 teal=tint(vec3(.053,.29,.32),vec3(.294,.146,.24),vec3(.047,.18,.302));
   for(int i=0;i<3;i++){
@@ -85,23 +109,47 @@ void main(){
     rock.x=mix(rock.x,sign(rock.x)*(.81+.165*tanh((abs(rock.x)-.81)*6.)),step(.81,abs(rock.x)));
     vec2 st=vec2(rock.x*.5+.5,rock.y/.72);
     vec4 m=i==0?texture(farRock,st):i==1?texture(midRock,st):texture(nearRock,st);
-    float n=cloud(rock*vec2(.63,2.45)+vec2(-drift*(.004+k*.003),k*.63));
-    float wisps=cloud(rock*vec2(.43,5.5)+vec2(-drift*.005,k)+n*.21);
-    float sea=rock.y+(n-.5)*.225+(wisps-.5)*.135;
+    vec2 airPos=rock+curl*(.68+.29*k);
+    float n=cloud(airPos*vec2(.63,2.45)+vec2(-drift*(.004+k*.003),k*.63));
+    float wisps=cloud(airPos*vec2(.43,5.5)+vec2(-drift*.005,k)+n*.21);
+    float sea=airPos.y+(n-.5)*.225+(wisps-.5)*.135;
     float bank=smoothstep(.335+.073*k,.528+.071*k,sea);
     float pigment=m.g;
-    vec3 stone=mix(teal,shade(),k*.48);
-    stone+=teal*(pigment-.21)*(.47+.54*k);
-    stone+=smoothstep(.42,.89,pigment)*gilt()*.83;
-    stone+=smoothstep(.18,.55,m.r-m.g)*vec3(1.5,.74,.22);
-    float air=clamp(.62-.302*k+bank*.79+shine*(.28-.105*k),0.,1.);
+    vec3 mineral=tint(vec3(.12,.399,.405),vec3(.49,.204,.24),vec3(.103,.28,.46));
+    vec3 malachite=tint(vec3(.27,.50,.39),vec3(.72,.32,.24),vec3(.23,.44,.52));
+    vec3 stone=mix(shade(),mineral,smoothstep(.05,.7,pigment)*.77);
+    stone=mix(stone,malachite,smoothstep(.36,.74,pigment)*.52);
+    stone+=smoothstep(.51,.82,pigment)*scatter*.32;
+    if(i==2){
+      vec2 tower=(rock-vec2(.304,.37))*1760.;
+      vec2 tile=(tower+vec2(76.,201.))/vec2(152.,208.);
+      vec2 dx=dFdx(tile),dy=dFdy(tile);
+      if(abs(tower.x)<76. && tower.y<7. && tower.y> -201.){
+        vec4 timber=textureGrad(pavilion,tile,dx,dy);
+        float level=clamp(floor(-tower.y/27.),0.,4.);
+        float floorY=tower.y+level*27.;
+        float wing=tower.x/(1.-.108*level);
+        float candle=.95+.046*sin(2.9*time+level*3.7)+.031*sin(5.3*time+floor(wing*.13));
+        vec3 lamp=tint(vec3(1.09,.605,.24),vec3(1.48,.833,.304),vec3(1.65,.91,.38));
+        float lantern=smoothstep(.034,.57,timber.r-timber.g);
+        float bounce=exp(-abs(floorY+14.)*.118)*(1.-smoothstep(33.,54.,abs(wing)));
+        float rim=smoothstep(.18,.63,timber.g)*(.58-.36*sign(rock.x-sun().x)*wing/68.);
+        vec3 wood=shade()*.6+scatter*rim+lamp*candle*(lantern*.89+.24*bounce);
+        stone=mix(stone,wood,timber.a);
+        m.a+=timber.a*(1.-m.a);
+      }
+    }
+    float air=clamp(.62-.302*k+bank*.88+shine*(.28-.105*k),0.,1.);
     vec3 steam=mix(teal*1.65,fog,clamp(.44+.67*shine+.28*(n-.5)-.119*k,0.,1.));
-    steam+=gilt()*(.23*shine+max(0.,wisps-.49)*.42);
+    steam+=gilt()*(.155*shine+max(0.,wisps-.49)*.42);
     sky=mix(sky,mix(stone,steam,air),m.a);
     sky=mix(sky,steam,bank*.66);
+    sky+=scatter*rays*(.115-.032*k)*(.53+.56*wisps);
   }
-  float beam=cloud(vec2(s.x/max(.155,s.y+.15)*.31-drift*.002,.4));
-  sky+=glow*gilt()*(.06+smoothstep(.1,.39,s.y)*.62*beam*beam);
+  sky+=glow*gilt()*.043;
+  // Keep hue and separation in the hottest column of mist.
+  vec3 excess=max(vec3(0.),sky-.89);
+  sky=sky-excess+excess/(1.+excess*6.);
   sky*=1.-.32*(1.-smoothstep(.0,.38,uv.x))*smoothstep(.06,.18,uv.y)*(1.-smoothstep(.28,.52,uv.y));
   color=vec4(finish(sky,uv,gl_FragCoord.xy),1.);
 }`;
@@ -114,7 +162,8 @@ out vec3 loom;
 out vec2 pos;
 out float pulse;
 void main(){
-  float z=grid.y;
+  // Extend the last rows beyond the viewport at maximum upward pan.
+  float z=grid.y+max(0.,grid.y-.91)*1.6;
   float x=world(vec2(grid.x,.5)).x;
   float a=x+eye.x*(.78+z*.64);
   float t=drift*.19;
@@ -132,6 +181,7 @@ void main(){
   for(int i=0;i<5;i++){
     vec4 tap=strikes[i];
     float age=time-tap.z;
+    if(tap.w==0. || age>4.) continue;
     vec2 delta=(vec2(x,y)-tap.xy)*vec2(1.,1.32);
     float radius=length(delta);
     float front=radius-age*.265;
@@ -158,7 +208,16 @@ void main(){
   float w=z+silk.b*.057+.011*fold+.001*fine.r;
   float slope=abs(dFdy(z))/max(.00001,length(dFdy(pos)));
   float crest=smoothstep(.97,4.7,slope);
-  float path=exp(-abs(a+.05-orb.x-.17*sin(z*14.)*z-.14*z)*mix(16.,4.,z));
+  // Reconstruct the displaced sheet in 3D. Reflect the same moving source
+  // as the sky, including camera parallax and changes in elevation.
+  vec3 surface=vec3(pos.x, (.545+.78*z*z+.098*z-eye.y*(.78+z*.45)-pos.y)*.45,z);
+  vec3 normal=normalize(cross(dFdy(surface),dFdx(surface)));
+  vec2 source=sun();
+  vec3 L=normalize(vec3(source.x-pos.x,.61-source.y,-.29-z));
+  vec3 V=normalize(vec3(-pos.x,.42,1.56-z));
+  vec3 halfDir=normalize(L+V);
+  float spec=pow(abs(dot(normal,halfDir)),23.);
+  float path=exp(-abs(pos.x-source.x*(1.-z*.55)-.112*sin(z*14.)*z)*mix(16.,4.,z));
   vec3 ink=shade();
   vec3 jade=tint(vec3(.022,.42,.439),vec3(.49,.165,.253),vec3(.044,.234,.436));
   vec3 gold=gilt();
@@ -184,10 +243,11 @@ void main(){
   light+=fire*(.39+wire*.95+spark*.51+smoothstep(.55,.73,foil)*.82);
   light+=braid*(.45+path*.63+spark*.51);
   light+=pulse*(.24+wire+leaf*.48);
-  light*=1.+spark*.86;
+  light*=1.+spark*.59;
+  light+=spec*(.21+.78*wire+.54*vein+.37*leaf)*(.35+path);
   paint+=gold*light*vec3(1.,.91,.82);
   float depth=exp(-z*5.);
   paint=mix(paint,mist+gold*(path*.4+(silk.r+fine.g*.5)*.32),depth*.99);
-  paint+=gold*path*exp(-z*3.5)*(.46+spark*.3);
+  paint+=gold*path*exp(-z*3.5)*(.42+spark*.21);
   color=vec4(finish(paint,screen(pos),gl_FragCoord.xy),smoothstep(0.,.078,z));
 }`;

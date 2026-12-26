@@ -68,8 +68,8 @@ footer,
 header,
 footer {
   position: absolute;
-  left: var(--edge);
-  right: var(--edge);
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: max(var(--edge), env(safe-area-inset-right));
   justify-content: space-between;
   font-size: 15px;
   letter-spacing: 0.14em;
@@ -109,7 +109,8 @@ nav {
 }
 .title {
   position: absolute;
-  left: 6.1%;
+  left: max(6.1%, env(safe-area-inset-left));
+  text-shadow: 0 1px 3px #03141ebd, 0 2px 13px #061921ad;
   top: 14%;
   display: grid;
   grid-template-columns: auto auto;
@@ -139,7 +140,8 @@ h1 {
 .mark {
   grid-column: 2;
   border-radius: 3px;
-  background: #b3341e;
+  background: #a62b1a;
+  box-shadow: 0 1px 6px #220c0c55;
   outline: 1px solid #f8ce99;
   outline-offset: -3px;
   padding: 6px 4px;
@@ -227,9 +229,21 @@ input::-moz-range-thumb {
   min-height: 42px;
   margin-left: 9px;
 }
-#pause[aria-pressed='false'] path + path,
-#pause[aria-pressed='true'] path:first-child {
+#pause .pause {
+  stroke-width: 2.6;
+}
+#pause[aria-pressed='false'] .play,
+#pause[aria-pressed='true'] .pause,
+.guide .touch {
   display: none;
+}
+.guide {
+  white-space: nowrap;
+  letter-spacing: .08em;
+}
+@media (pointer: coarse), (max-width: 720px) and (orientation: portrait) {
+  .guide .wheel { display: none; }
+  .guide .touch { display: inline; }
 }
 output {
   pointer-events: none;
@@ -291,7 +305,7 @@ output:empty {
     padding: 0;
   }
   .title {
-    top: 10%;
+    top: max(10%, calc(60px + env(safe-area-inset-top)));
     left: 6%;
     gap: 10px 4px;
   }
@@ -325,13 +339,6 @@ output:empty {
   #pause {
     background: #07192766;
   }
-  .guide span {
-    font-size: 0;
-  }
-  .guide span:before {
-    content: '双指';
-    font-size: 12px;
-  }
   .control {
     gap: 14px;
   }
@@ -340,10 +347,6 @@ output:empty {
   }
   input {
     width: 130px;
-  }
-  #pause {
-    min-height: 36px;
-    width: 36px;
   }
 }
 @media (max-height: 630px) and (orientation: landscape) {
@@ -377,9 +380,30 @@ output:empty {
     width: 24px;
   }
   footer {
-    bottom: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
   }
   header {
-    top: 4px;
+    top: max(4px, env(safe-area-inset-top));
   }
+}
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .guide { display: none; }
+  #hours { position: static; transform: none; }
+}
+@media (max-width: 590px) and (orientation: landscape) {
+  nav span, .control label, #hours svg { display: none; }
+  nav button, #print { justify-content: center; width: 42px; padding: 0; }
+  nav, #hours, .control { gap: 6px; }
+  #hours button { min-width: 40px; }
+  input { width: clamp(44px, 13vw, 70px); }
+  #pause { margin-left: 0; }
+}
+@media (max-height: 480px) {
+  .title { top: max(17%, calc(54px + env(safe-area-inset-top))); }
+  .title p { font-size: min(11px, 2.6vh); }
+  h1 { font-size: min(46px, 11vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  main, button, a { transition: none; }
 }
