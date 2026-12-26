@@ -383,14 +383,18 @@ html.in-paper-desk .db-header {
     inset 1px 1px 0 rgba(255, 255, 255, 0.94),
     0 0 0 1.2px rgba(54, 36, 21, 0.42),
     -4px 0 0 rgba(184, 61, 46, 0.18),
-    -8px 14px 36px rgba(24, 14, 6, 0.34);
+    -8px 14px 28px rgba(24, 14, 6, 0.3);
   overflow: hidden;
-  transform: translate3d(115%, 0, 0);
-  opacity: 0;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+  contain: layout style paint;
+  will-change: transform, opacity;
+  pointer-events: none;
+  transform: translate3d(112%, 0, 0);
+  opacity: 0.001;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
 .pdesk-drawer.is-open {
+  pointer-events: auto;
   transform: translate3d(0, 0, 0);
   opacity: 1;
 }
@@ -581,6 +585,14 @@ html.in-paper-desk .db-header {
   display: none;
 }
 
+.pdesk-pane.is-pane-hidden {
+  content-visibility: hidden;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .pdesk-drawer__head {
   display: flex;
   justify-content: space-between;
@@ -637,6 +649,8 @@ html.in-paper-desk .db-header {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  contain: content;
   padding: 14px 16px 18px;
 }
 
@@ -691,6 +705,7 @@ html.in-paper-desk .db-header {
   z-index: 14;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
 }
 
 .desk-pin {
@@ -725,7 +740,7 @@ html.in-paper-desk .db-header {
     4px 7px 14px rgba(36, 22, 10, 0.18);
   transform: rotate(var(--pin-rot));
   transform-origin: center bottom;
-  transition: transform 0.22s cubic-bezier(0.25, 1.35, 0.4, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s cubic-bezier(0.25, 1.35, 0.4, 1), background-color 0.15s ease;
 }
 
 /* 核心四大入口：手账索引色条 + 顶角微弱和纸胶带点 */
@@ -917,10 +932,11 @@ dialog::backdrop {
     2px 4px 0 #cbbba0,
     12px 24px 48px rgba(24, 15, 8, 0.36);
   opacity: 0;
-  transform-origin: 50% 12%;
+  contain: layout style paint;
+  transform-origin: 50% 20%;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.36s;
-  transition-timing-function: ease-out, var(--db-paper-up), ease-out, ease-out;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out, var(--db-ease), ease-out, ease-out;
   transition-behavior: allow-discrete;
 }
 
@@ -934,7 +950,7 @@ dialog::backdrop {
 @media (prefers-reduced-motion: no-preference) {
   .pdesk-tray,
   .pdesk-reader {
-    transform: perspective(1100px) rotateX(-24deg) scale(0.96);
+    transform: translate3d(0, 12px, 0) scale(0.975);
   }
 }
 
@@ -959,11 +975,11 @@ dialog::backdrop {
 
 @media (prefers-reduced-motion: no-preference) {
   :is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing])) {
-    transform: perspective(1100px) rotateX(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   @starting-style {
     :is(.pdesk-tray[open], .pdesk-reader[open]):where(:not([data-closing])) {
-      transform: perspective(1100px) rotateX(-24deg) scale(0.96);
+      transform: translate3d(0, 12px, 0) scale(0.975);
     }
   }
 }
@@ -1118,13 +1134,21 @@ dialog::backdrop {
   background-color: #fcf8ef;
   background-image: var(--db-fibre);
   border-radius: 3px 5px 4px 5px;
-  box-shadow: var(--db-cut-shadow);
+  box-shadow:
+    0 0 0 1px rgba(58, 44, 30, 0.25),
+    1px 2px 0 var(--db-paper-edge),
+    0 4px 10px rgba(58, 40, 24, 0.08);
   cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.28s var(--db-ease);
+  contain: layout style paint;
+  transition: transform 0.18s var(--db-ease), background-color 0.15s ease;
 }
 
 .pdesk-item:hover {
-  box-shadow: var(--db-cut-shadow-hover);
+  background-color: #fffdf7;
+  box-shadow:
+    0 0 0 1px var(--db-red),
+    1px 2px 0 rgba(181, 56, 44, 0.28),
+    0 6px 14px rgba(58, 40, 24, 0.12);
 }
 
 @media (prefers-reduced-motion: no-preference) {

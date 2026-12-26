@@ -7,6 +7,7 @@
    ============================================================ */
 (() => {
   let audioCtx = null;
+  let flapBuf = null;
   function playFlap(pitch = 1.0) {
     try {
       if (localStorage.getItem('booe:paper-sound') === 'off') return;
@@ -14,20 +15,24 @@
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const dur = 0.11, sr = audioCtx.sampleRate, len = Math.floor(sr * dur);
-      const buf = audioCtx.createBuffer(1, len, sr);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        const t = i / len;
-        d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 1.5) * Math.exp(-t * 3.5) * 0.22;
+      if (!flapBuf) {
+        const dur = 0.11, sr = audioCtx.sampleRate, len = Math.floor(sr * dur);
+        flapBuf = audioCtx.createBuffer(1, len, sr);
+        const d = flapBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const t = i / len;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 1.5) * Math.exp(-t * 3.5) * 0.22;
+        }
       }
       const src = audioCtx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = flapBuf;
+      src.playbackRate.value = Math.max(0.75, Math.min(1.35, 0.94 + (pitch - 1) * 0.55));
       const lp = audioCtx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = 1240 * pitch;
       src.connect(lp);
       lp.connect(audioCtx.destination);
+      src.onended = () => { src.disconnect(); lp.disconnect(); };
       src.start();
     } catch { /* ignore */ }
   }
@@ -36,7 +41,15 @@
   const drawerEl = document.getElementById('pdesk-drawer');
   const paneEls = Array.from(document.querySelectorAll('#pdesk-drawer [data-pane]'));
   const dockBtns = Array.from(document.querySelectorAll('[data-dock-zone]'));
-  let hideDrawerTimer = null;
+  let activePaneId = 'lab';
+
+  function activatePane(zoneId) {
+    if (activePaneId === zoneId) return;
+    activePaneId = zoneId;
+    for (const sec of paneEls) {
+      sec.hidden = sec.dataset.pane !== zoneId;
+    }
+  }
 
   function syncDockActive(zoneId) {
     const active = zoneId || 'overview';
@@ -47,14 +60,11 @@
 
   function showDrawerPane(zoneId) {
     if (!drawerEl) return;
-    if (hideDrawerTimer) { clearTimeout(hideDrawerTimer); hideDrawerTimer = null; }
 
     if (!zoneId) {
       drawerEl.classList.remove('is-open');
+      drawerEl.inert = true;
       syncDockActive('overview');
-      hideDrawerTimer = setTimeout(() => {
-        if (!drawerEl.classList.contains('is-open')) drawerEl.hidden = true;
-      }, 380);
       return;
     }
 
@@ -71,16 +81,13 @@
 
     if (zoneId === 'random') drawFortune();
 
-    paneEls.forEach((sec) => {
-      sec.hidden = sec.dataset.pane !== zoneId;
-    });
+    activatePane(zoneId);
     drawerEl.classList.toggle('is-compact', zoneId === 'about' || zoneId === 'talk' || zoneId === 'random');
     drawerEl.hidden = false;
+    drawerEl.inert = false;
     syncDockActive(zoneId);
-    requestAnimationFrame(() => {
-      drawerEl.classList.add('is-open');
-      if (zoneId === 'about') setTimeout(() => gateInput?.focus(), 140);
-    });
+    drawerEl.classList.add('is-open');
+    if (zoneId === 'about') setTimeout(() => gateInput?.focus(), 140);
   }
 
   // 底部快捷直达坞点击（单击让小纸人轻快走过去、人到开门；再次点击/双击立刻飞速疾跑直达！）
@@ -96,7 +103,7 @@
         const isDbl = lastDockTap.id === z && (now - lastDockTap.time) < 420;
         lastDockTap = { id: z, time: now };
         if (window.__booeDesk?.walkToZone) {
-          window.__booeDesk.walkToZone(z, { dash: isDbl, speedMult: isDbl ? 5.2 : 1.4 });
+          window.__booeDesk.walkToZone(z, { dash: isDbl, speedMult: isDbl ? 5.4 : 2.8 });
         } else {
           window.__booeDesk?.focusZone?.(z);
         }
@@ -121,9 +128,15 @@
     if (!stageToastEl || !text) return;
     stageToastEl.textContent = text;
     stageToastEl.hidden = false;
-    stageToastEl.style.animation = 'none';
-    void stageToastEl.offsetWidth;
-    stageToastEl.style.animation = '';
+    if (stageToastEl.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      stageToastEl.animate(
+        [
+          { opacity: 0, transform: 'translate(-50%, 10px) scale(0.9)' },
+          { opacity: 1, transform: 'translate(-50%, 0) scale(1)' },
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.22, 1.35, 0.4, 1)' }
+      );
+    }
     if (stageToastTimer) clearTimeout(stageToastTimer);
     stageToastTimer = setTimeout(() => { stageToastEl.hidden = true; }, 2200);
   }
@@ -162,9 +175,12 @@
   const readerFrame = document.getElementById('pdesk-reader-frame');
   const readerTitle = document.getElementById('pdesk-reader-title');
   const readerFull = document.getElementById('pdesk-reader-full');
+  let readerSuspendTimer = null;
 
   function closeReader() {
     if (!readerDlg || !readerDlg.open) return;
+    if (readerSuspendTimer) { clearTimeout(readerSuspendTimer); readerSuspendTimer = null; }
+    window.__booeDesk?.setRenderSuspended?.(false);
     playFlap(0.84);
     readerDlg.close();
   }
@@ -175,6 +191,8 @@
       closeReader();
     });
     readerDlg.addEventListener('close', () => {
+      if (readerSuspendTimer) { clearTimeout(readerSuspendTimer); readerSuspendTimer = null; }
+      window.__booeDesk?.setRenderSuspended?.(false);
       readerDlg.returnValue = '';
       if (readerFrame) readerFrame.src = 'about:blank';
     });
@@ -201,9 +219,17 @@
     const sep = href.includes('?') ? '&' : '?';
     if (readerTitle) readerTitle.textContent = title;
     if (readerFull) readerFull.href = href;
-    readerFrame.src = `${href}${sep}in_desk=1`;
     playFlap(1.04);
     if (!readerDlg.open) readerDlg.showModal();
+    // 先让模态画框在合成器线程即刻弹出（首帧零阻塞），下一帧加载子页并休眠底层 3D 渲染让出 100% GPU/CPU！
+    if (readerSuspendTimer) clearTimeout(readerSuspendTimer);
+    requestAnimationFrame(() => {
+      if (!readerDlg.open) return;
+      readerFrame.src = `${href}${sep}in_desk=1`;
+      readerSuspendTimer = setTimeout(() => {
+        if (readerDlg.open) window.__booeDesk?.setRenderSuspended?.(true);
+      }, 240);
+    });
   }
 
   document.addEventListener('click', (e) => {
@@ -222,7 +248,7 @@
         const isSel = tab === selected;
         tab.ariaSelected = String(isSel);
         const panel = document.getElementById(tab.dataset.panel);
-        if (panel) panel.hidden = isSel ? false : 'until-found';
+        if (panel) panel.hidden = !isSel;
       }
     };
     tabs.forEach((tab, idx) => {
@@ -343,10 +369,7 @@
       syncDockActive(zone);
       if (drawerEl) {
         drawerEl.classList.remove('is-open', 'is-peeking');
-        if (hideDrawerTimer) clearTimeout(hideDrawerTimer);
-        hideDrawerTimer = setTimeout(() => {
-          if (!drawerEl.classList.contains('is-open')) drawerEl.hidden = true;
-        }, 280);
+        drawerEl.inert = true;
       }
       return;
     }

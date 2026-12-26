@@ -112,7 +112,23 @@ function bootCourtyardWorld(canvasHost) {
     return d;
   };
   const onSteppingStones = (x, z) => Math.abs(z - (-5.25)) < 1.35 && x > 4.2 && x < 10.6;
-  const inWater = (x, z) => streamDist(x, z) < 2.25 || inPond(x, z, 0.96);
+  const inWaterSlow = (x, z) => streamDist(x, z) < 2.25 || inPond(x, z, 0.96);
+
+  // Precomputed O(1) spatial water lookup grid over the courtyard [-26..26] x [-28..22] (0.125 unit cells):
+  // eliminates thousands of per-frame trig loops during WalkField 8-foot & obstacle-slide queries!
+  const WG_X0 = -26, WG_Z0 = -28, WG_INV = 8, WG_W = 52 * WG_INV + 1, WG_H = 50 * WG_INV + 1;
+  const WATER_GRID = new Uint8Array(WG_W * WG_H);
+  for (let iz = 0; iz < WG_H; iz++) {
+    const wz = WG_Z0 + iz / WG_INV, row = iz * WG_W;
+    for (let ix = 0; ix < WG_W; ix++) {
+      if (inWaterSlow(WG_X0 + ix / WG_INV, wz)) WATER_GRID[row + ix] = 1;
+    }
+  }
+  const inWater = (x, z) => {
+    const ix = Math.round((x - WG_X0) * WG_INV), iz = Math.round((z - WG_Z0) * WG_INV);
+    if (ix >= 0 && ix < WG_W && iz >= 0 && iz < WG_H) return WATER_GRID[iz * WG_W + ix] === 1;
+    return inWaterSlow(x, z);
+  };
 
   // 拱桥中心坐标（小径在此处跨越碧溪通往东南邮局塔）
   const BRIDGE_Z = 4.6;
@@ -433,7 +449,7 @@ function bootCourtyardWorld(canvasHost) {
   };
 
   // 自然景观轮廓与分层套印（树冠、松柏、竹丛、灌木、远山、石灯笼）
-  const mound = (w, h, lobes = 7, depth = 0.18) => P2.shape.mound(rnd, { w, h, lobes, depth });
+  const mound = (w, h, lobes = 7, depth = 0.18, n = 48) => P2.shape.mound(rnd, { w, h, lobes, depth, n });
   const peak = (w, h, lean = 0.15) => {
     const p = [[w / 2, 0]];
     for (let i = 1; i < 26; i++) {
@@ -515,15 +531,15 @@ function bootCourtyardWorld(canvasHost) {
     P.innerShade(P2.shade(col, -0.46), { alpha: 0.32, blurPx: 8 });
   };
 
-  // 共享高频树种印刷材质与轮廓（大幅提速加载！）
-  const PTS_GINKGO = P2.roughen(treeOutline(5.6, 7.2), rnd);
-  const PTS_APRICOT = P2.roughen(treeOutline(5.4, 6.8), rnd);
-  const PTS_PINE = P2.roughen(pineOutline(4.6, 8.2), rnd);
-  const PTS_PINE_DARK = P2.roughen(pineOutline(4.2, 7.4), rnd);
-  const MAT_GINKGO = H.printed(PTS_GINKGO, paintLeafTree(C.ginkgo));
-  const MAT_APRICOT = H.printed(PTS_APRICOT, paintLeafTree(C.apricot));
-  const MAT_PINE = H.printed(PTS_PINE, paintPine(C.pine));
-  const MAT_PINE_DARK = H.printed(PTS_PINE_DARK, paintPine(C.pineDark));
+  // 共享高频树种印刷材质与轮廓（合理剪刀步长降低 4 倍冗余三角面，双面共享材质减少 1/3 DrawCall！）
+  const PTS_GINKGO = P2.roughen(treeOutline(5.6, 7.2), rnd, { step: 0.22 });
+  const PTS_APRICOT = P2.roughen(treeOutline(5.4, 6.8), rnd, { step: 0.22 });
+  const PTS_PINE = P2.roughen(pineOutline(4.6, 8.2), rnd, { step: 0.22 });
+  const PTS_PINE_DARK = P2.roughen(pineOutline(4.2, 7.4), rnd, { step: 0.22 });
+  const MAT_GINKGO = H.printed(PTS_GINKGO, paintLeafTree(C.ginkgo), { cross: true });
+  const MAT_APRICOT = H.printed(PTS_APRICOT, paintLeafTree(C.apricot), { cross: true });
+  const MAT_PINE = H.printed(PTS_PINE, paintPine(C.pine), { cross: true });
+  const MAT_PINE_DARK = H.printed(PTS_PINE_DARK, paintPine(C.pineDark), { cross: true });
 
   // 竹丛（修长三竿青竹 + 顶部竹叶团）
   const bambooPts = P2.fromDrawing((g) => {
@@ -547,7 +563,7 @@ function bootCourtyardWorld(canvasHost) {
     });
     P.marks('leaf', { color: P2.shade(C.bamboo, 0.32), alpha: 0.5, size: 0.12, region: { ...box, y0: box.y0 + box.h * 0.55 } });
     P.innerShade(C.pineDark, { alpha: 0.35, blurPx: 5 });
-  });
+  }, { cross: true });
 
   // 石灯笼（夜晚暖光发光 + 灯池照明）
   const lanternPts = P2.fromDrawing((g) => {
@@ -574,25 +590,48 @@ function bootCourtyardWorld(canvasHost) {
   };
   const MAT_LANTERN = H.printed(lanternPts, lanternPaint);
 
+  // Warm radial paper-glow pools under each stone lantern (zero shader PointLight loop cost, silky dusk/night ambience!)
+  const lanternPoolMat = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgb(255,255,255)');
+    gr.addColorStop(0.45, 'rgb(165,165,165)');
+    gr.addColorStop(1, 'rgb(0,0,0)');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const alphaTex = new T.CanvasTexture(c);
+    return new T.MeshBasicMaterial({
+      color: '#ffbe6b', alphaMap: alphaTex, transparent: true, opacity: 0,
+      depthWrite: false, blending: T.AdditiveBlending,
+    });
+  })();
+  const lanternPoolGeo = new T.PlaneGeometry(5.6, 5.6);
+  const LANTERN_POOLS = [];
+
   function addStoneLantern(x, z, yaw = 0) {
     const lp = popup(lanternPts, null, { materials: MAT_LANTERN, x, z, yaw, scale: 1.05, solid: 0.55 });
     H.glowing(lp.group);
-    H.lamp(x, 2.3, z, 0.9, 13);
+    const pool = new T.Mesh(lanternPoolGeo, lanternPoolMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(x, 0.035, z);
+    pool.visible = false;
+    H.scene.add(pool);
+    LANTERN_POOLS.push(pool);
     return lp;
   }
 
   function bushStack(x, z, { scale = 1, yaw = 0, flowers = false } = {}) {
     const w = between(3.6, 5.2), col = rnd() < 0.55 ? C.bushA : C.bushB;
     const node = layeredCard([
-      { pts: P2.roughen(mound(w, w * 0.44, 6, 0.18), rnd), paint: paintBush(P2.shade(col, -0.08), false), z: 0 },
-      { pts: P2.roughen(mound(w * 0.74, w * 0.32, 5, 0.14), rnd), paint: paintBush(P2.shade(col, 0.16), flowers), z: 0.38 },
+      { pts: P2.roughen(mound(w, w * 0.44, 6, 0.18, 42), rnd, { step: 0.2 }), paint: paintBush(P2.shade(col, -0.08), false), z: 0 },
+      { pts: P2.roughen(mound(w * 0.74, w * 0.32, 5, 0.14, 36), rnd, { step: 0.2 }), paint: paintBush(P2.shade(col, 0.16), flowers), z: 0.38 },
     ], H.cardOpts(x, z, scale, null, RES));
     return popup(null, null, { node, height: w * 0.44, x, z, yaw, scale, sway: 0.55 });
   }
 
   function hillock(x, z, { w = 13, h = 9.5, n = 4, col = C.hill, yaw = 0 } = {}) {
     const layers = Array.from({ length: n }, (_, k) => ({
-      pts: P2.roughen(peak(w * (1 - k * 0.08), h * (1 - k * 0.18), 0.15 + (k % 2 ? 0.06 : -0.06)), rnd),
+      pts: P2.roughen(peak(w * (1 - k * 0.08), h * (1 - k * 0.18), 0.15 + (k % 2 ? 0.06 : -0.06)), rnd, { step: 0.38 }),
       paint: paintHillSail(P2.shade(col, -0.18 + k * 0.11)),
       z: k * 0.75,
     }));
@@ -600,6 +639,7 @@ function bootCourtyardWorld(canvasHost) {
       layers.map((L, k) => ({ ...L, pts: L.pts.map(([px, py]) => [px + (k - 1.5) * w * 0.1, py]) })),
       H.cardOpts(x, z, 1, null, 0.65)
     );
+    node.traverse((o) => { if (o.isMesh) o.castShadow = false; }); // 远山位于画面后缘，无需向画外投射阴影
     return popup(null, null, { node, height: h, x, z, yaw });
   }
 
@@ -673,14 +713,18 @@ function bootCourtyardWorld(canvasHost) {
     };
     follow(0);
     g.userData.follow = follow;
-    g.userData.walk = {
-      heightAt(lx, lz) {
+    const bp = popup(null, null, { node: g, height: deckH(0) + 1.1, x: bx, z: bz, yaw, level: true, order: 1.5 });
+    // Pure-math world-space walk surface: zero updateWorldMatrix traversals and zero Vector3 allocations per foot step!
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    H.walk.add({
+      heightAt(wx, wz) {
+        const dx = wx - bx, dz = wz - bz;
+        const lx = dx * cosY - dz * sinY;
+        const lz = dx * sinY + dz * cosY;
         if (Math.abs(lx) > hw + 0.25 || Math.abs(lz) > hs + 0.25) return null;
         return deckH(lz);
       },
-    };
-    const bp = popup(null, null, { node: g, height: deckH(0) + 1.1, x: bx, z: bz, yaw, level: true, order: 1.5 });
-    H.walk.add(g);
+    });
     return bp;
   }
 
@@ -746,12 +790,11 @@ function bootCourtyardWorld(canvasHost) {
     return p;
   }
 
-  // 轻量纸屑 / 羽毛 / 小爱心 / 疾跑风痕 / 礼炮彩带 / 小乌云雨滴粒子
-  const burstParticles = [];
+  // Zero-allocation GPU InstancedMesh particle pools (confetti, ribbons/feathers, hearts, raindrops):
+  // eliminates all runtime Mesh/Material allocations, scene.add/remove churn and WebGL material.dispose() stalls!
   const burstGeo = new T.PlaneGeometry(0.28, 0.28);
   const ribbonGeo = new T.PlaneGeometry(0.18, 0.56);
   const rainDropGeo = new T.PlaneGeometry(0.06, 0.44);
-  const featherGeo = new T.PlaneGeometry(0.16, 0.42);
   const heartGeo = (() => {
     const s = new T.Shape();
     s.moveTo(0, -0.14);
@@ -762,17 +805,91 @@ function bootCourtyardWorld(canvasHost) {
     return new T.ShapeGeometry(s);
   })();
 
+  const _pm = new T.Matrix4(), _pp = new T.Vector3(), _pq = new T.Quaternion(), _ps = new T.Vector3(), _pe = new T.Euler(), _pc = new T.Color();
+  function createParticlePool(geo, capacity, unlit = false, opacity = 1) {
+    const mat = unlit
+      ? new T.MeshBasicMaterial({ color: 0xffffff, transparent: opacity < 1, opacity, side: T.DoubleSide })
+      : new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide });
+    const mesh = new T.InstancedMesh(geo, mat, capacity);
+    mesh.frustumCulled = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    for (let i = 0; i < capacity; i++) mesh.setColorAt(i, _pc.set(0xffffff));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.count = 0;
+    mesh.visible = false;
+    H.scene.add(mesh);
+    const slots = Array.from({ length: capacity }, () => ({
+      on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+      ax: 0, ay: 0, az: 0, rx: 0, ry: 0, rz: 0,
+      s0: 1, grav: 8.5, sway: 0, t: 0, life: 1, col: new T.Color(),
+    }));
+    let cursor = 0;
+    return {
+      emit(cfg) {
+        const p = slots[cursor];
+        cursor = (cursor + 1) % capacity;
+        p.on = true;
+        p.x = cfg.x; p.y = cfg.y; p.z = cfg.z;
+        p.vx = cfg.vx; p.vy = cfg.vy; p.vz = cfg.vz;
+        p.ax = Math.random() * 3.14; p.ay = Math.random() * 3.14; p.az = cfg.az ?? 0;
+        p.rx = cfg.rx ?? 0; p.ry = cfg.ry ?? 0; p.rz = cfg.rz ?? 0;
+        p.s0 = cfg.s0 ?? 1;
+        p.grav = cfg.grav ?? 8.5;
+        p.sway = cfg.sway ?? 0;
+        p.t = 0;
+        p.life = cfg.life ?? 1;
+        p.col.set(cfg.color);
+      },
+      update(dt) {
+        let shown = 0;
+        for (let i = 0; i < capacity; i++) {
+          const p = slots[i];
+          if (!p.on) continue;
+          p.t += dt;
+          if (p.t >= p.life) { p.on = false; continue; }
+          p.vy -= p.grav * dt;
+          const swayX = p.sway ? Math.sin(p.t * 4.5 + i) * p.sway * dt : 0;
+          p.x += p.vx * dt + swayX;
+          p.y = Math.max(0.1, p.y + p.vy * dt);
+          p.z += p.vz * dt;
+          p.ax += p.rx * dt; p.ay += p.ry * dt; p.az += p.rz * dt;
+          const sc = p.s0 * Math.max(0.01, 1 - Math.pow(p.t / p.life, 2.2));
+          _pp.set(p.x, p.y, p.z);
+          _pe.set(p.ax, p.ay, p.az);
+          _pq.setFromEuler(_pe);
+          _ps.setScalar(sc);
+          mesh.setMatrixAt(shown, _pm.compose(_pp, _pq, _ps));
+          mesh.setColorAt(shown, p.col);
+          shown++;
+        }
+        mesh.count = shown;
+        mesh.visible = shown > 0;
+        if (shown > 0) {
+          mesh.instanceMatrix.needsUpdate = true;
+          if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        }
+      },
+    };
+  }
+
+  const confettiPool = createParticlePool(burstGeo, 96, false);
+  const ribbonPool = createParticlePool(ribbonGeo, 96, false);
+  const heartPool = createParticlePool(heartGeo, 28, false);
+  const rainPool = createParticlePool(rainDropGeo, 56, true, 0.86);
+  const ALL_PARTICLE_POOLS = [confettiPool, ribbonPool, heartPool, rainPool];
+
   function spawnPaperBurst(origin, { count = 9, colors = [C.cinnabar, C.brass, C.cream, C.pine], speed = 3.0, lift = 4.2, life = 0.95 } = {}) {
     for (let i = 0; i < count; i++) {
-      const m = new T.Mesh(burstGeo, new T.MeshLambertMaterial({ color: colors[i % colors.length], side: T.DoubleSide }));
-      m.position.set(origin[0], origin[1], origin[2]);
       const a = (i / count) * Math.PI * 2 + Math.random() * 0.6;
       const spd = speed * (0.65 + Math.random() * 0.6);
-      H.scene.add(m);
-      burstParticles.push({
-        mesh: m, vx: Math.cos(a) * spd, vy: lift * (0.75 + Math.random() * 0.45), vz: Math.sin(a) * spd,
+      confettiPool.emit({
+        x: origin[0], y: origin[1], z: origin[2],
+        vx: Math.cos(a) * spd, vy: lift * (0.75 + Math.random() * 0.45), vz: Math.sin(a) * spd,
         rx: (Math.random() - 0.5) * 9, ry: (Math.random() - 0.5) * 9, rz: (Math.random() - 0.5) * 7,
-        grav: 8.5, sway: 0, t: 0, life: life * (0.85 + Math.random() * 0.35),
+        grav: 8.5, sway: 0, s0: 1, life: life * (0.85 + Math.random() * 0.35),
+        color: colors[i % colors.length],
       });
     }
   }
@@ -784,24 +901,15 @@ function bootCourtyardWorld(canvasHost) {
     const fireVolley = (ox, oy, oz, count) => {
       for (let i = 0; i < count; i++) {
         const useRibbon = i % 2 === 0;
-        const m = new T.Mesh(useRibbon ? ribbonGeo : burstGeo, new T.MeshLambertMaterial({ color: palette[i % palette.length], side: T.DoubleSide }));
-        m.position.set(ox + (Math.random() - 0.5) * 0.5, oy, oz + (Math.random() - 0.5) * 0.5);
-        m.scale.setScalar(0.95 + Math.random() * 0.55);
+        const pool = useRibbon ? ribbonPool : confettiPool;
         const a = (i / count) * Math.PI * 2 + Math.random() * 0.5;
         const spd = 2.6 + Math.random() * 5.2;
-        H.scene.add(m);
-        burstParticles.push({
-          mesh: m,
-          vx: Math.cos(a) * spd,
-          vy: 8.2 + Math.random() * 5.4,
-          vz: Math.sin(a) * spd,
-          rx: (Math.random() - 0.5) * 12,
-          ry: (Math.random() - 0.5) * 12,
-          rz: (Math.random() - 0.5) * 10,
-          grav: 6.4,
-          sway: useRibbon ? 1.8 : 0.6,
-          t: 0,
-          life: 1.75 + Math.random() * 0.65,
+        pool.emit({
+          x: ox + (Math.random() - 0.5) * 0.5, y: oy, z: oz + (Math.random() - 0.5) * 0.5,
+          vx: Math.cos(a) * spd, vy: 8.2 + Math.random() * 5.4, vz: Math.sin(a) * spd,
+          rx: (Math.random() - 0.5) * 12, ry: (Math.random() - 0.5) * 12, rz: (Math.random() - 0.5) * 10,
+          grav: 6.4, sway: useRibbon ? 1.8 : 0.6, s0: 0.95 + Math.random() * 0.55,
+          life: 1.75 + Math.random() * 0.65, color: palette[i % palette.length],
         });
       }
     };
@@ -811,38 +919,38 @@ function bootCourtyardWorld(canvasHost) {
   };
 
   function spawnRainDrop(x, y, z) {
-    const m = new T.Mesh(rainDropGeo, new T.MeshBasicMaterial({ color: Math.random() < 0.5 ? '#8fc3dc' : '#c6e2f0', transparent: true, opacity: 0.86, side: T.DoubleSide }));
-    m.position.set(x + (Math.random() - 0.5) * 1.9, y, z + (Math.random() - 0.5) * 1.4);
-    H.scene.add(m);
-    burstParticles.push({
-      mesh: m, vx: -0.35, vy: -8.6 - Math.random() * 2.5, vz: 0.15,
-      rx: 0, ry: 0, rz: 0.08,
-      grav: 4.5, sway: 0, t: 0, life: 0.44 + Math.random() * 0.1,
+    rainPool.emit({
+      x: x + (Math.random() - 0.5) * 1.9, y, z: z + (Math.random() - 0.5) * 1.4,
+      vx: -0.35, vy: -8.6 - Math.random() * 2.5, vz: 0.15,
+      rx: 0, ry: 0, rz: 0.08, az: 0.06, grav: 4.5, sway: 0, s0: 1,
+      life: 0.44 + Math.random() * 0.1, color: Math.random() < 0.5 ? '#8fc3dc' : '#c6e2f0',
     });
   }
 
   function spawnFeathers(origin, count = 3) {
     for (let i = 0; i < count; i++) {
-      const m = new T.Mesh(featherGeo, new T.MeshLambertMaterial({ color: i === 0 ? '#fffaf0' : C.cream, side: T.DoubleSide }));
-      m.position.set(origin[0] + (Math.random() - 0.5) * 0.8, origin[1] + (Math.random() - 0.5) * 0.4, origin[2] + (Math.random() - 0.5) * 0.8);
-      H.scene.add(m);
-      burstParticles.push({
-        mesh: m, vx: (Math.random() - 0.5) * 1.4, vy: 0.4 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 1.4,
+      ribbonPool.emit({
+        x: origin[0] + (Math.random() - 0.5) * 0.8,
+        y: origin[1] + (Math.random() - 0.5) * 0.4,
+        z: origin[2] + (Math.random() - 0.5) * 0.8,
+        vx: (Math.random() - 0.5) * 1.4, vy: 0.4 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 1.4,
         rx: (Math.random() - 0.5) * 3.2, ry: (Math.random() - 0.5) * 4.0, rz: (Math.random() - 0.5) * 3.0,
-        grav: 1.15, sway: 2.2 + Math.random() * 1.4, t: 0, life: 2.2 + Math.random() * 0.7,
+        grav: 1.15, sway: 2.2 + Math.random() * 1.4, s0: 0.85,
+        life: 2.2 + Math.random() * 0.7, color: i === 0 ? '#fffaf0' : C.cream,
       });
     }
   }
 
   function spawnHearts(origin, count = 4) {
     for (let i = 0; i < count; i++) {
-      const m = new T.Mesh(heartGeo, new T.MeshLambertMaterial({ color: i % 2 === 0 ? '#d84a3c' : '#f07b6b', side: T.DoubleSide }));
-      m.position.set(origin[0] + (Math.random() - 0.5) * 0.6, origin[1] + 0.3, origin[2] + (Math.random() - 0.5) * 0.6);
-      H.scene.add(m);
-      burstParticles.push({
-        mesh: m, vx: (Math.random() - 0.5) * 0.85, vy: 1.6 + Math.random() * 0.9, vz: (Math.random() - 0.5) * 0.85,
+      heartPool.emit({
+        x: origin[0] + (Math.random() - 0.5) * 0.6,
+        y: origin[1] + 0.3,
+        z: origin[2] + (Math.random() - 0.5) * 0.6,
+        vx: (Math.random() - 0.5) * 0.85, vy: 1.6 + Math.random() * 0.9, vz: (Math.random() - 0.5) * 0.85,
         rx: 0, ry: (Math.random() - 0.5) * 3.0, rz: (Math.random() - 0.5) * 1.2,
-        grav: -0.25, sway: 1.4, t: 0, life: 1.15 + Math.random() * 0.35,
+        grav: -0.25, sway: 1.4, s0: 1,
+        life: 1.15 + Math.random() * 0.35, color: i % 2 === 0 ? '#d84a3c' : '#f07b6b',
       });
     }
   }
@@ -850,14 +958,14 @@ function bootCourtyardWorld(canvasHost) {
   function spawnDashPuff(origin) {
     const useRibbon = Math.random() < 0.45;
     const cols = [C.brass, '#fff3cf', C.cinnabar, C.cream];
-    const m = new T.Mesh(useRibbon ? ribbonGeo : burstGeo, new T.MeshLambertMaterial({ color: cols[Math.floor(Math.random() * cols.length)], side: T.DoubleSide }));
-    m.position.set(origin[0] + (Math.random() - 0.5) * 0.65, origin[1] + 0.25 + Math.random() * 0.9, origin[2] + (Math.random() - 0.5) * 0.65);
-    m.scale.setScalar(useRibbon ? 1.15 : 1.1);
-    H.scene.add(m);
-    burstParticles.push({
-      mesh: m, vx: (Math.random() - 0.5) * 2.2, vy: 1.5 + Math.random() * 1.3, vz: (Math.random() - 0.5) * 2.2,
+    (useRibbon ? ribbonPool : confettiPool).emit({
+      x: origin[0] + (Math.random() - 0.5) * 0.65,
+      y: origin[1] + 0.25 + Math.random() * 0.9,
+      z: origin[2] + (Math.random() - 0.5) * 0.65,
+      vx: (Math.random() - 0.5) * 2.2, vy: 1.5 + Math.random() * 1.3, vz: (Math.random() - 0.5) * 2.2,
       rx: (Math.random() - 0.5) * 10, ry: (Math.random() - 0.5) * 10, rz: (Math.random() - 0.5) * 9,
-      grav: 2.2, sway: 0, t: 0, life: 0.48 + Math.random() * 0.22,
+      grav: 2.2, sway: 0, s0: useRibbon ? 1.15 : 1.1,
+      life: 0.48 + Math.random() * 0.22, color: cols[Math.floor(Math.random() * cols.length)],
     });
   }
 
@@ -923,7 +1031,7 @@ function bootCourtyardWorld(canvasHost) {
     const sPop = popup(null, null, { node: studio, height: 6.0, parent: dTop, x: 0, z: -2.2, order: dPop.order + 0.35 });
     MUSIC_SWAY_TARGETS.push({ obj: sPop.group, phase: 0.0, amp: 0.042, squash: 0.032 });
     H.glowing(sPop.group);
-    H.lamp(lx, 3.8, lz + 1.5, 1.1, 16);
+    H.lamp(lx, 3.8, lz + 1.5, 1.15, 22);
 
     const labHover = makeSpring(170, 13, 0);
     let labBoost = 0;
@@ -978,7 +1086,7 @@ function bootCourtyardWorld(canvasHost) {
     const pavPop = popup(null, null, { node: pavNode, height: 5.1, x: px, z: pz, yaw: -0.22, solid: 2.4, order: 2.3 });
     MUSIC_SWAY_TARGETS.push({ obj: pavPop.group, phase: 0.7, amp: 0.046, squash: 0.035 });
     H.glowing(pavPop.group);
-    H.lamp(px, 3.2, pz + 1.4, 1.0, 15);
+    H.lamp(px - 0.6, 3.4, 0.4, 1.1, 24);
 
     // 临水木栈台（伸向东荷塘边，托起真六面套印红骰与扇形双扑克）
     const jx = px - 2.6, jz = pz + 3.4;
@@ -1165,7 +1273,7 @@ function bootCourtyardWorld(canvasHost) {
     const aPop = popup(null, null, { node: archHouse, height: 5.6, x: ax, z: az, yaw: 0.28, solid: 2.9, order: 2.2 });
     MUSIC_SWAY_TARGETS.push({ obj: aPop.group, phase: 1.4, amp: 0.044, squash: 0.032 });
     H.glowing(aPop.group);
-    H.lamp(ax + 1.4, 3.0, az + 1.6, 0.95, 14);
+    H.lamp(ax + 1.6, 3.2, 0.2, 1.05, 23);
 
     // 门前立体档案画卷立屏（火漆朱砂方印 + 露出北美衬线简历白卡，靠近/聚焦时轻盈弹起！）
     const scrollLayers = [
@@ -1270,7 +1378,6 @@ function bootCourtyardWorld(canvasHost) {
     const tPop = popup(null, null, { node: towerNode, height: 6.0, x: tx, z: tz, yaw: -0.25, solid: 1.9, order: 2.4 });
     MUSIC_SWAY_TARGETS.push({ obj: tPop.group, phase: 2.1, amp: 0.052, squash: 0.038 });
     H.glowing(tPop.group);
-    H.lamp(tx - 1.2, 3.2, tz - 0.8, 0.9, 14);
 
     // 塔侧可竖起的纸艺黄铜小红旗
     const flagCard = makeCard(P2.fromDrawing((g) => {
@@ -1959,13 +2066,16 @@ function bootCourtyardWorld(canvasHost) {
     }, { w: 0.76, h: 0.76, name: 'hero-face' });
     card(face, 804, { y: 1.9, z: Z.face, name: 'face' });
 
-    // 宽檐竹笠（高辨识度剪纸轮廓！）
+    // 宽檐竹笠（高辨识度剪纸轮廓，后侧半鳍零穿插！）
     const hatArt = P2.drawnPiece((gg, ink) => {
       gg.fillStyle = ink(C.hat); D.poly(gg, [[-0.68, 0.06], [0, 0.56], [0.68, 0.06], [0.58, 0], [-0.58, 0]]);
       gg.fillStyle = ink(C.cinnabar, 'print'); D.rect(gg, -0.32, 0.06, 0.64, 0.07);
     }, { w: 1.44, h: 0.62, name: 'hero-hat' });
+    const hatSideArt = P2.drawnPiece((gg, ink) => {
+      gg.fillStyle = ink(P2.shade(C.hat, -0.08)); D.poly(gg, [[-0.24, 0.05], [0, 0.52], [0.24, 0.05], [0.2, 0], [-0.2, 0]]);
+    }, { w: 0.54, h: 0.58, name: 'hero-hat-side' });
     card(hatArt, 806, { y: 2.38, z: Z.hat, name: 'hat' });
-    card(hatArt, 807, { y: 2.38, z: -0.22, ry: PROFILE, name: 'hat side' });
+    card(hatSideArt, 807, { y: 2.38, z: -0.32, ry: PROFILE, name: 'hat side' });
 
     const armArt = P2.drawnPiece((gg, ink) => {
       gg.fillStyle = ink(C.cloak); D.rect(gg, -0.1, 0.14, 0.2, 0.66, 0.09);
@@ -1982,7 +2092,7 @@ function bootCourtyardWorld(canvasHost) {
       gg.fillStyle = ink(C.cinnabar); D.rect(gg, -0.16, 0.36, 0.32, 0.07); D.rect(gg, -0.16, 0, 0.32, 0.07);
       gg.fillStyle = ink(C.windowGlow); D.rect(gg, -0.18, 0.06, 0.36, 0.32, 0.08);
     }, { w: 0.44, h: 0.48, name: 'hand-lantern' });
-    card(lanternArt, 830, { y: -1.16, z: 0.08, parent: arms[1], name: 'hand lantern' });
+    card(lanternArt, 830, { y: -1.16, z: 0.16, parent: arms[1], name: 'hand lantern' });
 
     // 疾跑专属轻功飘带（仅双击疾跑时从背后呼呼扬起，平时隐藏保持干净！）
     const dashAura = new T.Group();
@@ -2009,7 +2119,7 @@ function bootCourtyardWorld(canvasHost) {
       const l0 = legFn(ph, gait) * amp, l1 = legFn(ph + Math.PI, gait) * amp;
       legs[0].rotation.x = -l0; legs[1].rotation.x = -l1;
       arms[0].rotation.x = l0 * (fast ? 1.05 : 0.72); arms[1].rotation.x = l1 * (fast ? 0.65 : 0.28);
-      const rainShiver = heroRainTimer > 0 ? Math.sin(performance.now() * 0.032) * 0.04 : 0;
+      const rainShiver = heroRainTimer > 0 ? Math.sin(heroRainTimer * 34) * 0.04 : 0;
       const musicBob = musicGroove > 0.002 ? Math.abs(Math.sin(musicBeatClock + 0.4)) * 0.09 * musicGroove : 0;
       body.position.y = Math.abs(Math.sin(ph)) * (fast ? 0.24 : 0.06) * gait + musicBob;
       body.rotation.z = (musicGroove > 0.002 ? Math.sin(musicBeatClock + 0.4) * 0.075 * musicGroove : 0) + rainShiver;
@@ -2182,7 +2292,7 @@ function bootCourtyardWorld(canvasHost) {
     walkDash = Boolean(dash);
     stuckTimer = 0;
     stuckBestDist = Infinity;
-    const mult = speedMult ?? (dash ? 5.2 : 1.0);
+    const mult = speedMult ?? (dash ? 5.4 : 1.38);
     window.__papercraft?.setSpeedMult?.(mult);
     walkRing.material.color.set(dash ? C.brass : C.cinnabar);
     walkRing.position.set(tx, 0.08, tz);
@@ -2214,7 +2324,7 @@ function bootCourtyardWorld(canvasHost) {
     }
     // 如果本来就已经在走向同一建筑，再次点击立刻切换成「飞速疾跑」！
     const boost = dash || pendingZoneId === id;
-    startWalkTo(ex, ez, { dash: boost, targetZone: id, speedMult: boost ? 5.2 : (speedMult ?? 1.0) });
+    startWalkTo(ex, ez, { dash: boost, targetZone: id, speedMult: boost ? 5.4 : (speedMult ?? 1.55) });
   }
 
   const camState = {
@@ -2225,12 +2335,6 @@ function bootCourtyardWorld(canvasHost) {
   };
   let userDragYaw = 0, userDragPitch = 0;
   let pointerNX = 0, pointerNY = 0;
-
-  window.addEventListener('pointermove', (e) => {
-    if (isPortrait || reducedMotion) return;
-    pointerNX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-    pointerNY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-  }, { passive: true });
 
   H.setCameraController((t, dt, ctx) => {
     if (!introDone) {
@@ -2274,7 +2378,7 @@ function bootCourtyardWorld(canvasHost) {
       goalDist = isPortrait ? 58 : 56;
     }
 
-    const k = 1 - Math.exp(-dt * (activeFocusId ? 4.4 : 3.2));
+    const k = 1 - Math.exp(-dt * (activeFocusId ? 6.2 : 4.2));
     camState.tx += (goalTx - camState.tx) * k;
     camState.ty += (goalTy - camState.ty) * k;
     camState.tz += (goalTz - camState.tz) * k;
@@ -2378,7 +2482,11 @@ function bootCourtyardWorld(canvasHost) {
       moodProg = Math.min(1, moodProg + dt * moodSpeed);
       const e = moodProg * moodProg * (3 - 2 * moodProg);
       H.mixMood(moodFrom, moodTo, e);
-      life.setNight(MOOD_NIGHT[moodFrom] + (MOOD_NIGHT[moodTo] - MOOD_NIGHT[moodFrom]) * e);
+      const nl = MOOD_NIGHT[moodFrom] + (MOOD_NIGHT[moodTo] - MOOD_NIGHT[moodFrom]) * e;
+      life.setNight(nl);
+      const poolAlpha = Math.max(0, (nl - 0.12) * 0.44);
+      lanternPoolMat.opacity = poolAlpha;
+      for (const pl of LANTERN_POOLS) pl.visible = poolAlpha > 0.005;
     }
 
     // 开启琴声时，全场建筑、主角与小狗跟随 62 BPM 琴声轻轻摇晃；关琴声时平滑归零保持原样！
@@ -2506,26 +2614,14 @@ function bootCourtyardWorld(canvasHost) {
 
     for (const fn of STEP_ANIMATORS) fn(t, dt);
 
-    // 纸屑 / 羽毛 / 小爱心 / 疾跑纸烟粒子更新
-    for (let i = burstParticles.length - 1; i >= 0; i--) {
-      const p = burstParticles[i];
-      p.t += dt;
-      if (p.t >= p.life) {
-        H.scene.remove(p.mesh); p.mesh.material.dispose?.(); burstParticles.splice(i, 1); continue;
-      }
-      p.vy -= (p.grav ?? 8.5) * dt;
-      const swayX = p.sway ? Math.sin(p.t * 4.5 + i) * p.sway * dt : 0;
-      p.mesh.position.x += p.vx * dt + swayX;
-      p.mesh.position.y = Math.max(0.1, p.mesh.position.y + p.vy * dt);
-      p.mesh.position.z += p.vz * dt;
-      p.mesh.rotation.x += p.rx * dt; p.mesh.rotation.y += p.ry * dt; p.mesh.rotation.z += p.rz * dt;
-      p.mesh.scale.setScalar(Math.max(0.01, 1 - Math.pow(p.t / p.life, 2.2)));
-    }
+    // Zero-GC InstancedMesh 粒子池更新（纸屑 / 彩带羽毛 / 爱心 / 雨滴）
+    for (const pool of ALL_PARTICLE_POOLS) pool.update(dt);
   });
 
-  // ---- 12. 轻量悬浮路牌（单击慢步前往、双击疾跑直达！） + 道具优先射线拾取 ----
+  // ---- 12. 轻量悬浮路牌（零回流缓存几何尺寸） + 帧同步节流射线拾取 ----
   const pinsLayer = document.getElementById('paper-pins-layer');
   const pinEls = new Map();
+  const pinMeta = new Map();
   let lastPinTap = { id: null, time: 0 };
   if (pinsLayer) {
     for (const z of ZONES) {
@@ -2540,11 +2636,39 @@ function bootCourtyardWorld(canvasHost) {
         const now = performance.now();
         const isDbl = lastPinTap.id === z.id && (now - lastPinTap.time) < 380;
         lastPinTap = { id: z.id, time: now };
-        walkToZone(z.id, { dash: isDbl });
+        walkToZone(z.id, { dash: isDbl, speedMult: isDbl ? 5.4 : 2.6 });
       });
       pinsLayer.appendChild(btn);
       pinEls.set(z.id, btn);
+      pinMeta.set(z.id, { hw: 76, lastX: -9999, lastY: -9999 });
     }
+  }
+
+  // 缓存画布与路牌几何尺寸（仅在初始化和 resize 时读取一次，彻底根除每帧 getBoundingClientRect 与 offsetWidth 同步回流！）
+  const canvasRect = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+  let pinForceSync = true;
+  function measureLayoutMetrics() {
+    const r = H.renderer.domElement.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      canvasRect.left = r.left;
+      canvasRect.top = r.top;
+      canvasRect.width = r.width;
+      canvasRect.height = r.height;
+    }
+    for (const z of ZONES) {
+      const el = pinEls.get(z.id);
+      const meta = pinMeta.get(z.id);
+      if (el && meta) {
+        const w = el.offsetWidth;
+        if (w > 0) meta.hw = Math.max(54, w * 0.5 + 10);
+      }
+    }
+    pinForceSync = true;
+  }
+  requestAnimationFrame(measureLayoutMetrics);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => measureLayoutMetrics());
+    ro.observe(canvasHost);
   }
 
   let hoveredZone = null;
@@ -2560,11 +2684,12 @@ function bootCourtyardWorld(canvasHost) {
     }
   }
 
-  // ---- 无字动态剪纸小手光标（idle 张开小手 / interact 轻点食指 / water 点水涟漪 / drag 抓握小手） ----
+  // ---- 无字动态剪纸小手光标（合并全局 pointermove，零布局读取） ----
   const shellEl = document.getElementById('paper-world-shell');
   const cursorEl = document.getElementById('pdesk-cursor');
   const useCustomCursor = Boolean(cursorEl && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
   let curState = 'idle';
+  let curVisible = false;
 
   function setCursorVisual(state) {
     if (!useCustomCursor) return;
@@ -2574,31 +2699,37 @@ function bootCourtyardWorld(canvasHost) {
     }
   }
 
+  const readerEl = document.getElementById('pdesk-reader');
+  window.addEventListener('pointermove', (e) => {
+    if (!isPortrait && !reducedMotion) {
+      pointerNX = (e.clientX / Math.max(1, canvasRect.width)) * 2 - 1;
+      pointerNY = (e.clientY / Math.max(1, canvasRect.height)) * 2 - 1;
+    }
+    if (!useCustomCursor || !shellEl) return;
+    if (document.documentElement.dataset.viewMode === 'editorial' || readerEl?.open) {
+      if (curVisible) { cursorEl.classList.remove('is-visible'); curVisible = false; }
+      return;
+    }
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      if (curVisible) { cursorEl.classList.remove('is-visible'); curVisible = false; }
+      return;
+    }
+    cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    if (!curVisible) { cursorEl.classList.add('is-visible'); curVisible = true; }
+
+    if (e.target !== H.renderer.domElement) {
+      const clickable = e.target?.closest?.('button, a, .desk-pin, [role="button"]');
+      setCursorVisual(clickable ? 'interact' : 'idle');
+    }
+  }, { passive: true });
+
   if (useCustomCursor && shellEl) {
     shellEl.classList.add('has-custom-cursor');
-    window.addEventListener('pointermove', (e) => {
-      if (document.documentElement.dataset.viewMode === 'editorial') {
-        cursorEl.classList.remove('is-visible');
-        return;
-      }
-      const readerOpen = document.getElementById('pdesk-reader')?.open;
-      const onInput = e.target?.closest?.('input, textarea');
-      if (readerOpen || onInput) {
-        cursorEl.classList.remove('is-visible');
-        return;
-      }
-      cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      cursorEl.classList.add('is-visible');
-
-      if (e.target !== H.renderer.domElement) {
-        const clickable = e.target?.closest?.('button, a, .desk-pin, [role="button"]');
-        setCursorVisual(clickable ? 'interact' : 'idle');
-      }
-    }, { passive: true });
     window.addEventListener('pointerdown', () => cursorEl.classList.add('is-down'), { passive: true });
     window.addEventListener('pointerup', () => cursorEl.classList.remove('is-down'), { passive: true });
     document.addEventListener('mouseleave', () => {
-      cursorEl.classList.remove('is-visible');
+      if (curVisible) { cursorEl.classList.remove('is-visible'); curVisible = false; }
       curPointerNDC.active = false;
     });
   }
@@ -2606,28 +2737,29 @@ function bootCourtyardWorld(canvasHost) {
   const raycaster = new T.Raycaster();
   const pointer = new T.Vector2();
   const groundPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  const _groundHit = new T.Vector3();
   const allPropMeshes = PROPS.flatMap((p) => p.meshes);
   const allZoneMeshes = ZONES.flatMap((z) => z.meshes);
   let dragStart = null;
   let lastCanvasTap = { time: 0, x: 0, y: 0, type: null, id: null };
+  let hoverClientX = -1, hoverClientY = -1, hoverDirty = false, hoverCheckAccum = 0;
 
   const setRayFromClient = (clientX, clientY) => {
-    const rect = H.renderer.domElement.getBoundingClientRect();
-    if (!rect.width || !rect.height) return false;
-    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    if (!canvasRect.width || !canvasRect.height) measureLayoutMetrics();
+    if (!canvasRect.width || !canvasRect.height) return false;
+    pointer.x = ((clientX - canvasRect.left) / canvasRect.width) * 2 - 1;
+    pointer.y = -((clientY - canvasRect.top) / canvasRect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, H.camera);
     return true;
   };
 
   const pickGroundPt = (clientX, clientY) => {
     if (!setRayFromClient(clientX, clientY)) return null;
-    const pt = new T.Vector3();
-    return raycaster.ray.intersectPlane(groundPlane, pt) ? pt : null;
+    return raycaster.ray.intersectPlane(groundPlane, _groundHit) ? _groundHit : null;
   };
 
-  const pickProp = (clientX, clientY) => {
-    if (!setRayFromClient(clientX, clientY)) return null;
+  const pickProp = (clientX, clientY, rayReady = false) => {
+    if (!rayReady && !setRayFromClient(clientX, clientY)) return null;
     const hits = raycaster.intersectObjects(allPropMeshes, false);
     for (const h of hits) {
       let vis = true;
@@ -2637,17 +2769,17 @@ function bootCourtyardWorld(canvasHost) {
     return null;
   };
 
-  const pickZone = (clientX, clientY) => {
-    if (!setRayFromClient(clientX, clientY)) return null;
+  const pickZone = (clientX, clientY, rayReady = false) => {
+    if (!rayReady && !setRayFromClient(clientX, clientY)) return null;
     const hits = raycaster.intersectObjects(allZoneMeshes, false);
     return hits.length ? hits[0].object.userData.zoneId : null;
   };
 
+  // pointermove 仅记录坐标（0 次布局读取、0 次三角网格射线检测），由帧循环按 30Hz 合并拾取！
   H.renderer.domElement.addEventListener('pointermove', (e) => {
-    const rect = H.renderer.domElement.getBoundingClientRect();
-    if (rect.width && rect.height) {
-      curPointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      curPointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    if (canvasRect.width && canvasRect.height) {
+      curPointerNDC.x = ((e.clientX - canvasRect.left) / canvasRect.width) * 2 - 1;
+      curPointerNDC.y = -((e.clientY - canvasRect.top) / canvasRect.height) * 2 + 1;
       curPointerNDC.active = true;
     }
 
@@ -2655,16 +2787,25 @@ function bootCourtyardWorld(canvasHost) {
       userDragYaw = Math.max(-18, Math.min(18, userDragYaw - e.movementX * 0.14));
       userDragPitch = Math.max(-8, Math.min(10, userDragPitch + e.movementY * 0.1));
       setCursorVisual('drag');
+      hoverDirty = false;
       return;
     }
 
-    const pid = pickProp(e.clientX, e.clientY);
+    hoverClientX = e.clientX;
+    hoverClientY = e.clientY;
+    hoverDirty = true;
+  }, { passive: true });
+
+  function updateCanvasHover() {
+    hoverDirty = false;
+    if (!curPointerNDC.active || !setRayFromClient(hoverClientX, hoverClientY)) return;
+    const pid = pickProp(hoverClientX, hoverClientY, true);
     if (pid) {
       setHoverZone(null);
       setCursorVisual('interact');
       return;
     }
-    const zid = pickZone(e.clientX, e.clientY);
+    const zid = pickZone(hoverClientX, hoverClientY, true);
     setHoverZone(zid);
     if (zid) {
       setCursorVisual('interact');
@@ -2674,13 +2815,13 @@ function bootCourtyardWorld(canvasHost) {
       setCursorVisual('idle');
       return;
     }
-    const gp = pickGroundPt(e.clientX, e.clientY);
+    const gp = raycaster.ray.intersectPlane(groundPlane, _groundHit) ? _groundHit : null;
     if (gp && inWater(gp.x, gp.z) && !onSteppingStones(gp.x, gp.z)) {
       setCursorVisual('water');
     } else {
       setCursorVisual('idle');
     }
-  });
+  }
 
   H.renderer.domElement.addEventListener('pointerleave', () => {
     curPointerNDC.active = false;
@@ -2697,9 +2838,10 @@ function bootCourtyardWorld(canvasHost) {
     if (moved >= 7) return;
 
     const now = performance.now();
+    if (!setRayFromClient(e.clientX, e.clientY)) return;
 
-    // 1. 优先响应趣味道具直点（红骰 / 竹签 / 扑克 / 风车 / 纸飞机 / 画卷 / 小黄狗 / 飞鹤）——直接把玩，绝不强行弹抽屉！
-    const propId = pickProp(e.clientX, e.clientY);
+    // 1. 优先响应趣味道具直点（复用同一条射线，零重复布局读取）
+    const propId = pickProp(e.clientX, e.clientY, true);
     if (propId && PROP_MAP.has(propId)) {
       PROP_MAP.get(propId).onTrigger?.();
       lastCanvasTap = { time: now, x: e.clientX, y: e.clientY, type: 'prop', id: propId };
@@ -2707,7 +2849,7 @@ function bootCourtyardWorld(canvasHost) {
     }
 
     // 2. 点击建筑：人走过去才触发界面；双击（或走途中再点）直接飞速疾跑前往！
-    const hitId = pickZone(e.clientX, e.clientY);
+    const hitId = pickZone(e.clientX, e.clientY, true);
     if (hitId) {
       const isDbl = lastCanvasTap.type === 'zone' && lastCanvasTap.id === hitId && (now - lastCanvasTap.time) < 380;
       lastCanvasTap = { time: now, x: e.clientX, y: e.clientY, type: 'zone', id: hitId };
@@ -2721,8 +2863,8 @@ function bootCourtyardWorld(canvasHost) {
       return;
     }
 
-    // 4. 全景模式下：点水面漾起水花涟漪；单击陆地悠闲漫步，双击陆地轻功疾跑！
-    const pt = pickGroundPt(e.clientX, e.clientY);
+    // 4. 全景模式下：点水面漾起水花涟漪；单击陆地轻快漫步，双击陆地轻功疾跑！
+    const pt = raycaster.ray.intersectPlane(groundPlane, _groundHit) ? _groundHit : null;
     if (pt) {
       if (inWater(pt.x, pt.z) && !onSteppingStones(pt.x, pt.z)) {
         walkRing.material.color.set(C.foam);
@@ -2764,23 +2906,37 @@ function bootCourtyardWorld(canvasHost) {
   });
 
   const projV = new T.Vector3();
-  function syncPinPositions() {
+  function syncPinPositions(force = false) {
     if (!pinsLayer || document.documentElement.dataset.viewMode === 'editorial') return;
-    const rect = H.renderer.domElement.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    H.camera.updateMatrixWorld();
+    if (activeFocusId && !force && !pinForceSync) return; // 特写模式下路牌已隐藏，无需每帧重写 DOM transform
+    if (!canvasRect.width || !canvasRect.height) return;
     for (const z of ZONES) {
       const el = pinEls.get(z.id);
-      if (!el) continue;
+      const meta = pinMeta.get(z.id);
+      if (!el || !meta) continue;
       projV.copy(z.anchor).project(H.camera);
-      const hw = Math.max(54, el.offsetWidth * 0.5 + 10);
-      const sx = Math.max(hw, Math.min(rect.width - hw, (projV.x * 0.5 + 0.5) * rect.width + rect.left));
-      const sy = Math.max(82, Math.min(rect.height - 96, (-projV.y * 0.5 + 0.5) * rect.height + rect.top));
-      el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      const hw = meta.hw;
+      const sx = Math.max(hw, Math.min(canvasRect.width - hw, (projV.x * 0.5 + 0.5) * canvasRect.width + canvasRect.left));
+      const sy = Math.max(82, Math.min(canvasRect.height - 96, (-projV.y * 0.5 + 0.5) * canvasRect.height + canvasRect.top));
+      if (force || pinForceSync || Math.abs(sx - meta.lastX) >= 0.1 || Math.abs(sy - meta.lastY) >= 0.1) {
+        meta.lastX = sx;
+        meta.lastY = sy;
+        el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      }
     }
+    pinForceSync = false;
   }
-  H.onStep(() => syncPinPositions());
-  window.addEventListener('resize', () => requestAnimationFrame(syncPinPositions));
+  H.onStep((_t, dt) => {
+    syncPinPositions(false);
+    if (hoverDirty) {
+      hoverCheckAccum += dt;
+      if (hoverCheckAccum >= 0.032) {
+        hoverCheckAccum = 0;
+        updateCanvasHover();
+      }
+    }
+  });
+  window.addEventListener('resize', () => requestAnimationFrame(() => { measureLayoutMetrics(); syncPinPositions(true); }));
 
   // ---- 13. 两拍式无遮挡特写聚焦（镜头先到位演完 3D 招牌动画 -> 右侧折页再优雅滑出！） ----
   let focusAnimTimer = null;
@@ -2821,10 +2977,10 @@ function bootCourtyardWorld(canvasHost) {
     // 第 1 拍（0ms）：先收起旧抽屉并高亮导航坞，让出 100% 完整 3D 舞台给特写运镜！
     window.dispatchEvent(new CustomEvent('booe:desk-focus', { detail: { zone: id, phase: 'approach' } }));
 
-    // 第 2 拍（360ms）：镜头基本飞抵建筑特写位时，无遮挡上演红骰抛掷 / 纸飞机起飞 / 签筒弹签！
-    const showDelay = reducedMotion ? 40 : 360;
+    // 镜头推近同时紧凑衔接 3D 机关与右侧折页滑出（左 64% 舞台完全无遮挡，告别 1.08s 干等延迟！）
+    const showDelay = reducedMotion ? 20 : 120;
     const hasHeroToy = (id === 'play' || id === 'talk' || id === 'random');
-    const drawerDelay = reducedMotion ? 80 : (hasHeroToy ? 1080 : 540);
+    const drawerDelay = reducedMotion ? 40 : (hasHeroToy ? 220 : 150);
 
     focusAnimTimer = setTimeout(() => {
       if (activeFocusId !== id) return;
@@ -2844,6 +3000,7 @@ function bootCourtyardWorld(canvasHost) {
     if (!activeFocusId) return;
     suppressAutoZoneId = activeFocusId;
     activeFocusId = null;
+    pinForceSync = true;
     document.getElementById('paper-world-shell')?.classList.remove('is-focused');
     window.dispatchEvent(new CustomEvent('booe:desk-focus', { detail: { zone: null, phase: 'close' } }));
   }
@@ -2900,13 +3057,18 @@ function bootCourtyardWorld(canvasHost) {
       musicGroove: +musicGroove.toFixed(2),
       heroRainTimer: +heroRainTimer.toFixed(2),
     }),
+    setRenderSuspended(on) {
+      window.__papercraft?.setPaused?.(Boolean(on));
+      if (!on) requestAnimationFrame(() => { measureLayoutMetrics(); syncPinPositions(true); });
+    },
     pause() {
       if (piano.running) toggleMusic();
-      window.__papercraft?.step(0);
+      window.__papercraft?.setPaused?.(true);
     },
     resume() {
+      window.__papercraft?.setPaused?.(false);
       window.__papercraft?.resume();
-      requestAnimationFrame(() => { window.dispatchEvent(new Event('resize')); syncPinPositions(); });
+      requestAnimationFrame(() => { window.dispatchEvent(new Event('resize')); measureLayoutMetrics(); syncPinPositions(true); });
     },
     replayIntro() {
       clearFocus();

@@ -201,9 +201,11 @@ export function makeCard(pts, { paint = null, paper, thickness = 0.08, edgeWidth
   };
   const sideMat = paperMaterial({ color: edgeColorFor(avg), map: paper.map, normalMap: paper.normalMap, normalScale: 0.25 });
   const mats = [faceMat(front, false), sideMat];
-  if (back === 'mirror') {      // a die-cut printed on both sides: the back shows the same print, mirrored (no second print)
-    mats.push(faceMat({ ...front, glow: null }, true));
-    splitLids();
+  if (back === 'mirror') {      // a die-cut printed on both sides: ExtrudeGeometry's -Z lid maps directly through the sheet (1 lid group instead of 2!)
+    if (front.glow) {
+      mats.push(faceMat({ ...front, glow: null }, true));
+      splitLids();
+    }
   } else if (back) {
     const backPaint = typeof back === 'function' ? back
       : (P) => { P.fill(mix(avg, '#e8d3ac', 0.45)); P.innerShade('#5a3a20', { alpha: 0.25, blurPx: 10 }); finish(P); };
@@ -1001,7 +1003,7 @@ export function extrudedLayerStack(shape2d, { scale = 1, layers = [{ depth: 0.12
  * Call once after creating the key light, before the first render; set renderer.shadowMap.type = THREE.BasicShadowMap.
  * softness = penumbra width per unit of caster-receiver gap (0.2-0.3 = big soft window light; the sun is 0.01).
  */
-export function enableSoftShadows(light, { softness = 0.26, maxPenumbra = 1.2, minPenumbra = 0.02, sheet = 0.3, blockerSamples = 16, filterSamples = 24 } = {}) {
+export function enableSoftShadows(light, { softness = 0.26, maxPenumbra = 1.2, minPenumbra = 0.02, sheet = 0.3, blockerSamples = 8, filterSamples = 14 } = {}) {
   const chunk = THREE.ShaderChunk.shadowmap_pars_fragment;
   if (chunk.includes('papercraftPCSS')) return true;
   const cam = light.shadow.camera;
@@ -1035,13 +1037,14 @@ float papercraftPCSS( sampler2D sm, vec2 uv, float zr ) {
   return s / float( ${filterSamples} );
 }
 `;
-  // anchor on structure, not comments (built three strips GLSL comments): the BASIC getShadow is the last
-  // sampler2D getShadow in the chunk; replace its single depth read with the PCSS result
+  // Replace the inner depth test of BasicShadowMap's getShadow cleanly (no dead unreachable code after early return,
+  // avoiding ANGLE D3D11 HLSL X4000 warnings and fxc optimization stalls).
   const basic = chunk.lastIndexOf('float getShadow( sampler2D shadowMap');
   const read = 'float depth = texture2D( shadowMap, shadowCoord.xy ).r;';
   const at = basic < 0 ? -1 : chunk.indexOf(read, basic);
-  if (at < 0) { console.warn('papercraft: shadow chunk changed in this three version; soft shadows disabled'); return false; }
-  const patched = chunk.slice(0, at) + 'return mix( 1.0, papercraftPCSS( shadowMap, shadowCoord.xy, shadowCoord.z ), shadowIntensity );\n' + chunk.slice(at);
+  const closeIf = at < 0 ? -1 : chunk.indexOf('}', at);
+  if (at < 0 || closeIf < 0) { console.warn('papercraft: shadow chunk changed in this three version; soft shadows disabled'); return false; }
+  const patched = chunk.slice(0, at) + 'shadow = papercraftPCSS( shadowMap, shadowCoord.xy, shadowCoord.z );\n\t\t\t' + chunk.slice(closeIf);
   THREE.ShaderChunk.shadowmap_pars_fragment = patched.replace('#ifdef USE_SHADOWMAP', '#ifdef USE_SHADOWMAP\n' + fn);
   return true;
 }
@@ -1092,8 +1095,9 @@ export function fitShadow(lights, center) {
 
 export const LENS_DEFAULTS = {
   // depth of field. band / ramp = fractions of the height of a 16:9 frame (post.bandScale converts them for another
-  // shape); maxBlur = radius in px for a 1080 px short side
-  focusBand: 0.26, ramp: 0.34, maxBlur: 14, nearGain: 1.6, farGain: 1.0, depthWeight: 0.8, taps: 40, highlightBoost: 0.35,
+  // shape); maxBlur = radius in px for a 1080 px short side; dofScale = 0.5 renders gather blur at half resolution
+  // (4x fewer pixels + hardware bilinear smoothing) while sharp focus-band pixels read directly from full-res rtScene
+  focusBand: 0.26, ramp: 0.34, maxBlur: 14, nearGain: 1.6, farGain: 1.0, depthWeight: 0.8, taps: 20, dofScale: 0.5, msaa: 2, highlightBoost: 0.35,
   // light falloff across the frame (warmer, brighter toward the key side), as a fraction at the frame edge
   falloff: 0.12, falloffTint: 0.07,
   // silhouette depth line: a thin darker line where a card stands in front of something further away
@@ -1141,7 +1145,7 @@ void main() {
   vec2 texel = 1.0 / uRes;
   vec3 base = textureLod( tColor, vUv, 0.0 ).rgb;
   float c = coc( vUv );
-  if ( c < 0.6 ) { gl_FragColor = vec4( base, 1.0 ); return; }
+  if ( c < 0.3 ) { gl_FragColor = vec4( base, 1.0 ); return; }
   float phi = hash12( gl_FragCoord.xy ) * 6.2831853;
   vec3 acc = base; float wsum = 1.0;
   for ( int i = 0; i < TAPS; i ++ ) {
@@ -1150,7 +1154,7 @@ void main() {
     vec2 o = vec2( cos( t ), sin( t ) ) * tr * c;
     vec2 uv = vUv + o * texel;
     float d = length( o );
-    float w = smoothstep( d - 1.0, d + 1.0, coc( uv ) ) * pow( tr, 0.6667 ); // ... re-weighted to the area; tap must reach us
+    float w = smoothstep( d - 0.75, d + 0.75, coc( uv ) ) * pow( tr, 0.6667 ); // ... re-weighted to the area; tap must reach us
     vec3 s = min( textureLod( tColor, uv, 0.0 ).rgb, vec3( 24.0 ) );
     w *= 1.0 + uBoost * min( dot( s, vec3( 0.2126, 0.7152, 0.0722 ) ), 6.0 );
     acc += s * w; wsum += w;
@@ -1180,20 +1184,20 @@ float contactAO( vec2 uv, vec2 texel ) {
   if ( -P.z > uFar * 0.9 ) return 1.0;
   vec3 pr = viewAt( uv + vec2( texel.x, 0.0 ) ), pl = viewAt( uv - vec2( texel.x, 0.0 ) );
   vec3 pu = viewAt( uv + vec2( 0.0, texel.y ) ), pd = viewAt( uv - vec2( 0.0, texel.y ) );
-  vec3 dx = abs( pr.z - P.z ) < abs( P.z - pl.z ) ? pr - P : P - pl;   // smaller-difference neighbours: no smear
-  vec3 dy = abs( pu.z - P.z ) < abs( P.z - pd.z ) ? pu - P : P - pd;   // across silhouettes
+  vec3 dx = abs( pr.z - P.z ) < abs( P.z - pl.z ) ? pr - P : P - pl;
+  vec3 dy = abs( pu.z - P.z ) < abs( P.z - pd.z ) ? pu - P : P - pd;
   vec3 N = normalize( cross( dx, dy ) );
   float R = uAo.y;
   vec2 rUv = R * uProjXY / ( 2.0 * max( -P.z, 1e-3 ) );
   float phi = ign( gl_FragCoord.xy * 1.37 ) * 6.2831853, occ = 0.0;
-  for ( int i = 0; i < 10; i ++ ) {
-    float r = sqrt( ( float( i ) + 0.5 ) / 10.0 ), t = float( i ) * 2.39996323 + phi;
+  for ( int i = 0; i < 6; i ++ ) {
+    float r = sqrt( ( float( i ) + 0.5 ) / 6.0 ), t = float( i ) * 2.39996323 + phi;
     vec3 v = viewAt( uv + vec2( cos( t ), sin( t ) ) * r * rUv ) - P;
     float dv = dot( v, v );
     float fall = clamp( 1.0 - dv / ( R * R ), 0.0, 1.0 );
     occ += min( max( dot( v, N ) - uAo.z, 0.0 ) / ( dv + 1e-4 ) * R, 1.6 ) * fall;
   }
-  return clamp( 1.0 - uAo.x * occ / 10.0, 0.0, 1.0 );
+  return clamp( 1.0 - uAo.x * occ / 6.0, 0.0, 1.0 );
 }
 vec3 worldAt( vec2 uv, float depth ) {
   vec4 v = uInvProj * vec4( uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );
@@ -1203,14 +1207,17 @@ void main() {
   vec2 texel = 1.0 / uRes;
   vec2 d = vUv - 0.5;
   float c = coc( vUv );
-  // the DOF pass output, with a tiny lateral chromatic aberration toward the frame edges
   vec2 ca = d * dot( d, d ) * 4.0 * uLens.w * texel;
-  vec3 col = vec3( texture2D( tColor, vUv + ca ).r, texture2D( tColor, vUv ).g, texture2D( tColor, vUv - ca ).b );
-  // inside the blur: average away the gather's residual sampling noise (the references' blur is creamy)
-  if ( c > 2.0 ) {
-    float rr = min( c * 0.18, 3.0 ); vec3 sm = col;
-    for ( int k = 0; k < 6; k ++ ) { float a = float( k ) * 1.0471976 + 0.5; sm += texture2D( tColor, vUv + vec2( cos( a ), sin( a ) ) * rr * texel ).rgb; }
-    col = mix( col, sm / 7.0, smoothstep( 2.0, 5.0, c ) );
+  // Preserve 100% crisp full-resolution detail from tSharp inside the focus band, blending smoothly into the half-res DOF buffer
+  vec3 col;
+  if ( c <= 0.35 ) {
+    col = vec3( texture2D( tSharp, vUv + ca ).r, texture2D( tSharp, vUv ).g, texture2D( tSharp, vUv - ca ).b );
+  } else if ( c >= 1.65 ) {
+    col = vec3( texture2D( tColor, vUv + ca ).r, texture2D( tColor, vUv ).g, texture2D( tColor, vUv - ca ).b );
+  } else {
+    vec3 sCol = vec3( texture2D( tSharp, vUv + ca ).r, texture2D( tSharp, vUv ).g, texture2D( tSharp, vUv - ca ).b );
+    vec3 bCol = vec3( texture2D( tColor, vUv + ca ).r, texture2D( tColor, vUv ).g, texture2D( tColor, vUv - ca ).b );
+    col = mix( sCol, bCol, smoothstep( 0.35, 1.65, c ) );
   }
   // in focus: a light unsharp mask (the bite of a macro lens)
   if ( c < 0.6 && uSharpen > 0.0 ) {
@@ -1220,13 +1227,16 @@ void main() {
   }
   float depth = rawDepth( vUv );
   vec3 wp = worldAt( vUv, depth );
-  // contact occlusion in the world's shadow tint (faded out inside the blur, where a sharp AO edge would give it away)
-  if ( uAo.x > 0.0 ) col *= mix( uAoTint, vec3( 1.0 ), mix( contactAO( vUv, texel ), 1.0, smoothstep( 2.0, 8.0, c ) ) );
+  // contact occlusion in the world's shadow tint (skip completely in deep blur where AO fades out to 1.0!)
+  if ( uAo.x > 0.0 && c < 7.2 ) {
+    float aoFade = smoothstep( 2.0, 7.2, c );
+    col *= mix( uAoTint, vec3( 1.0 ), mix( contactAO( vUv, texel ), 1.0, aoFade ) );
+  }
   // light falloff across the frame (world space, so every material gets it): brighter / warmer toward the key side
   float t = clamp( dot( wp - uFocusW, uRight ) / uFallR, -1.0, 1.0 );
   col *= ( 1.0 - uFall.x * t ) * vec3( 1.0 - uFall.y * 0.5 * t, 1.0, 1.0 + uFall.y * t );
   // silhouette depth line: this pixel is in front of something much further away nearby -> slightly darker
-  if ( uFall.z > 0.0 ) {
+  if ( uFall.z > 0.0 && c < 4.0 ) {
     float z = viewDepth( vUv ), r = uFall.w;
     float zf = max( max( viewDepth( vUv + vec2( r, 0.0 ) * texel ), viewDepth( vUv - vec2( r, 0.0 ) * texel ) ),
                     max( viewDepth( vUv + vec2( 0.0, r ) * texel ), viewDepth( vUv - vec2( 0.0, r ) * texel ) ) );
@@ -1240,25 +1250,18 @@ void main() {
   col = max( mix( vec3( l ), col, uGrade.z ), 0.0 );
   col = toSRGB( col );
   col = ( col - 0.42 ) * uGrade.y + 0.42;
-  // tame saturated yellow-green toward a muted paper green (hue-masked); under a warm key grey teals fall in the mask
-  // too: greenDesat <= 0.1 for teal-led worlds, lower it when the brief's greens are fresh (look.md sections 7, 9)
   float gm = smoothstep( 0.1, 0.3, col.g - col.b ) * smoothstep( -0.2, -0.05, col.g - col.r ) * uGreen;
   col = mix( col, mix( vec3( luma( col ) ), col, 0.45 ) * vec3( 0.97, 1.0, 1.03 ), clamp( gm, 0.0, 1.0 ) );
-  // lift the deepest tones toward shadowTint (the world's shadow hue: umber on a warm ground, navy at night), never black
   col += uShadowTint * uGrade.w * ( 1.0 - smoothstep( 0.0, 0.45, l ) );
-  // haze toward an exact display colour with ground distance from the focus point, counted only away from the camera
-  // and sideways (the near foreground of a wide shot must never pale)
   vec2 rel = wp.xz - uFocusW.xz; vec2 rg = normalize( uRight.xz ); vec2 fg = vec2( -rg.y, rg.x );
   float hd = length( vec2( dot( rel, rg ) * 0.75, max( 0.0, -dot( rel, fg ) ) ) );
   float h = depth >= 0.99999 ? 1.0 : smoothstep( uHazeP.x, uHazeP.y, hd );
   col = mix( col, uHaze, h * uHazeP.z );
-  // mild warm vignette
   float vg = smoothstep( 0.2, 0.85, length( d * vec2( 1.0, 0.85 ) ) * 1.15 );
   col = mix( col, uVignetteColor, vg * uLens.x );
-  // print grain: small, luma-shaped, deterministic per frame (fibre on the surfaces carries the paper, not this)
   vec2 gp = floor( gl_FragCoord.xy / uLens.z );
   float nz = hash12( gp + floor( uTime * 60.0 ) * 17.0 ) - 0.5;
-  col += nz * uLens.y * ( 0.35 + 1.3 * sqrt( max( l, 0.0 ) ) * ( 1.0 - 0.6 * l ) ) * ( 1.0 - smoothstep( 1.0, 4.0, c ) ); // none inside the blur: the shipped frames' blur is silky (grain there reads as a screen filter)
+  col += nz * uLens.y * ( 0.35 + 1.3 * sqrt( max( l, 0.0 ) ) * ( 1.0 - 0.6 * l ) ) * ( 1.0 - smoothstep( 1.0, 4.0, c ) );
   gl_FragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }
 `;
@@ -1282,22 +1285,26 @@ export class PaperPost {
     this.focus = new THREE.Vector3();
     renderer.toneMapping = THREE.NoToneMapping;
     const rtOpts = { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace };
-    this.rtScene = new THREE.WebGLRenderTarget(2, 2, { ...rtOpts, samples: 4 });
+    this.rtScene = new THREE.WebGLRenderTarget(2, 2, { ...rtOpts, samples: this.o.msaa ?? 2 });
     this.rtScene.depthTexture = new THREE.DepthTexture(2, 2);
     this.rtDof = new THREE.WebGLRenderTarget(2, 2, rtOpts);
     const shared = {
-      tDepth: { value: this.rtScene.depthTexture }, uRes: { value: new THREE.Vector2(2, 2) },
+      tDepth: { value: this.rtScene.depthTexture },
       uNear: { value: camera.near }, uFar: { value: camera.far },
-      uDof: { value: new THREE.Vector4() }, uDof2: { value: new THREE.Vector4() }, uKD: { value: 1 },
+      uDof: { value: new THREE.Vector4() }, uKD: { value: 1 },
     };
+    const uFullRes = { value: new THREE.Vector2(2, 2) };
+    const uDofRes = { value: new THREE.Vector2(2, 2) };
+    const uFullDof2 = { value: new THREE.Vector4() };
+    const uHalfDof2 = { value: new THREE.Vector4() };
     this.dof = new THREE.ShaderMaterial({
       defines: { TAPS: this.o.taps }, vertexShader: VERT, fragmentShader: DOF_FRAG, depthTest: false, depthWrite: false,
-      uniforms: { ...shared, tColor: { value: this.rtScene.texture }, uBoost: { value: this.o.highlightBoost } },
+      uniforms: { ...shared, uRes: uDofRes, uDof2: uHalfDof2, tColor: { value: this.rtScene.texture }, uBoost: { value: this.o.highlightBoost } },
     });
     this.grade = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: GRADE_FRAG, depthTest: false, depthWrite: false,
       uniforms: {
-        ...shared, tColor: { value: this.rtDof.texture }, tSharp: { value: this.rtScene.texture },
+        ...shared, uRes: uFullRes, uDof2: uFullDof2, tColor: { value: this.rtDof.texture }, tSharp: { value: this.rtScene.texture },
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uFocusW: { value: this.focus },
         uRight: { value: new THREE.Vector3(1, 0, 0) }, uFallR: { value: 30 },
         uGrade: { value: new THREE.Vector4() }, uTint: { value: new THREE.Vector3() }, uShadowTint: { value: new THREE.Vector3() }, uGreen: { value: 0 },
@@ -1308,7 +1315,7 @@ export class PaperPost {
       },
     });
     this.debug = new THREE.ShaderMaterial({
-      vertexShader: VERT, depthTest: false, depthWrite: false, uniforms: { ...shared, tColor: { value: this.rtScene.texture } },
+      vertexShader: VERT, depthTest: false, depthWrite: false, uniforms: { ...shared, uRes: uFullRes, uDof2: uFullDof2, tColor: { value: this.rtScene.texture } },
       fragmentShader: COMMON + 'void main(){ float c = coc( vUv ) / max( uDof2.x, 1.0 ); float s = mix( vUv.y - uDof.x, ( viewDepth( vUv ) - uDof.y ) / uDof.y * uKD, uDof2.w ); gl_FragColor = vec4( s > 0.0 ? c : 0.0, s < 0.0 ? c : 0.0, 0.0, 1.0 ) + vec4( texture2D( tColor, vUv ).rgb * 0.25, 0.0 ); }',
     });
     this.view = 0;
@@ -1317,7 +1324,6 @@ export class PaperPost {
     this.quad.frustumCulled = false;
     this._p = new THREE.Vector3(); this._v = new THREE.Vector3(); this._fwd = new THREE.Vector3(); this._sz = new THREE.Vector2();
     this.apply();
-    // Auto-size to the renderer's current canvas so forgetting setSize() never renders a smeared 2x2 quadrant.
     renderer.getSize(this._sz);
     if (this._sz.x > 0 && this._sz.y > 0) this.setSize(this._sz.x, this._sz.y);
   }
@@ -1344,16 +1350,22 @@ export class PaperPost {
   }
   setSize(w, h) {
     const pr = this.renderer.getPixelRatio(), W = Math.max(2, Math.round(w * pr)), H = Math.max(2, Math.round(h * pr));
-    this.rtScene.setSize(W, H); this.rtDof.setSize(W, H);
-    this.dof.uniforms.uRes.value.set(W, H);
-    this.H = H; this.S = Math.min(W, H);   // the short side: a 9:16 frame blurs like a 16:9 one of the same width
-    // a big frame blurs over more pixels: more taps keep the blur smooth (recompiles once per size class)
-    const taps = Math.round(this.o.taps * Math.min(2.5, Math.max(1, this.S / 1080)));
+    const ds = Math.min(1, Math.max(0.25, this.o.dofScale ?? 0.5));
+    const W2 = Math.max(2, Math.round(W * ds)), H2 = Math.max(2, Math.round(H * ds));
+    this.dofScale = ds;
+    this.rtScene.setSize(W, H);
+    this.rtDof.setSize(W2, H2);
+    this.grade.uniforms.uRes.value.set(W, H);
+    this.dof.uniforms.uRes.value.set(W2, H2);
+    this.H = H; this.S = Math.min(W, H);
+    const S2 = Math.min(W2, H2);
+    const taps = Math.round(this.o.taps * Math.min(1.35, Math.max(0.9, S2 / 540)));
     if (this.dof.defines.TAPS !== taps) { this.dof.defines.TAPS = taps; this.dof.needsUpdate = true; }
   }
   render(time = 0) {
     const { renderer, scene, camera, o } = this;
     const u = this.dof.uniforms, g = this.grade.uniforms, k = (this.S || 1080) / 1080 * (this.magnify ?? 1), bs = this.bandScale ?? 1;
+    const ds = this.dofScale ?? 0.5;
     camera.updateMatrixWorld();
     const p = this._p.copy(this.focus).project(camera);
     const fz = Math.max(0.01, -this._v.copy(this.focus).applyMatrix4(camera.matrixWorldInverse).z);
@@ -1363,12 +1375,13 @@ export class PaperPost {
     u.uKD.value = Math.min(9, 1 / (fovY * (Math.cos(pitch) / Math.sin(pitch))));
     u.uNear.value = camera.near; u.uFar.value = camera.far;
     u.uDof.value.set(THREE.MathUtils.clamp(p.y * 0.5 + 0.5, 0.1, 0.9), fz, o.focusBand * bs, Math.max(0.02, o.ramp * bs));
-    u.uDof2.value.set(o.maxBlur * k, o.nearGain, o.farGain, o.depthWeight);
+    u.uDof2.value.set(o.maxBlur * k * ds, o.nearGain, o.farGain, o.depthWeight);
+    g.uDof2.value.set(o.maxBlur * k, o.nearGain, o.farGain, o.depthWeight);
     g.uInvProj.value.copy(camera.projectionMatrixInverse);
     g.uProjXY.value.set(camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5]);
     g.uCamWorld.value.copy(camera.matrixWorld);
     g.uRight.value.set(1, 0, 0).applyQuaternion(camera.quaternion).setY(0).normalize();
-    g.uFallR.value = fz * Math.tan(fovY / 2) * camera.aspect * 1.25; // just beyond the frame's half width at the focus
+    g.uFallR.value = fz * Math.tan(fovY / 2) * camera.aspect * 1.25;
     g.uFall.value.set(o.falloff, o.falloffTint, o.edgeLine, o.edgeLinePx * k);
     g.uLens.value.set(o.vignette, o.grain, o.grainSize * Math.max(1, k), o.chroma * k);
     g.uTime.value = time;

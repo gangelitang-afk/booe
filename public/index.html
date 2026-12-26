@@ -137,10 +137,10 @@
       </div>
     </div>
 
-    <!-- 方向二：右侧滑出式手账折页抽屉（不遮挡左侧实时 3D 特写镜头！） -->
-    <aside id="pdesk-drawer" class="pdesk-drawer" aria-label="建筑卷宗折页" hidden>
+    <!-- 方向二：右侧滑出式手账折页抽屉（不遮挡左侧实时 3D 特写镜头！初始驻留视口外预完成排版光栅化，滑出零掉帧） -->
+    <aside id="pdesk-drawer" class="pdesk-drawer" aria-label="建筑卷宗折页" inert>
       <!-- 01 · 实验室工坊 -->
-      <section class="pdesk-pane" data-pane="lab" hidden>
+      <section class="pdesk-pane" data-pane="lab">
         <div class="pdesk-drawer__head">
           <div>
             <span class="db-kicker" style="margin:0;">01 / 实验室工坊</span>
@@ -220,7 +220,7 @@
               </div>
             </div>
 
-            <div id="panel-lab-read" role="tabpanel" aria-labelledby="tab-lab-read" hidden="until-found">
+            <div id="panel-lab-read" role="tabpanel" aria-labelledby="tab-lab-read" hidden>
               <div class="pdesk-list">
                 <button type="button" class="pdesk-item" data-desk-open="ai-death-stranding.html" data-desk-title="或许正身处死亡搁浅 · AI 使用史">
                   <div class="pdesk-item__top"><span class="pdesk-item__cat">年度随笔</span><span class="db-badge db-badge--red">精华归档</span></div>
@@ -255,7 +255,7 @@
               </div>
             </div>
 
-            <div id="panel-lab-tool" role="tabpanel" aria-labelledby="tab-lab-tool" hidden="until-found">
+            <div id="panel-lab-tool" role="tabpanel" aria-labelledby="tab-lab-tool" hidden>
               <div class="pdesk-list">
                 <button type="button" class="pdesk-item" data-desk-open="ink-field.html" data-desk-title="浑天 · 精密天文机芯">
                   <div class="pdesk-item__top"><span class="pdesk-item__cat">3D 图形 / 声学</span><span class="db-badge db-badge--red">全新重制</span></div>

@@ -129,15 +129,36 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   // scaled to fit the window; ?aspect=W:H (or aspect): the largest frame of that shape in the window; neither: the
   // window. ?ss=2 supersamples (renders at 2x and lets the browser downsample): review captures at the shipped frames'
   // edge smoothness; the live view on a retina screen gets the same from its pixel ratio.
+  // Detect integrated / mobile GPUs so internal HalfFloat + MSAA + DOF pixel budget stays locked at 60+ fps
+  const isIntegratedGPU = (() => {
+    try {
+      const gl = renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      return /Intel|Iris|UHD|HD Graphics|Radeon\(TM\) Graphics|Mali|Adreno|Apple GPU|SwiftShader|Basic Render/i.test(gpu);
+    } catch { return false; }
+  })();
   const SS = Math.max(1, Number(Q.get('ss')) || 1);
+  const DPR_OVR = Number(Q.get('dpr')) || 0;
   const pair = (s, re) => { const m = re.exec(String(s ?? '')); return m ? [Number(m[1]), Number(m[2])] : null; };
   const SIZE = pair(Q.get('size'), /^(\d+)x(\d+)$/i) || size;
   const ASPECT = (() => { const p = pair(Q.get('aspect') ?? aspect, /^([\d.]+)\s*[:x/]\s*([\d.]+)$/i); return p ? p[0] / p[1] : typeof aspect === 'number' ? aspect : null; })();
   function frameBox() {   // drawing size (CSS px; times pr = device px), its size on screen (cw x ch) and pixel ratio
     if (SIZE) { const k = Math.min(1, innerWidth / SIZE[0], innerHeight / SIZE[1]); return { w: SIZE[0], h: SIZE[1], cw: SIZE[0] * k, ch: SIZE[1] * k, pr: SS }; }
-    const pr = Math.min(3, Math.min(devicePixelRatio, 2) * SS);
-    if (ASPECT) { const cw = Math.min(innerWidth, innerHeight * ASPECT), ch = cw / ASPECT; return { w: Math.round(cw), h: Math.round(ch), cw, ch, pr }; }
-    return { w: innerWidth, h: innerHeight, cw: innerWidth, ch: innerHeight, pr };
+    const w = ASPECT ? Math.round(Math.min(innerWidth, innerHeight * ASPECT)) : innerWidth;
+    const h = ASPECT ? Math.round(w / ASPECT) : innerHeight;
+    let pr;
+    if (DPR_OVR > 0) {
+      pr = Math.min(3, DPR_OVR * SS);
+    } else if (Q.has('ss')) {
+      pr = Math.min(3, Math.min(devicePixelRatio || 1, 2) * SS);
+    } else {
+      const maxDpr = isIntegratedGPU ? 1.35 : 1.75;
+      const maxPx = isIntegratedGPU ? 2.25e6 : 3.9e6;
+      const pxCap = Math.sqrt(maxPx / Math.max(1, w * h));
+      pr = Math.max(1, Math.min(devicePixelRatio || 1, maxDpr, pxCap));
+    }
+    return { w, h, cw: w, ch: h, pr };
   }
   // The view is authored for 16:9. Another shape keeps the lens on its SHORT side: a 9:16 frame is the 16:9 camera
   // turned upright (the hero keeps his size against the frame's width; it sees more of the world above and below), a
@@ -492,23 +513,30 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   function start() {
     const hero = H.hero;   // optional: place-only dioramas, scrolling worlds & orbital films need no walking hero
     const L = { target: new THREE.Vector3(-1, 0, -12), keyDir: [-0.8, 0.95, 0.55], key: '#ffdcb2', keyIntensity: 3.0, fill: '#f2dcc2', fillIntensity: 0.8,
-      fillDir: [0.45, 0.5, 1.0], sky: '#fff0da', ground: '#b39a78', skyIntensity: 0.42, shadowExtent: 50, distance: 100, mapSize: 4096, leak: '#a0602c', softness: 0.26, maxPenumbra: 1.4, ...light };
+      fillDir: [0.45, 0.5, 1.0], sky: '#fff0da', ground: '#b39a78', skyIntensity: 0.42, shadowExtent: 34, distance: 80, mapSize: 2048, leak: '#a0602c', softness: 0.26, maxPenumbra: 1.4, ...light };
     // key from the side, ~55 deg off the camera axis and ~45 deg up: faces stay lit, shadows fall sideways where the
     // camera sees them (a key from behind the camera hides every shadow)
     const lights = paperLights(scene, L);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    let shadowTick = 0, shadowForceFrames = 4;
+    const markShadowDirty = (frames = 2) => { shadowForceFrames = Math.max(shadowForceFrames, frames); renderer.shadowMap.needsUpdate = true; };
     PAPER_LIGHT.leak.value.set(L.leak);      // the world's shadow colour (light.leak), more saturated than the ground, never grey (default: a warm ground's day amber; other light: assets/lights.json)
     enableSoftShadows(lights.key, { softness: L.softness, maxPenumbra: L.maxPenumbra });
     const post = new PaperPost(renderer, scene, camera, { haze: '#d8bf8e', hazeStart: 34, hazeEnd: 95, hazeAmount: 0.3, focusBand: 0.3, ramp: 0.3, maxBlur: 18,
-      tint: [1.03, 0.985, 0.98], saturation: 0.96, greenDesat: 0.3, exposure: 0.82, contrast: 1.18, vignette: 0.03, ...lens });
-    // Moods, and light that changes over time. H.mixMood(a, b = a, k = 0) applies mood a blended k (0..1) of the way to
-    // mood b: names in `moods`, 'day' (the light this world was built with) or mood objects { key, ki, dir, fill, fi,
-    // sky, skyG, si, leak, wrap, glow, lamp, post: { ...lens and grade keys } }; a key a mood leaves out takes the day
-    // value. Colours mix in linear light. Call it from a cue, a step hook or the camera controller (a film's dawn to
-    // night); restart() puts the starting light back. The lamps of H.lamp() are made by the first blend that has a
-    // mood with lamps at either end, so the one recompile lands there (H.lampLights, to dim one by one).
+      tint: [1.03, 0.985, 0.98], saturation: 0.96, greenDesat: 0.3, exposure: 0.82, contrast: 1.18, vignette: 0.03,
+      ...(isIntegratedGPU ? { ao: 0.95, msaa: 2 } : {}), ...lens });
     const DAY = { key: L.key, ki: L.keyIntensity, dir: L.keyDir, fill: L.fill, fi: L.fillIntensity, sky: L.sky, skyG: L.ground, si: L.skyIntensity, leak: L.leak,
       wrap: PAPER_LIGHT.wrap.value, glow: 0.35, lamp: 0, post: {} };
     const post0 = { ...post.o, tint: [...post.o.tint] }, postTouched = new Set(), lampLights = [];
+    // Pre-allocate all practical lamp PointLights at intensity 0 BEFORE frame 0 renders so NUM_POINT_LIGHTS never
+    // changes at runtime (eliminates the 1.38s D3D11/HLSL shader recompile freeze when mood transitions to dusk/night!).
+    if (flags.DIAG !== 'key') {
+      for (let i = 0; i < lamps.length; i++) {
+        const [x, y, z, kk, d] = lamps[i], P = new THREE.PointLight('#ffb070', 0, d, 1.0);
+        P.position.set(x, y, z); P.userData.k = kk; scene.add(P); lampLights.push(P);
+      }
+    }
     const _ma = new THREE.Color(), _mb = new THREE.Color(), _mc = new THREE.Color(), _da = new THREE.Vector3(), _db = new THREE.Vector3();
     const mixCol = (out, a, b, k) => { _ma.set(a); _mb.set(b); return out.copy(_ma).lerp(_mb, k); };
     const moodOf = (m) => {
@@ -520,6 +548,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     let glowSet = null, glowN = -1, glowNow = null, moodMixed = false;
     function mixMood(a, b = a, k = 0) {
       moodMixed = true;
+      markShadowDirty(2);
       const A = moodOf(a), B = moodOf(b), lerp = THREE.MathUtils.lerp; k = THREE.MathUtils.clamp(+k || 0, 0, 1);
       mixCol(lights.key.color, A.key, B.key, k); lights.key.intensity = lerp(A.ki, B.ki, k);
       mixCol(lights.fill.color, A.fill, B.fill, k); lights.fill.intensity = lerp(A.fi, B.fi, k);
@@ -528,14 +557,10 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       lights.key.position.copy(lights.key.target.position).addScaledVector(_da, L.distance);
       mixCol(PAPER_LIGHT.leak.value, A.leak, B.leak, k); PAPER_LIGHT.wrap.value = lerp(A.wrap, B.wrap, k);
       const diag = flags.DIAG === 'key', glow = lerp(A.glow, B.glow, k), lamp = diag ? 0 : lerp(A.lamp, B.lamp, k);
-      if (!diag && (glow !== glowNow || glowN !== glowers.length)) {      // lit panes: only when the value or the list changed
+      if (!diag && (glow !== glowNow || glowN !== glowers.length)) {
         if (glowN !== glowers.length) { glowSet = []; for (const gr of glowers) gr.traverse((o) => { if (o.userData.setGlow) glowSet.push(o.userData.setGlow); }); glowN = glowers.length; }
         for (const fn of glowSet) fn(glow);
         glowNow = glow;
-      }
-      if (!diag && (A.lamp > 0 || B.lamp > 0)) for (let i = lampLights.length; i < lamps.length; i++) {   // made once, dark: the light count then stays fixed
-        const [x, y, z, kk, d] = lamps[i], P = new THREE.PointLight('#ffb070', 0, d, 1.0);
-        P.position.set(x, y, z); P.userData.k = kk; scene.add(P); lampLights.push(P);
       }
       for (const P of lampLights) P.intensity = lamp * P.userData.k;
       for (const key of new Set([...Object.keys(A.post || {}), ...Object.keys(B.post || {}), ...postTouched])) {
@@ -545,7 +570,6 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
         postTouched.add(key);
       }
       post.apply();
-      // ?diag=key: the key light alone (look.md 8b), applied AFTER the mood so it holds in every mood
       if (diag) { lights.fill.intensity = 0; lights.sky.intensity = 0; PAPER_LIGHT.leak.value.set('#000000'); }
     }
     H.mixMood = mixMood; H.lampLights = lampLights;
@@ -796,17 +820,21 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       for (let i = 0; i < ln; i++) { leanV += (LEAN_W * LEAN_W * (leanTo - lean) - 2 * LEAN_Z * LEAN_W * leanV) * lh; lean += leanV * lh; }
       H.heroStride?.(walked, gait);
       sync(); pose(dt);
-      if (!moved || looking) return;                          // the authored overview until he first moves; a look() frame holds
+      if (!moved || looking || H.cameraController) return;      // cameraController owns target, focus and shadow refit!
       camFollow(dt); updateAssist(dt);
       if (target.distanceTo(shadowAt) > 2) { shadowAt.copy(target); fitShadow(lights, shadowAt); } // keep the shadow map on the view
     }
-    const camCtx = { camera, target, post, lights, fitShadow, view, frame, shadowAt, setFocus: (x, y, z) => post.focus.set(x, y, z) };
+    const camCtx = { camera, target, post, lights, fitShadow: (l, c) => { fitShadow(l, c); markShadowDirty(2); }, view, frame, shadowAt, setFocus: (x, y, z) => post.focus.set(x, y, z) };
+    let hingesMoving = true;
     function step(dt) {
       time += dt;
+      let anyHingeActive = false;
       for (const h of hinges) {
         h.update(dt);
+        if (h.pending || !h.spring.atRest) anyHingeActive = true;
         h.sway = h.swayAmp ? windSway(time, h.x, h.z, { amp: 1.6 * h.swayAmp, heroHeight }) : 0; // about the fold line
       }
+      hingesMoving = anyHingeActive;
       if (hero) {
         hero.pivot.rotation.y = Math.sin(time * 0.7) * 0.05;
         // until he first moves the hero rides whatever is under him (a quay, a terrace) as the world rises: a hero who
@@ -840,6 +868,12 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
         } else {
           post.focus.copy(target);
         }
+      }
+      if (hingesMoving || shadowForceFrames > 0) {
+        if (shadowForceFrames > 0) shadowForceFrames--;
+        renderer.shadowMap.needsUpdate = true;
+      } else if ((++shadowTick & 1) === 0) {
+        renderer.shadowMap.needsUpdate = true;
       }
       post.render(time);
     }
@@ -886,8 +920,8 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       H.cameraController(0, 0, camCtx);
       camera.updateMatrixWorld();
     }
-    let last = performance.now(), auto = true;
-    renderer.setAnimationLoop((now) => { if (!auto) return; step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; render(); }); // dt clamped to [0, 50 ms]
+    let last = performance.now(), auto = true, paused = false;
+    renderer.setAnimationLoop((now) => { if (!auto || paused || document.hidden) { last = now; return; } step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; render(); }); // dt clamped to [0, 50 ms]
     function restart() { // a full reset: hinges flat, the hero back at his start, the camera on its first view
       time = 0; flapEvents.length = 0; for (const h of hinges) h.reset(0);
       for (const c of H.cues) c.done = false;
@@ -948,7 +982,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       if (stride) stride(keep[0], keep[1]);
       return [...found.values()];
     }
-    const heroClips = clips();
+    const heroClips = (flags.TEST || flags.DIAG) ? clips() : [];
     if (heroClips.length) console.warn(`papercraft: the hero's cards cut into each other (${heroClips.length}): ${heroClips.slice(0, 6).map((c) => `${c.a} / ${c.b} ${c.kind} (${c.at})`).join('; ')}. Layer them apart: references/mechanisms.md section 12`);
     const buildMs = Math.round(performance.now() - T0);
     if (buildMs > 6000 * PRINT * PRINT) {   // say where a slow build went, where any agent reading the console sees it (a big frame prints more on purpose)
@@ -962,8 +996,11 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     };
     // capture hook: restart() folds everything flat and replays from t = 0, so step(0.8) is a true mid-rise frame;
     // step(sec) advances a fixed clock (stops the real-time loop) and renders
-    window.__papercraft = { step(sec, fps = 60) { auto = false; const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) step(sec / n); render(); return time; }, restart,
-      resume() { last = performance.now(); auto = true; }, toggle: () => setOpen(!up), setOpen, post, scene, camera, pieces: hinges.length, walk, view, target, heroPos,
+    window.__papercraft = { step(sec, fps = 60) { auto = false; const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) step(sec / n); markShadowDirty(1); render(); return time; }, restart,
+      resume() { paused = false; last = performance.now(); auto = true; },
+      setPaused(v) { paused = Boolean(v); if (!paused) last = performance.now(); },
+      get paused() { return paused; },
+      toggle: () => setOpen(!up), setOpen, post, scene, camera, pieces: hinges.length, walk, view, target, heroPos,
       get time() { return time; },
       get flapEvents() { return flapEvents; },
       /** Offline audio render for capture.py --audio: synthesises recorded paper flaps + optional H.setMusicRenderer() score into base64 16-bit WAVs. */

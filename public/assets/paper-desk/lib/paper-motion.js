@@ -291,8 +291,13 @@ export class WalkField {
     if (!it.isObject3D) return it.heightAt(x, z);
     const w = it.userData.walk, o = w.frame || it, V = it.position.constructor;   // a three.js group: its own frame
     o.updateWorldMatrix(true, false);
-    const v = o.worldToLocal(new V(x, 0, z)), hh = w.heightAt(v.x, v.z);
-    return hh == null ? null : o.localToWorld(new V(v.x, hh, v.z)).y;
+    const v = this._v || (this._v = new V());
+    v.set(x, 0, z);
+    o.worldToLocal(v);
+    const hh = w.heightAt(v.x, v.z);
+    if (hh == null) return null;
+    v.set(v.x, hh, v.z);
+    return o.localToWorld(v).y;
   }
   _top(x, z) {                          // the highest surface at a point, or the page, or null (a block)
     let best = null;
