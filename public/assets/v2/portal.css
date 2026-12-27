@@ -1,0 +1,51 @@
+:root {
+  --db-paper:#fffdf7;
+  --db-paper-card:#fffefa;
+  --db-paper-deep:#faefdf;
+  --db-ink:#30241d;
+  --db-ink-soft:#49392e;
+  --db-muted:#736052;
+  --db-red:#a64220;
+  --db-red-deep:#883514;
+  --db-line:#dcc7b5;
+  --db-line-strong:var(--db-ink);
+  --db-cut-shadow:var(--lift);
+  --db-fibre:none;
+}
+@media screen {
+  :root[data-skin=night] {
+    --db-paper:#10171e;--db-paper-card:#19232e;--db-paper-deep:#223042;
+    --db-ink:#f3f6fa;--db-ink-soft:#d6dfe7;--db-muted:#b4bfcc;
+    --db-red:#ffcf91;--db-red-deep:#ffdaae;--db-green:#95d8bd;--db-green-deep:#a2e0c9;
+    --db-line:#3d4a58;--lift:0 12px 38px #0002;
+  }
+}
+body {background:linear-gradient(transparent,var(--paper) 520px),var(--wall) no-repeat top/100% 520px,var(--paper);min-height:100vh}
+.db-issue {border:0}
+.db-badge,.paper-chip {border-radius:5px;background:var(--paper-deep);box-shadow:none}
+.db-badge--green {background:var(--db-green-tint)}
+.db-badge--red {background:var(--db-red-tint)}
+.stat-card,.preface-card,.letter-pad,.aside-card,.na-sheet {box-shadow:var(--lift);border:1px solid var(--line);border-radius:10px}
+.letter-input,.letter-textarea,.letter-input:focus,.letter-textarea:focus,.send-stage {background:var(--paper)}
+.letter-pad ::placeholder,#pw::placeholder {color:var(--muted);opacity:1}
+.bypass,.lost a {color:var(--red);text-decoration:underline;text-underline-offset:5px}
+.lost {display:flex;align-items:center;gap:5vw;padding-block:10vh;justify-content:center}
+.lost img {width:50%;box-shadow:var(--lift);border:6px solid var(--paper-card)}
+.lost h1 {font:700 clamp(34px,4vw,62px)/1.4 var(--db-serif);margin:12px 0 26px}
+@media screen {
+  [data-skin=night] :is(.gate-submit,.submit-btn,.stage-btn--primary,.envelope__seal,.cv-mode-btn[aria-pressed=true]) {color:#141d26}
+  [data-skin=night] .na-sheet {border-color:var(--line)}
+  [data-skin=night] .receipt-item {background:var(--paper)}
+}
+@media(max-width:700px) {
+  .db-page-head {padding-block:24px}
+  .db-page-head h1 {font-size:clamp(24px,7vw,32px)}
+  .db-page-lead {font-size:14px;text-wrap:pretty}
+  .preface-prose h1 {text-wrap:balance}
+  .talk-layout {margin-top:0}
+  .letter-pad {padding:18px 15px}
+  .letter-pad__head {flex-wrap:wrap;gap:8px}
+  .lost {flex-direction:column-reverse;align-items:flex-start;padding-top:32px}
+  .lost img {width:100%}
+  .shell {padding-inline:5vw}
+}

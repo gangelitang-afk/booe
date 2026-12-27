@@ -130,38 +130,41 @@
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/portal.css">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <div class="shell">
-    <header class="db-header" aria-label="站点页首">
-      <a class="db-brand" href="index.html">
-        <strong>数字基地</strong>
-        <small>止一 · BOOE.XYZ</small>
-      </a>
-      <nav class="db-nav" aria-label="主导航">
-        <a href="gate.html">认识我</a>
-        <a href="lab.html" aria-current="page">实验室</a>
-        <a href="play.html">一起玩</a>
-        <a href="talk.html">来信</a>
+    <header class="mast">
+      <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+      <nav aria-label="主导航">
+        <a href="./">首页</a><a href="lab.html">作品库</a><a href="booe.html">建造日志</a><a href="about.html">关于我</a>
       </nav>
+      <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+      <a class="mast-action" href="lab.html#search">搜索</a><a class="mast-action" href="talk.html">写信</a>
+      <details><summary>导航</summary><nav aria-label="主导航">
+        <a href="./">首页</a><a href="lab.html">作品库</a><a href="booe.html">建造日志</a><a href="about.html">关于我</a>
+      <a href="lab.html#search">搜索</a><a href="talk.html">写信</a></nav></details>
     </header>
 
     <main id="main">
       <div class="db-issue">
-        <span><a href="index.html">基地</a> / <a href="lab.html">实验室</a> / 建造日志</span>
-        <span id="statsAt">日志更新于 2026-12-27</span>
+        <span><a href="./">基地</a> / <a href="lab.html">作品库</a> / 建造日志</span>
+        <span id="statsAt">日志更新于 2026-12-28</span>
       </div>
 
       <section class="db-page-head">
         <p class="db-kicker db-kicker--green">过程 / 网站营造</p>
-        <h1>本站 · <em>建造日志</em></h1>
+        <h1>建造日志</h1>
         <p class="db-page-lead">从一张白纸，慢慢长成一个有研究、有游戏、有来信的数字空间。每一次改版与小迭代都留在这里。</p>
       </section>
 
       <section class="stats-bar" aria-label="站点统计">
         <div class="stat-card stat-card--accent">
-          <div class="stat-card__num" id="pages">25</div>
+          <div class="stat-card__num" id="pages">26</div>
           <div class="stat-card__label">站点页面</div>
         </div>
         <div class="stat-card">
@@ -185,6 +188,12 @@
         </div>
 
         <ol class="timeline" id="logList">
+          <li class="timeline-item">
+            <time class="timeline-date" datetime="2026-12-28">2026-12-28</time>
+            <span><span class="db-badge db-badge--red">V2.0</span></span>
+            <p class="timeline-text">V2.0「暖昼 / 夜幕」<a href="./">放映厅</a>与<a href="lab.html">作品库</a>上线。新增 booe.xyz 专属矢量字标，原 V1 <a href="courtyard.html">剪纸庭院</a>与<a href="courtyard.html?mode=editorial">纸本刊物</a>完整保留。</p>
+          </li>
+
           <li class="timeline-item">
             <time class="timeline-date" datetime="2026-12-27">2026-12-27</time>
             <span><span class="db-badge db-badge--red">互动山水</span></span>
@@ -302,7 +311,7 @@
           <li class="timeline-item">
             <time class="timeline-date" datetime="2026-11-05">2026-11-05</time>
             <span><span class="db-badge db-badge--red">专题</span></span>
-            <p class="timeline-text">新版首页与<a href="lab.html">实验室</a>上线，更新窗边工作台插画；同步发布<a href="india.html">《印度社会观察》</a>网页专题与 24 页 PDF 报告。</p>
+            <p class="timeline-text">新版首页与<a href="lab.html">作品库</a>上线，更新窗边工作台插画；同步发布<a href="india.html">《印度社会观察》</a>网页专题与 24 页 PDF 报告。</p>
           </li>
 
           <li class="timeline-item">
@@ -320,9 +329,9 @@
 
     <footer class="db-footer" aria-label="站点页脚">
       <div class="db-footer__links">
-        <a href="index.html">← 回基地</a>
+        <a href="./">← 回基地</a>
         <a href="gate.html">认识我</a>
-        <a href="lab.html">实验室</a>
+        <a href="lab.html">作品库</a>
         <a href="play.html">一起玩</a>
         <a href="talk.html">来信</a>
       </div>

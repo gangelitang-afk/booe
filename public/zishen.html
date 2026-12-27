@@ -865,6 +865,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @media (max-width: 640px) {
   .studio-header-inner { flex-direction: column; }
   .ziwei-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  /* Inline coordinates belong to the four-column desktop chart only. */
+  #ziwei-grid .palace-cell { grid-area: auto !important; min-width: 0; }
   .center-palace { grid-column: 1 / -1; grid-row: auto; order: -1; }
   .triad-svg { display: none; }
   .liuren-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }

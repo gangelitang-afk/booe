@@ -25,7 +25,7 @@
     .hero-diagram {
       margin: 24px 0 0;
       border: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
       padding: 18px 18px 12px;
     }
     .hero-diagram svg {
@@ -51,7 +51,7 @@
       margin: 22px 0 28px;
     }
     .stat-box {
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 3px solid var(--red);
       padding: 14px 16px;
@@ -77,7 +77,7 @@
       margin: 20px 0 26px;
     }
     .stage-card {
-      background: #f6f0e3;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 2px solid var(--ink);
       padding: 16px 18px;
@@ -100,7 +100,7 @@
       margin: 0;
       font-size: 14px;
       line-height: 1.75;
-      color: #3a342c;
+      color: var(--ink);
     }
     .code-card {
       margin: 16px 0 22px;
@@ -147,10 +147,10 @@
       padding: 14px 18px;
       border: 1px solid var(--line);
       border-left: 3px solid #4c614c;
-      background: #ece5d5;
+      background: var(--panel);
       font-size: 14px;
       line-height: 1.8;
-      color: #2f3b2f;
+      color: var(--ink);
     }
     .table-scroll {
       container-type: inline-size;
@@ -173,7 +173,7 @@
     article tbody th {
       font-weight: 700;
       color: var(--ink);
-      background: #efe8d8;
+      background: var(--panel);
     }
     .note-accordion {
       margin: 22px 0 30px;
@@ -181,7 +181,7 @@
     }
     .note-accordion details {
       border-bottom: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
     }
     .note-accordion summary {
       list-style: none;
@@ -216,7 +216,7 @@
       padding: 2px 18px 16px 34px;
       font-size: 14.5px;
       line-height: 1.85;
-      color: #3a342c;
+      color: var(--ink);
     }
     .ghost-btn {
       display: inline-flex;
@@ -244,29 +244,28 @@
         min-width: 0;
       }
       article thead { display: none; }
-      article tr { margin-block-end: 12px; border: 1px solid var(--line); background: #f6f0e3; }
-      article tbody th { background: #e4dac8; border-bottom: 1px solid var(--line); padding: 10px 14px; }
+      article tr { margin-block-end: 12px; border: 1px solid var(--line); background: var(--panel); }
+      article tbody th { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 14px; }
       article td { padding: 8px 14px; border-bottom: 1px dashed var(--line); }
       article td:last-child { border-bottom: 0; }
       article td[data-label]::before { content: attr(data-label) "："; font-weight: 700; color: var(--deep); }
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
 </head>
 <body>
   <a class="skip" href="#report">跳到正文</a>
   <div class="progress" aria-hidden="true"><i></i></div>
 
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <b>数字基地</b>
-      <span>止一<small>BOOE.XYZ</small></span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href="lab.html">实验室</a>
-      <a href="procurement.html">采购看板</a>
-      <a href="https://github.com/gangelitang-afk/job-radar" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </nav>
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
   </header>
 
   <main>
@@ -359,7 +358,7 @@
 
       <div class="hero-bottom">
         <p>把之前自己跑顺的一整套求职研究流水线去硬编码、抽成配置驱动的开源 Skill。<br class="desktop-break">换任何行业、任何简历，只需填好 <code>profile.json</code> 与 <code>companies.json</code>，就能稳定复跑增量巡检与 AI 语义研判。</p>
-        <div class="hero-actions">
+        <div class="hero-actions radar-actions">
           <a class="button" href="https://github.com/gangelitang-afk/job-radar" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库 <span>↗</span></a>
           <a class="ghost-btn" href="https://github.com/gangelitang-afk/job-radar/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">v1.0.0 发布说明 ↗</a>
           <a class="ghost-btn" href="procurement.html">看实战案例：采购看板 ↗</a>
@@ -376,6 +375,8 @@
       <span class="thesis-mark" aria-hidden="true">寻</span>
     </section>
 
+    <div class="supplement"><a href="procurement.html">采购看板</a>
+      <a href="https://github.com/gangelitang-afk/job-radar" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
     <div class="reading-bar">
       <span>六部分 · 约 5 分钟 · MIT 开源</span>
       <div>

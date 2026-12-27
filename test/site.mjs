@@ -1,109 +1,214 @@
-// node test/site.mjs (Node 22 + Playwright Chromium)
+﻿// node test/site.mjs (Node 22 + Playwright Chromium)
+import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { preview } from './preview.mjs';
 
-const files = (await readdir(new URL('../public/', import.meta.url))).filter((f) => f.endsWith('.html'));
+const root = new URL('../public/', import.meta.url);
+const files = (await readdir(root)).filter(f => f.endsWith('.html'));
+const readers = ['india','axioms','agent-memory','ai-death-stranding','antigravity','job-radar'];
+const hubs = ['index','lab','play','talk','gate','about','booe','404'];
+const games = ['office-survivor','twenty-four','reflex','gomoku','ludo'];
+const works = ['yunque','pond','ink-field','courtyard',...readers,'hermes','reddit','zishen','procurement',...games];
+const variants = ['index.html?skin=warm','index.html?skin=night','index.html?mode=paper',
+  'index.html?mode=editorial','courtyard.html?mode=editorial'];
 const server = preview();
 await once(server, 'listening');
 const base = 'http://127.0.0.1:' + server.address().port;
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 const failures = new Set();
-const links = new Set(files.map((f) => '/' + f));
-const fragments = new Set();
-const anchors = new Map();
+const links = new Set([...files, ...variants, 'india-report.pdf','stats.json'].map(f => '/' + f));
+let browser;
+
+async function checkHome(page, file) {
+  const skin = file.endsWith('night') ? 'night' : 'warm';
+  const other = skin === 'warm' ? 'night' : 'warm';
+  async function check(value) {
+    await page.waitForSelector('html[data-skin='+value+'] #theme[aria-checked='+String(value==='night')+']');
+    const box = await page.locator('h1').boundingBox();
+    assert(box && box.y >= 0 && box.y+box.height <= page.viewportSize().height, 'headline outside viewport');
+    assert.equal(await page.locator('h1').textContent(), '云阙');
+    assert(await page.locator('#still').evaluate(e=>e.naturalWidth>0));
+    if (value === 'warm') assert.equal(await page.locator('.projection').evaluate(e=>getComputedStyle(e).borderLeftWidth),'6px');
+  }
+  await check(skin);
+  await page.click('#theme');
+  await check(other);
+  await page.click('#theme');
+  await check(skin);
+  for (const id of ['yunque','axioms','job-radar','office-survivor']) {
+    assert.equal(await page.getAttribute('#enter','href'),id+'.html');
+    await page.click('#next');
+  }
+  await page.click('#save');
+  await page.click('#saved');
+  assert.equal(await page.locator('#cards a').count(),1);
+  assert.equal(await page.getAttribute('#cards a','href'),'yunque.html');
+  await page.click('#saved');
+  await page.click('#save');
+  await page.click('#cards [data-work=pond]');
+  assert.equal(await page.getAttribute('dialog[open] .links a','href'),'pond.html');
+  await page.keyboard.press('Escape');
+  for (const [query,id] of [['AI','agent-memory'],['鸭哥','axioms'],['联机','gomoku'],['剪纸','courtyard'],['庭院','courtyard']]) {
+    await page.keyboard.press('Control+k');
+    await page.fill('dialog input',query);
+    await page.click('#results [data-work='+id+']');
+    assert.equal(await page.getAttribute('dialog .links a.primary','href'),id+'.html'+(id==='axioms'?'#a05':''));
+    await page.keyboard.press('Escape');
+  }
+}
+
+async function checkLibrary(page, site) {
+  const paths = await page.locator('.projects a').evaluateAll(els=>els.map(e=>e.getAttribute('href')));
+  assert.deepEqual(paths.sort(), works.map(id=>id+'.html').sort());
+  assert.equal(paths.length,site.experiments+site.games);
+  for (const [filter,count] of [[1,4],[2,5],[3,5],[4,5],[0,19]]) {
+    await page.click('[data-filter="'+filter+'"]');
+    assert.equal(await page.locator('.projects a').count(),count);
+  }
+  await page.click('#list');
+  assert.equal(await page.locator('.rows .card').count(),19);
+  await page.click('#grid');
+  await page.locator('#cards img').evaluateAll(els=>Promise.all(els.map(e=>{e.loading='eager';return e.decode()})));
+}
+
+async function checkLetter(page) {
+  let payload;
+  await page.route('**/api/guestbook',route=>{
+    if (route.request().method()==='POST') payload=route.request().postDataJSON();
+    return route.fulfill({json:{ok:true,count:1}});
+  });
+  assert((await page.locator('#msgContent').boundingBox()).y<520,'letter body too low');
+  await page.fill('#msgContent','本机测试');
+  await page.fill('#msgName','测试');
+  await page.click('#submitBtn');
+  await page.waitForSelector('#sendStage:not([hidden])');
+  assert.deepEqual(payload,{content:'本机测试',name:'测试',contact:'',website:''});
+  await page.reload();
+  assert.equal(await page.textContent('.receipt-item__content'),'本机测试');
+}
+
+// Measure actual controls, including controls inside flex or disclosure wrappers.
+async function checkHeader(page) {
+  const bad=await page.locator('header.wrap,header.mast').evaluate(header=>{
+    const els=[...header.querySelectorAll('a,button,summary')].filter(el=>el.getClientRects().length);
+    const errors=[];
+    for (const [i,a] of els.entries()) {
+      const r=a.getBoundingClientRect();
+      if (r.left<0 || r.right>innerWidth || r.width<1) errors.push(a.innerText+' outside');
+      for (const b of els.slice(i+1)) {
+        const s=b.getBoundingClientRect();
+        if (r.left<s.right && r.right>s.left && r.top<s.bottom && r.bottom>s.top)
+          errors.push(a.innerText+' overlaps '+b.innerText);
+      }
+    }
+    return errors;
+  });
+  assert.deepEqual(bad,[]);
+}
+
+async function geometry(page, file, width) {
+  if (width===390 && file==='axioms.html') {
+    const box=await page.locator('#tbl-all-axioms').boundingBox();
+    assert(box.width>=300 && box.height<140,'caption '+JSON.stringify(box));
+    assert(await page.locator('.table-scroll:has(#tbl-all-axioms)').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
+    console.log('axioms caption',box.width,'x',box.height);
+  }
+  if (width===390 && file==='zishen.html') {
+    const cells=await page.locator('#ziwei-grid .palace-cell').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().width));
+    assert.equal(cells.length,12);
+    assert(Math.min(...cells)>=120,'palace widths '+cells);
+    console.log('12 palaces, minimum width',Math.min(...cells));
+  }
+  if (file==='job-radar.html' && width<=390) {
+    assert(await page.locator('.hero-actions').evaluate(e=>e.scrollWidth<=e.clientWidth &&
+      [...e.children].every(a=>a.scrollWidth<=a.clientWidth && a.getBoundingClientRect().right<=innerWidth)));
+  }
+}
 
 try {
-  const { site } = await (await fetch(base + '/stats.json')).json();
-  const count = files.filter((f) => !['404.html', 'm.html'].includes(f)).length;
-  if (site.pages !== count) failures.add('stats.json page count');
-  for (const width of [1440, 390]) {
-    const ctx = await browser.newContext({
-      viewport: { width, height: width === 390 ? 844 : 900 },
-      hasTouch: width === 390,
-      isMobile: width === 390,
-    });
-    // Keep the run local and deterministic, including web font fallbacks.
-    await ctx.route('**/*', (route) =>
-      route
-        .request()
-        .url()
-        .startsWith(base + '/')
-        ? route.continue()
-        : route.fulfill({ status: 204 }),
-    );
-    for (const file of [...files, 'index.html?mode=editorial']) {
-      const page = await ctx.newPage();
-      const fail = (msg) => failures.add(width + ' ' + file + ' ' + msg);
-      page.on('pageerror', (e) => fail(e.message));
-      page.on('console', (e) => {
-        if (e.type() === 'error') fail(e.text().slice(0, 180));
-      });
-      page.on('response', (r) => {
-        if (r.status() >= 400) fail(r.status() + ' ' + r.url());
-      });
+  browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+  const {site}=await (await fetch(base+'/stats.json')).json();
+  assert.equal(site.pages,files.filter(f=>!['404.html','m.html'].includes(f)).length);
+  assert.equal(site.pages,26);
+  assert.equal(site.games,5);
+  assert.equal(site.commits,16);
+  assert.equal(site.site_updated_at,'2026-12-28');
+  const source=await readFile(new URL('index.html',root),'utf8');
+  for (const id of works) assert(source.includes('href="'+id+'.html"'), 'static link '+id);
+  for (const width of [1440,390,561,320]) {
+    const full = width===1440 || width===390;
+    const ctx=await browser.newContext({baseURL:base,viewport:{width,height:width===1440?900:844},
+      hasTouch:width<600,isMobile:width<600,reducedMotion:'reduce'});
+    // No live services or remote fonts during the regression run.
+    await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.fulfill({status:204}));
+    const anchors=new Map(),fragments=new Set();
+    const cases=full?[...files,...variants]:[...hubs,...readers].map(s=>s+'.html');
+    for (const file of cases) {
+      const page=await ctx.newPage();
+      page.setDefaultTimeout(10000);
+      const fail=msg=>failures.add(width+' '+file+' '+msg);
+      page.on('pageerror',e=>fail(e.message));
+      page.on('console',e=>{if(e.type()==='error')fail(e.text().slice(0,180))});
+      page.on('response',r=>{if(r.status()>=400)fail(r.status()+' '+r.url())});
       try {
-        const response = await page.goto(base + '/' + file);
-        if (response.status() !== 200) fail('HTTP ' + response.status());
-        await page.waitForTimeout(file.startsWith('index') || file === 'ink-field.html' ? 750 : 120);
-        const result = await page.evaluate(() => ({
-          overflow: document.documentElement.scrollWidth - innerWidth,
-          ids: [...document.querySelectorAll('[id]')].map((el) => el.id),
-          links: [
-            ...document.querySelectorAll('a[href], [data-desk-open], img[src], script[src], link[href]'),
-          ]
-            .map(
-              (el) =>
-                new URL(
-                  el.dataset.deskOpen || el.getAttribute('href') || el.getAttribute('src'),
-                  location.href,
-                ),
-            )
-            .filter((u) => u.origin === location.origin)
-            .map((u) => u.pathname + u.hash),
-        }));
-        if (file === 'lab.html' && (await page.locator('.projects > a').count()) !== site.experiments)
-          fail('experiment count');
-        if (
-          file === 'play.html' &&
-          (await page.locator('.game-card:not(.game-card--draft)').count()) !== site.games
-        )
-          fail('game count');
-        if (
-          ['index.html', 'play.html', 'lab.html', 'booe.html'].includes(file) &&
-          !result.links.includes('/pond.html')
-        )
-          fail('missing pond link');
-        if (result.overflow > 0) fail('overflow ' + result.overflow + 'px');
-        anchors.set(new URL(page.url()).pathname, new Set(result.ids));
-        for (const link of result.links) {
-          links.add(link.split('#')[0]);
-          if (link.includes('#')) fragments.add(link);
+        const response=await page.goto('/'+file,{timeout:60000});
+        assert.equal(response.status(),200);
+        if (file.startsWith('index.html?mode=')) {
+          await page.waitForURL(base+'/'+file.replace('index','courtyard'));
+          assert.equal(await page.getAttribute('html','data-view-mode'),file.split('=')[1]);
         }
-      } catch (e) {
-        fail(e.message);
-      }
-      await page.close();
+        if (page.url().includes('courtyard.html') && await page.getAttribute('html','data-view-mode')==='paper') {
+          await page.waitForFunction(()=>!!window.__booeDesk?.walkToZone,null,{timeout:60000});
+          await page.waitForSelector('.is-entered .pdesk-brand-card a[href="./"]');
+        }
+        await page.waitForTimeout(file==='ink-field.html'?750:120);
+        const result=await page.evaluate(()=>({
+          ids:[...document.querySelectorAll('[id]')].map(e=>e.id),
+          links:[...document.querySelectorAll('a[href],[data-desk-open],img[src],script[src],link[href],source[src],audio[src],form[action]')]
+            .map(e=>new URL(e.dataset.deskOpen||e.getAttribute('href')||e.getAttribute('action')||e.getAttribute('src'),document.baseURI))
+            .filter(u=>u.origin===location.origin).map(u=>u.pathname+u.search+u.hash),
+          overflow:document.documentElement.scrollWidth-innerWidth,
+        }));
+        if(result.overflow>0)fail('overflow '+result.overflow+'px');
+        anchors.set(new URL(page.url()).pathname,new Set(result.ids));
+        for(const link of result.links){
+          links.add(link.split('#')[0]);
+          if(link.includes('#'))fragments.add(link);
+        }
+        if(['index.html','play.html','lab.html','booe.html'].includes(file))
+          assert(result.links.includes('/pond.html'),'missing pond link');
+        await geometry(page,file,width);
+        if(await page.locator('#theme').count())await checkHeader(page);
+        if(!full)continue;
+        if(file==='lab.html')await checkLibrary(page,site);
+        if(file==='play.html')assert.deepEqual(await page.locator('.game-card').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),games.map(id=>id+'.html'));
+        if(file==='talk.html'&&width===390)await checkLetter(page);
+        if(file==='index.html'||file.startsWith('index.html?skin='))await checkHome(page,file);
+        if(readers.includes(file.split('.')[0])){
+          await page.click('#font-toggle');
+          assert.equal(await page.getAttribute('#font-toggle','aria-pressed'),'true');
+          assert(await page.locator('#contents').isVisible());
+        }
+      } catch(e) {fail(e.message.slice(0,480))}
+      finally {await page.close()}
+    }
+    if(full)for(const link of fragments){
+      const url=new URL(link,base);
+      const path=url.pathname==='/'?'/index.html':url.pathname;
+      if(!anchors.get(path)?.has(decodeURIComponent(url.hash.slice(1)))) failures.add(width+' missing anchor '+link);
     }
     await ctx.close();
-    console.log(width, files.length + 1, 'page loads');
-    console.log([...failures].filter((item) => item.startsWith(String(width))));
+    console.log(width,cases.length,'page loads,',fragments.size,'anchors', [...failures].filter(s=>s.startsWith(String(width))));
   }
-  for (const path of links) {
-    const res = await fetch(base + path, { method: 'HEAD' });
-    if (res.status !== 200) failures.add(path + ' HTTP ' + res.status);
+  for(const path of links){
+    const res=await fetch(base+path,{method:'HEAD',redirect:'manual'});
+    if(res.status!==200)failures.add(path+' HTTP '+res.status);
   }
-  for (const link of fragments) {
-    const [path, hash] = link.split('#');
-    if (anchors.has(path) && !anchors.get(path).has(decodeURIComponent(hash))) failures.add(link);
-  }
-  console.log(links.size, 'local paths,', fragments.size, 'anchors');
-  if (failures.size) {
-    console.error([...failures]);
-    process.exitCode = 1;
-  }
+  console.log(links.size,'local paths');
+  if(failures.size){console.error([...failures]);process.exitCode=1}
+  else console.log('All site checks passed');
 } finally {
-  await browser.close();
+  await browser?.close();
   server.close();
 }

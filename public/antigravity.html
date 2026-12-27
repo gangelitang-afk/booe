@@ -45,7 +45,7 @@
       margin: 24px 0 30px;
     }
     .stat-box {
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 3px solid var(--red);
       padding: 14px 16px;
@@ -68,7 +68,7 @@
       margin: 24px 0;
       padding: 14px 20px 14px 22px;
       border-left: 3px solid var(--red);
-      background: #f4eee0;
+      background: var(--panel);
     }
     .quote-card p {
       margin: 0 0 8px;
@@ -91,13 +91,13 @@
       padding: 13px 18px;
       border: 1px solid var(--line);
       border-left: 3px solid #4c614c;
-      background: #ece5d5;
+      background: var(--panel);
       font-size: 13px;
       line-height: 1.75;
-      color: #2f3b2f;
+      color: var(--ink);
     }
     .odds-bar strong {
-      color: #2c402c;
+      color: var(--ink);
     }
 
     /* Modern Web Guidance: responsive-table (container query + sticky header + stacked cards) */
@@ -129,13 +129,13 @@
     article tbody th {
       font-weight: 700;
       color: var(--ink);
-      background: #efe8d8;
+      background: var(--panel);
       position: sticky;
       inset-inline-start: 0;
       z-index: 1;
     }
     article tbody tr:nth-child(even) th {
-      background: #ebe2d2;
+      background: var(--panel);
     }
     @container (width < 560px) {
       article table,
@@ -153,21 +153,21 @@
       article tr {
         margin-block-end: 14px;
         border: 1px solid var(--line);
-        background: #f6f0e3;
+        background: var(--panel);
       }
       article tbody tr:nth-child(even) {
-        background: #f2ebdc;
+        background: var(--panel);
       }
       article tbody th {
         position: sticky;
         inset-block-start: 0;
         z-index: 2;
-        background: #e4dac8;
+        background: var(--panel);
         border-bottom: 1px solid var(--line);
         padding: 10px 14px;
       }
       article tbody tr:nth-child(even) th {
-        background: #e4dac8;
+        background: var(--panel);
       }
       article td {
         padding: 9px 14px;
@@ -190,7 +190,7 @@
     }
     .note-accordion details {
       border-bottom: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
     }
     .note-accordion summary {
       list-style: none;
@@ -224,7 +224,7 @@
       padding: 2px 18px 16px 36px;
       font-size: 15px;
       line-height: 1.9;
-      color: #3a342c;
+      color: var(--ink);
     }
     .note-accordion details::details-content {
       interpolate-size: allow-keywords;
@@ -262,21 +262,20 @@
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
 </head>
 <body>
   <a class="skip" href="#report">跳到正文</a>
   <div class="progress" aria-hidden="true"><i></i></div>
 
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <b>数字基地</b>
-      <span>止一<small>BOOE.XYZ</small></span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href="lab.html">实验室</a>
-      <a href="india.html">印度观察</a>
-      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button>
-    </nav>
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
   </header>
 
   <main>
@@ -317,6 +316,8 @@
       <span class="thesis-mark" aria-hidden="true">察</span>
     </section>
 
+    <div class="supplement"><a href="india.html">印度观察</a>
+      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button></div>
     <div class="reading-bar">
       <span>七部分 · 约 12 分钟 · 2026.10.27–11.26 窗口</span>
       <div>

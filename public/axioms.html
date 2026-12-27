@@ -37,7 +37,7 @@
     .hero-diagram {
       margin: 0;
       border-top: 7px solid var(--red);
-      background: #e7decd;
+      background: var(--panel);
       border-bottom: 1px solid var(--line);
     }
     .hero-diagram svg {
@@ -63,7 +63,7 @@
       margin: 24px 0 30px;
     }
     .stat-box {
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 3px solid var(--red);
       padding: 14px 16px;
@@ -90,7 +90,7 @@
       margin: 22px 0 30px;
     }
     .pillar-card {
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-left: 4px solid var(--red);
       padding: 16px 20px;
@@ -111,13 +111,13 @@
       margin: 0;
       font-size: 14.5px;
       line-height: 1.85;
-      color: #3a342c;
+      color: var(--ink);
     }
     /* Sticky Filter & Search Toolbar */
     .filter-panel {
       margin: 0 0 34px;
       padding: 18px 20px;
-      background: #f4eee0;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 2px solid var(--ink);
     }
@@ -141,7 +141,7 @@
       color: var(--red);
     }
     .filter-btn.active {
-      background: var(--red);
+      background: var(--solid);
       border-color: var(--red);
       color: #fff7e8;
       font-weight: 700;
@@ -158,7 +158,7 @@
       padding: 9px 12px;
       font: 14px "Microsoft YaHei", "PingFang SC", sans-serif;
       color: var(--ink);
-      background: #fbf7ee;
+      background: var(--panel);
       border: 1px solid var(--line);
     }
     .search-input:focus {
@@ -206,18 +206,18 @@
       padding: 3px 0;
       font: 10px Consolas, ui-monospace, monospace;
       color: var(--muted);
-      background: #e9dfcf;
+      background: var(--panel);
       text-decoration: none;
       border: 1px solid transparent;
     }
     .chip-link:hover {
       color: #fff7e8;
-      background: var(--red);
+      background: var(--solid);
     }
     /* Domain Quick Pills */
     .domain-intro {
       font-size: 15px;
-      color: #4f483e;
+      color: var(--ink);
       margin: -14px 0 18px;
       line-height: 1.85;
     }
@@ -227,7 +227,7 @@
       gap: 7px;
       margin: 0 0 32px;
       padding: 14px 16px;
-      background: #f4eee0;
+      background: var(--panel);
       border: 1px solid var(--line);
     }
     .domain-quick-pills a {
@@ -247,7 +247,7 @@
     .axiom-entry {
       margin: 0 0 44px;
       padding: 28px 30px 26px;
-      background: #f7f1e5;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 3px solid var(--ink);
       scroll-margin-top: 28px;
@@ -275,7 +275,7 @@
     .axiom-badge {
       display: inline-block;
       padding: 2px 9px;
-      background: var(--red);
+      background: var(--solid);
       color: #fff7e8;
       font: 700 12px Consolas, ui-monospace, monospace;
       letter-spacing: 1px;
@@ -350,17 +350,17 @@
     .axiom-body pre {
       margin: 18px 0 22px;
       padding: 14px 16px;
-      background: #ede5d4;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-left: 3px solid var(--ink);
       overflow-x: auto;
       font: 13px/1.65 Consolas, ui-monospace, monospace;
-      color: #241f18;
+      color: var(--ink);
     }
     .axiom-body code {
       font-family: Consolas, ui-monospace, monospace;
       font-size: 0.88em;
-      background: #ebe2d1;
+      background: var(--panel);
       padding: 1px 5px;
       border-radius: 2px;
     }
@@ -372,7 +372,7 @@
     .axiom-body blockquote {
       margin: 18px 0 22px;
       padding: 10px 18px;
-      background: #efe8d8;
+      background: var(--panel);
       border-left: 3px solid var(--red);
     }
     .axiom-body blockquote p:last-child {
@@ -391,13 +391,13 @@
     .id-pill {
       display: inline-block;
       padding: 1px 7px;
-      background: #e4dac8;
+      background: var(--panel);
       font: 700 11px Consolas, ui-monospace, monospace;
       color: var(--deep);
       text-decoration: none;
     }
     .id-pill:hover {
-      background: var(--red);
+      background: var(--solid);
       color: #fff7e8;
     }
     .num-cell {
@@ -457,12 +457,16 @@
     article tbody th {
       font-weight: 700;
       color: var(--ink);
-      background: #efe8d8;
+      background: var(--panel);
     }
     article tbody tr:nth-child(even) th {
-      background: #ebe2d2;
+      background: var(--panel);
+    }
+    @media (max-width: 640px) {
+      .table-scroll { max-block-size: none; overflow: visible; }
     }
     @container (width < 560px) {
+      article table caption,
       article table,
       article thead,
       article tbody,
@@ -478,18 +482,18 @@
       article tr {
         margin-block-end: 12px;
         border: 1px solid var(--line);
-        background: #f6f0e3;
+        background: var(--panel);
       }
       article tbody tr:nth-child(even) {
-        background: #f2ebdc;
+        background: var(--panel);
       }
       article tbody th {
-        background: #e4dac8;
+        background: var(--panel);
         border-bottom: 1px solid var(--line);
         padding: 9px 12px;
       }
       article tbody tr:nth-child(even) th {
-        background: #e4dac8;
+        background: var(--panel);
       }
       article td {
         padding: 8px 12px;
@@ -507,12 +511,12 @@
     .license-box {
       margin: 24px 0 0;
       padding: 18px 22px;
-      background: #f4eee0;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-left: 3px solid var(--ink);
       font-size: 13.5px;
       line-height: 1.85;
-      color: #4a4339;
+      color: var(--ink);
     }
     @media (max-width: 900px) {
       .stat-strip {
@@ -552,21 +556,20 @@
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
 </head>
 <body>
   <a class="skip" href="#report">跳到正文</a>
   <div class="progress" aria-hidden="true"><i></i></div>
 
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <b>数字基地</b>
-      <span>止一<small>BOOE.XYZ</small></span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href="lab.html">实验室</a>
-      <a href="antigravity.html">Antigravity观察</a>
-      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button>
-    </nav>
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
   </header>
 
   <main>
@@ -653,6 +656,8 @@
       <span class="thesis-mark" aria-hidden="true">理</span>
     </section>
 
+    <div class="supplement"><a href="antigravity.html">Antigravity观察</a>
+      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button></div>
     <div class="reading-bar">
       <span>五大域 · 43 条全量原文 · 约 14.0 万字 · 支持页内互链与全文检索</span>
       <div>

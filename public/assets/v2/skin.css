@@ -1,0 +1,102 @@
+:root[data-skin=night] {
+  color-scheme:dark;
+  --bg:#0b1016;
+  --gallery-ink:#f4f5f6;
+  --muted:#adb8c5;
+  --gold:#ffda91;
+  --rule:#ffffff24;
+  --wall:linear-gradient(117deg,#101b2a,#0b1016);
+}
+/* Shared masthead, ink and reflected light */
+:root:not([data-skin=night]) {
+  color-scheme: light;
+  --bg:#fffcf6;
+  --gallery-ink:#30241d;
+  --muted:#736052;
+  --gold:#a64220;
+  --rule:#8c542a38;
+  --lip:inset 0 1px 0 #ffffffde;
+  --lift:0 1px 2px #71350c13, 1px 6px 13px -6px #89451035;
+  --wall:linear-gradient(118deg,#f5dcc0ad,transparent 19%,#fffef9cd 32%,transparent 49%),
+         linear-gradient(114deg,#fffaf1 35%,#fff1db 72%,#f5dfca 100%);
+}
+header .brand {white-space:nowrap;min-height:44px;flex-shrink:0}
+header .brand i {width:1px;height:22px;background:currentColor;opacity:.24;margin:0 6px}
+header .brand .signature {width:112px;max-width:none;transform:translateY(1px)}
+[data-skin=night] .signature {content:url("media/booe-wordmark.svg#night")}
+:root:not([data-skin=night]) .brand .peak {filter:brightness(0) saturate(100%) invert(15%) sepia(17%) saturate(697%) hue-rotate(339deg) brightness(94%)}
+#theme {
+  --switch-ink:#fff9ed;
+  --switch-bg:#ffffff21;
+  --chip:#ffffff2e;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  cursor:pointer;background:none;border:0;color:var(--switch-ink);gap:0;font:500 13px/1.2 Arial,'PingFang SC','Microsoft YaHei',sans-serif;
+  width:112px;height:44px;flex:none;padding:0 4px;isolation:isolate
+}
+:root:not([data-skin=night]) #theme {
+  --switch-ink:#6b5341;
+  --switch-bg:#954e1313;
+  --chip:#fffefa;
+}
+#theme:before,#theme:after{
+  content:"";position:absolute;inset:4px 0;background:var(--switch-bg);
+  box-shadow:inset 0 0 0 1px #ffffff35;border-radius:24px;z-index:-1
+}
+#theme:after {
+  inset:7px auto 7px 4px;width:calc(50% - 4px);background:var(--chip);
+  box-shadow:0 1px 4px #381f0a30,inset 0 1px 0 #ffffff54;
+  transition:transform .22s ease
+}
+#theme[aria-checked=true]:after {transform:translateX(100%)}
+#theme span {flex:1;text-align:center}
+#theme[aria-checked=true] span:last-child {color:#ffda91;font-weight:bold}
+#theme[aria-checked=false] span:first-child {color:var(--gold);font-weight:bold}
+:root:not([data-skin=night]) #theme:before {box-shadow:inset 0 1px 3px #84420b1c,inset 0 0 0 1px #92511815}
+:root:not([data-skin=night]) :is(a,button):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+::view-transition-group(root) {animation-duration:.24s}
+@media(max-width:1050px) {
+  header .brand .signature{width:94px}
+  header .brand i{margin:0 2px}
+}
+@media(max-width:740px) {
+  header .brand .signature{width:clamp(70px,20.6vw,94px)}
+  header .brand i{height:16px;margin:0 1px}
+  #theme{width:88px;font-size:12px}
+  #theme:before{inset-block:6px}
+  #theme:after{inset-block:9px}
+}
+@media(max-width:386px) {
+  header .brand .signature{width:69px}
+  header .brand i{margin:0}
+  #theme{width:81px}
+}
+@media(prefers-reduced-motion:reduce){#theme:after{transition:none}}
+
+/* Compact masthead for reading and correspondence. */
+.mast,.mast .brand,.mast nav {display:flex;align-items:center;gap:24px}
+.mast {position:relative;z-index:6;min-height:86px;border-bottom:1px solid var(--rule);
+  font:500 15px/1.4 Arial,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--gallery-ink)}
+.mast a,.mast summary {display:flex;align-items:center;min-height:44px;text-decoration:none;color:inherit;white-space:nowrap;cursor:pointer}
+.mast .brand {gap:9px;font-size:24px;font-weight:bold;letter-spacing:.04em;margin-right:auto}
+.mast .peak {width:44px}
+.mast a:hover,.mast summary:hover {color:var(--gold)}
+.mast details {display:none}
+.mast details nav {position:absolute;right:0;top:95%;width:180px;display:grid;gap:0;padding:12px 24px;background:var(--bg);box-shadow:0 12px 44px #0003;border:1px solid var(--rule);border-radius:12px}
+.in-paper-desk .mast {display:none}
+@media(max-width:1000px) {
+  .mast>nav,.mast-action {display:none!important}
+  .mast details {display:block}
+  .mast {gap:16px}
+}
+@media(max-width:740px) {
+  .mast {min-height:68px;font-size:14px;gap:12px}
+  .mast .brand {font-size:19px;gap:6px}
+  .mast .peak {width:31px}
+  .mast .toc-link {display:none}
+}
+@media(max-width:386px) {
+  .mast {gap:7px;font-size:12px}
+  .mast .brand {font-size:16px;gap:3px}
+  .mast .peak {width:24px}
+}
+@media print {.mast {display:none}}
