@@ -149,14 +149,19 @@
           <button type="button" class="pdesk-tray__close" data-close-drawer>返回全景 ✕</button>
         </div>
         <div id="lab-tablist" class="pdesk-tablist" aria-label="实验室分类筛选">
-          <button type="button" id="tab-lab-all" data-panel="panel-lab-all" aria-selected="true">全部 (12)</button>
+          <button type="button" id="tab-lab-all" data-panel="panel-lab-all" aria-selected="true">全部 (13)</button>
           <button type="button" id="tab-lab-read" data-panel="panel-lab-read" aria-selected="false">深度长读 (6)</button>
-          <button type="button" id="tab-lab-tool" data-panel="panel-lab-tool" aria-selected="false">3D · 工具 (6)</button>
+          <button type="button" id="tab-lab-tool" data-panel="panel-lab-tool" aria-selected="false">互动 · 工具 (7)</button>
         </div>
         <div class="pdesk-drawer__body">
           <div class="pdesk-panels">
             <div id="panel-lab-all" role="tabpanel" aria-labelledby="tab-lab-all">
               <div class="pdesk-list">
+                <button type="button" class="pdesk-item" data-desk-open="pond.html" data-desk-title="一池游鱼">
+                  <div class="pdesk-item__top"><span class="pdesk-item__cat">互动 / 水墨</span><span class="db-badge db-badge--green">四时画笺</span></div>
+                  <h2 class="pdesk-item__title">一池游鱼 ↗</h2>
+                  <p class="pdesk-item__desc">轻点投食，拖动引鱼。挑一季风景，落一方自己的印。</p>
+                </button>
                 <button type="button" class="pdesk-item" data-desk-open="ink-field.html" data-desk-title="浑天 · 精密天文机芯">
                   <div class="pdesk-item__top"><span class="pdesk-item__cat">3D 图形 / 声学</span><span class="db-badge db-badge--red">镇馆机芯</span></div>
                   <h2 class="pdesk-item__title">浑天 · 精密天文机芯 ↗</h2>
@@ -257,6 +262,11 @@
 
             <div id="panel-lab-tool" role="tabpanel" aria-labelledby="tab-lab-tool" hidden>
               <div class="pdesk-list">
+                <button type="button" class="pdesk-item" data-desk-open="pond.html" data-desk-title="一池游鱼">
+                  <div class="pdesk-item__top"><span class="pdesk-item__cat">互动 / 水墨</span><span class="db-badge db-badge--green">四时画笺</span></div>
+                  <h2 class="pdesk-item__title">一池游鱼 ↗</h2>
+                  <p class="pdesk-item__desc">轻点投食，拖动引鱼。挑一季风景，落一方自己的印。</p>
+                </button>
                 <button type="button" class="pdesk-item" data-desk-open="ink-field.html" data-desk-title="浑天 · 精密天文机芯">
                   <div class="pdesk-item__top"><span class="pdesk-item__cat">3D 图形 / 声学</span><span class="db-badge db-badge--red">全新重制</span></div>
                   <h2 class="pdesk-item__title">浑天 · 精密天文机芯 ↗</h2>
@@ -437,7 +447,7 @@
       <section class="pdesk-pane" data-pane="random" hidden>
         <div class="pdesk-drawer__head">
           <div>
-            <span class="db-kicker db-kicker--green" style="margin:0;" id="fortune-count">竹签 01 / 16</span>
+            <span class="db-kicker db-kicker--green" style="margin:0;" id="fortune-count">竹签 01 / 17</span>
             <h1 id="fortune-title" style="margin-top:4px;">竹林签亭 · 随便逛逛</h1>
           </div>
           <button type="button" class="pdesk-tray__close" data-close-drawer>返回全景 ✕</button>
@@ -542,7 +552,7 @@
             <a href="lab.html">
               <span class="room-number">01 / 折腾</span>
               <h3>实验室</h3>
-              <p>浑天天文机芯、job-radar 开源雷达、Agent 记忆合集、43 条决策公理与社会观察。</p>
+              <p>一池游鱼、浑天天文机芯、job-radar 开源雷达、Agent 记忆合集、43 条决策公理与社会观察。</p>
               <b aria-hidden="true">↗</b>
             </a>
             <a href="play.html">
@@ -573,6 +583,7 @@
               <button type="button" class="text-link" data-set-mode="paper" style="background:none;border-top:0;border-left:0;border-right:0;cursor:pointer;color:var(--green);border-bottom-color:var(--green);font-family:inherit;">切换 3D 剪纸桌面 <span aria-hidden="true">↗</span></button>
             </div>
             <div class="feature-tags" aria-label="近期精选直达">
+              <a class="paper-chip paper-chip--green" href="pond.html">一池游鱼 · 四时画笺 ↗</a>
               <a class="paper-chip paper-chip--red" href="agent-memory.html">Agent Memory 上下合集 ↗</a>
               <a class="paper-chip paper-chip--red" href="ai-death-stranding.html">AI 使用史 · 死亡搁浅 ↗</a>
               <a class="paper-chip paper-chip--red" href="ink-field.html">浑天 · 精密天文机芯 ↗</a>
@@ -608,7 +619,7 @@
       <div class="tour-bookmark__crease" aria-hidden="true"></div>
       <div class="tour-bookmark__inner">
         <div class="tour-bookmark__top">
-          <span class="tour-bookmark__count" id="tour-count">纸签 01 / 16</span>
+          <span class="tour-bookmark__count" id="tour-count">纸签 01 / 17</span>
           <div class="tour-bookmark__tools">
             <button type="button" class="tour-bookmark__icon-btn" id="tour-sound" title="切换翻纸音效">纸声 · 开</button>
             <button type="button" class="tour-bookmark__icon-btn" id="tour-close" aria-label="收起纸签">收起 ✕</button>
