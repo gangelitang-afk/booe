@@ -82,82 +82,41 @@ async function main() {
     8000, '进入对局');
   ok(P1.last.current === 0 && P1.last.players.length === 2, '对局开始，房主先手，两端同步');
 
-  // 6. 对战 6 个回合
-  // 服务端时序：roll → dice=X, stage='choose'（唯一可动 800ms 后自动走；
-  // 无可动 1200ms 后自动过回合；nextTurn 重置 dice=null）
-  const clients = [
-    { ws: P1, id: p1joined.playerId, name: '甲' },
-    { ws: P2, id: p2joined.playerId, name: '乙' }
-  ];
-  let completedTurns = 0, sawMoveStage = false, sawDice = 0, sentMoves = 0;
-
-  for (let t = 0; t < 6; t++) {
-    const me = clients[t % 2];
-    await until(() => me.ws.last && me.ws.last.phase === 'playing' &&
-      me.ws.last.players[me.ws.last.current].id === me.id && me.ws.last.turnStage === 'roll',
-      10000, `${me.name} 轮次(掷骰)`);
-
-    me.ws.send(JSON.stringify({ type: 'roll' }));
-    // 观察掷骰结果：dice 变非 null（我的回合内），或回合已交出
-    const st = await until(() => {
-      const s = me.ws.last;
-      if (!s || s.phase !== 'playing') return null;
-      const isMe = s.players[s.current].id === me.id;
-      if (isMe && s.dice !== null) return { sawDiceFrame: true, s };
-      if (!isMe) return { sawDiceFrame: false, s };
-      return null;
-    }, 10000, `${me.name} 掷骰结果`);
-
-    if (st.sawDiceFrame) {
-      const dice = st.s.dice;
-      ok(typeof dice === 'number' && dice >= 1 && dice <= 6, `${me.name} 掷出 ${dice}`);
-      sawDice++;
-      if (st.s.turnStage === 'choose' && (st.s.movable || []).length > 0) {
-        sawMoveStage = true;
-        if (st.s.movable.length > 1) {
-          // 多个可动：服务端等玩家选择 → 真实发送 move
-          const before = JSON.stringify(st.s.players.map(p => p.planes));
-          const choice = st.s.movable.slice().sort((a, b) => a - b)[0];
-          me.ws.send(JSON.stringify({ type: 'move', plane: choice }));
-          sentMoves++;
-          await until(() => {
-            const s2 = me.ws.last;
-            return s2 && (s2.phase === 'ended' || s2.players[s2.current].id !== me.id ||
-                          s2.turnStage === 'roll' || JSON.stringify(s2.players.map(p => p.planes)) !== before);
-          }, 10000, `${me.name} 走子推进`);
-          ok(true, `${me.name} 发送 move(飞机${choice})，位置状态已变化`);
-        } else {
-          // 唯一可动：服务端 800ms 后自动走，等回合交出即可
-          await until(() => {
-            const s2 = me.ws.last;
-            return s2 && (s2.phase === 'ended' || s2.players[s2.current].id !== me.id);
-          }, 10000, `${me.name} 自动走子推进`);
-          ok(true, `${me.name} 唯一可动，服务端自动走子并交回合`);
-        }
-      } else if (st.s.turnStage === 'choose' && (st.s.movable || []).length === 0) {
-        // 理论不该出现（空 movable 会直接 setTimeout 过回合，stage 仍是 roll）
-        await until(() => {
-          const s2 = me.ws.last;
-          return s2 && (s2.phase === 'ended' || s2.players[s2.current].id !== me.id);
-        }, 10000, `${me.name} 过回合`);
-        ok(true, `${me.name} 无子可动，回合自动交出`);
-      } else {
-        // stage 仍是 roll（连续三6作废罚停等）：等自动过
-        await until(() => {
-          const s2 = me.ws.last;
-          return s2 && (s2.phase === 'ended' || s2.players[s2.current].id !== me.id);
-        }, 10000, `${me.name} 罚停过回合`);
-        ok(true, `${me.name} 掷 ${dice} 点无子可动/罚停，回合自动交出`);
-      }
-    } else {
-      ok(true, `${me.name} 回合已由服务端自动推进（错过骰子帧）`);
+  // 6. 掷六或踢飞会奖励再掷，不能用轮次奇偶猜测当前玩家。
+  // 首六次若都无法起飞，继续到首次走子，最多 36 次。
+  const clients = [P1, P2];
+  let completedTurns = 0, moves = 0;
+  for (let t = 0; t < 36 && (t < 6 || !moves); t++) {
+    const turn = await until(() => {
+      const a = P1.last, b = P2.last;
+      return a.turnStage === 'roll' && b.turnStage === 'roll' &&
+        a.current === b.current && a.fx?.seq === b.fx?.seq && a;
+    }, 10000, '双方同步到下一掷');
+    const me = clients[turn.current];
+    me.send(JSON.stringify({ type: 'roll' }));
+    const rolled = await until(() => {
+      const s = me.last;
+      return s.fx?.kind === 'roll' && s.fx.seq !== turn.fx?.seq && s;
+    }, 10000, me.name + ' 掷骰');
+    ok(Number.isInteger(rolled.dice) && rolled.dice >= 1 && rolled.dice <= 6,
+       me.name + ' 掷出 ' + rolled.dice);
+    if (rolled.turnStage === 'choose' && rolled.movable.length) {
+      const plane = rolled.movable[0];
+      if (rolled.movable.length > 1) me.send(JSON.stringify({type:'move', plane}));
+      const moved = await until(() => {
+        const s = me.last;
+        return s.fx?.kind === 'move' && s.fx.seq !== rolled.fx.seq && s;
+      }, 10000, me.name + ' 走子');
+      ok(moved.fx.plane === plane && moved.players[turn.current].planes[plane] === moved.fx.to,
+        me.name + ' 走子落点与广播一致');
+      moves++;
     }
+    await until(() => clients.every(c => c.last.turnStage === 'roll' &&
+      (c.last.fx?.seq !== turn.fx?.seq || c.last.current !== turn.current)), 10000, '推进至下一掷');
     completedTurns++;
   }
-
-  ok(sawDice >= 6, `6 回合全部观察到有效骰子 (观察到 ${sawDice}/6)`);
-  ok(sentMoves >= 1 || sawMoveStage, '观察到可走子阶段（movable 非空）');
-  ok(completedTurns >= 6, `完成 ${completedTurns}/6 回合`);
+  ok(completedTurns >= 6 && moves > 0, '至少六次有效掷骰并完成走子');
+  ok(JSON.stringify(P1.last.players) === JSON.stringify(P2.last.players), '双方棋盘一致');
   ok(P1.errors.length === 0 && P2.errors.length === 0,
      `全程无服务端报错 (${P1.errors.concat(P2.errors).join(';') || '干净'})`);
 

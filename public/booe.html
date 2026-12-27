@@ -41,6 +41,8 @@
     .stat-card--accent .stat-card__num {
       color: var(--red);
     }
+    .stat-card:has(#launched) { container-type: inline-size; }
+    #launched { font-size: min(15cqi, clamp(24px, 2.8vw, 34px)); }
 
     .stat-card__label {
       margin-top: 8px;
@@ -148,7 +150,7 @@
     <main id="main">
       <div class="db-issue">
         <span><a href="index.html">基地</a> / <a href="lab.html">实验室</a> / 建造日志</span>
-        <span id="statsAt">日志更新于 2026-12-26</span>
+        <span id="statsAt">日志更新于 2026-12-27</span>
       </div>
 
       <section class="db-page-head">
@@ -159,11 +161,11 @@
 
       <section class="stats-bar" aria-label="站点统计">
         <div class="stat-card stat-card--accent">
-          <div class="stat-card__num" id="pages">24</div>
+          <div class="stat-card__num" id="pages">25</div>
           <div class="stat-card__label">站点页面</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card__num" id="experiments">13</div>
+          <div class="stat-card__num" id="experiments">14</div>
           <div class="stat-card__label">实验与专题</div>
         </div>
         <div class="stat-card">
@@ -183,6 +185,12 @@
         </div>
 
         <ol class="timeline" id="logList">
+          <li class="timeline-item">
+            <time class="timeline-date" datetime="2026-12-27">2026-12-27</time>
+            <span><span class="db-badge db-badge--red">互动山水</span></span>
+            <p class="timeline-text">实验室添了一卷<a href="yunque.html">《云阙》</a>。拖动移景，看松石与楼阁在雾里错开。轻点云海，金线随风起伏，群鸟从指尖飞出；点击五层云阁可逐层亮灯惊起白鹭，也可停在曦光、绛霞或月白间落一方私印，收藏 4K 高清画卷或无字壁纸。</p>
+          </li>
+
           <li class="timeline-item">
             <time class="timeline-date" datetime="2026-12-26">2026-12-26</time>
             <span><span class="db-badge db-badge--green">互动水墨</span></span>

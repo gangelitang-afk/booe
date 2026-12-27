@@ -93,12 +93,12 @@
     ]
   },
   "site": {
-    "commits": 14,
+    "commits": 15,
     "first_commit": "2026-08-22",
-    "pages": 24,
-    "experiments": 13,
+    "pages": 25,
+    "experiments": 14,
     "games": 5,
     "launched": "2026-08-22",
-    "site_updated_at": "2026-12-26"
+    "site_updated_at": "2026-12-27"
   }
 }

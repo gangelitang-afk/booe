@@ -11,6 +11,13 @@
 
   const STOPS = Object.freeze([
     {
+      href: 'yunque.html',
+      tag: '实验室 · 互动山水',
+      tone: 'red',
+      title: '云阙 · 指尖金山水',
+      desc: '移步看群山，指尖拨起金色云浪。任选曦光、绛霞或月白，收一幅高清长卷。'
+    },
+    {
       href: 'pond.html',
       tag: '实验室 · 互动水墨',
       tone: 'green',

@@ -155,29 +155,31 @@ async function checkDesk() {
   await page.waitForSelector('#fortune-again');
   const desk = await page.evaluate(() => {
     const titles = [];
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 18; i++) {
       if (i) document.querySelector('#fortune-again').click();
       titles.push(document.querySelector('#fortune-title').textContent);
     }
     return titles;
   });
-  assert.equal(new Set(desk).size, 17);
+  assert.equal(new Set(desk).size, 18);
   assert.ok(desk.includes('一池游鱼'));
+  assert.ok(desk.includes('云阙 · 指尖金山水'));
   await page.goto(base + '/index.html?mode=editorial');
   await page.click('#random-tour-btn');
   const stops = await page.evaluate(() => {
     const links = [];
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 18; i++) {
       if (i) document.querySelector('#tour-next').click();
       links.push(document.querySelector('#tour-go').getAttribute('href'));
     }
     return links;
   });
-  assert.equal(new Set(stops).size, 17);
+  assert.equal(new Set(stops).size, 18);
   assert.ok(stops.includes('pond.html'));
+  assert.ok(stops.includes('yunque.html'));
   for (const stop of stops) assert.equal((await fetch(base + '/' + stop, { method: 'HEAD' })).status, 200);
   await page.close();
-  console.log('Desk reader and both 17-stop tours passed');
+  console.log('Desk reader and both 18-stop tours passed');
 }
 
 try {
