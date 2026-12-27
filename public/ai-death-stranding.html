@@ -48,7 +48,7 @@
       border: 1px solid var(--ink);
     }
     .button--ghost:hover {
-      background: #e6dcc8;
+      background: var(--panel);
       color: var(--red);
       border-color: var(--red);
     }
@@ -59,7 +59,7 @@
       margin: 24px 0 30px;
     }
     .stat-box {
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 3px solid var(--red);
       padding: 14px 16px;
@@ -83,18 +83,18 @@
       padding: 15px 20px;
       border: 1px solid var(--line);
       border-left: 3px solid #4c614c;
-      background: #ece5d5;
+      background: var(--panel);
       font-size: 14px;
       line-height: 1.85;
-      color: #2f3b2f;
+      color: var(--ink);
     }
     .source-box strong {
-      color: #213121;
+      color: var(--ink);
     }
     .callout-note {
       margin: 24px 0;
       padding: 16px 20px;
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-left: 4px solid #3c5a6e;
       font-size: 15px;
@@ -103,7 +103,7 @@
     .callout-note__title {
       font-family: "Noto Serif SC", SimSun, serif;
       font-weight: 700;
-      color: #2c4454;
+      color: var(--ink);
       margin: 0 0 8px;
       font-size: 15px;
     }
@@ -113,7 +113,7 @@
     .quote-embed {
       margin: 24px 0;
       padding: 18px 22px;
-      background: #f4eee0;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-left: 3px solid var(--red);
       font-size: 15px;
@@ -128,7 +128,7 @@
     }
     .article-figure {
       margin: 26px 0 30px;
-      background: #fbfaf6;
+      background: var(--panel);
       border: 1px solid var(--line);
       padding: 10px 10px 0;
     }
@@ -148,7 +148,7 @@
       display: block;
       width: 100%;
       height: auto;
-      background: #fbfaf6;
+      background: var(--panel);
     }
     .article-figure figcaption {
       display: flex;
@@ -175,10 +175,10 @@
     article code {
       font-family: Consolas, ui-monospace, monospace;
       font-size: 0.9em;
-      background: #e7decd;
+      background: var(--panel);
       padding: 2px 6px;
       border-radius: 3px;
-      color: #272117;
+      color: var(--ink);
     }
     .note-accordion {
       margin: 24px 0 30px;
@@ -186,7 +186,7 @@
     }
     .note-accordion details {
       border-bottom: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
     }
     .note-accordion summary {
       list-style: none;
@@ -221,14 +221,14 @@
       padding: 4px 20px 18px 36px;
       font-size: 15px;
       line-height: 1.9;
-      color: #3a342c;
+      color: var(--ink);
     }
     dialog.zoom-dialog {
       max-width: min(94vw, 1280px);
       max-height: 92vh;
       padding: 0;
       border: 1px solid var(--line);
-      background: #fbfaf6;
+      background: var(--panel);
       color: var(--ink);
       box-shadow: 0 24px 60px rgba(22, 19, 15, 0.35);
       overflow: hidden;
@@ -250,7 +250,7 @@
     }
     .zoom-dialog__close {
       border: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
       color: var(--ink);
       padding: 5px 12px;
       font-size: 12px;
@@ -297,21 +297,20 @@
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
 </head>
 <body>
   <a class="skip" href="#report">跳到正文</a>
   <div class="progress" aria-hidden="true"><i></i></div>
 
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <b>数字基地</b>
-      <span>止一<small>BOOE.XYZ</small></span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href="lab.html">实验室</a>
-      <a href="agent-memory.html">Agent Memory 合集</a>
-      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button>
-    </nav>
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
   </header>
 
   <main>
@@ -328,7 +327,7 @@
         <p class="hero-side">从 Gemini-3-Pro、Claude Code、opencode 到 Pi Agent，<br>在 AI Slop 的时间雨里，重新握紧人与人的那根“绳子”。</p>
       </div>
       <figure class="hero-image">
-        <img src="assets/ai-death-stranding/s19.png" width="239" height="59" alt="《死亡搁浅》开场与时间雨隐喻配图" fetchpriority="high">
+        <img src="assets/v2/media/history.svg" width="960" height="600" alt="个人 AI 使用史 · 专题封面" fetchpriority="high">
         <figcaption>
           <span>主帖 20 张原图均已本地归档，点击任意配图可高清放大预览</span>
           <span>个人阅读归档 · 全文无删节</span>
@@ -352,6 +351,8 @@
       <span class="thesis-mark" aria-hidden="true">绳</span>
     </section>
 
+    <div class="supplement"><a href="agent-memory.html">Agent Memory 合集</a>
+      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button></div>
     <div class="reading-bar">
       <span>七部分 + 评论区追更 · 约 8 分钟长读 · 20 张本地原图</span>
       <div>

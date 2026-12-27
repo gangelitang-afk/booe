@@ -23,7 +23,7 @@
       letter-spacing: -1.5px;
     }
     .hero-image {
-      background: #fbfaf6;
+      background: var(--panel);
     }
     .hero-image img {
       height: auto;
@@ -31,7 +31,7 @@
       object-fit: contain;
       object-position: center;
       padding: 18px 20px;
-      background: #fbfaf6;
+      background: var(--panel);
     }
     .print-link {
       background: none;
@@ -51,7 +51,7 @@
       border: 1px solid var(--ink);
     }
     .button--ghost:hover {
-      background: #e6dcc8;
+      background: var(--panel);
       color: var(--red);
       border-color: var(--red);
     }
@@ -62,7 +62,7 @@
       margin: 24px 0 30px;
     }
     .stat-box {
-      background: #f5efe2;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-top: 3px solid var(--red);
       padding: 14px 16px;
@@ -84,12 +84,12 @@
     .part-banner {
       margin: 56px 0 28px;
       padding: 26px 28px;
-      background: #f6f0e3;
+      background: var(--panel);
       border: 1px solid var(--line);
       border-left: 5px solid var(--red);
     }
     .part-banner--second {
-      border-left-color: #2f5a44;
+      border-left-color: var(--ink);
     }
     .part-banner__kicker {
       font-family: Consolas, ui-monospace, monospace;
@@ -99,7 +99,7 @@
       margin: 0 0 8px;
     }
     .part-banner--second .part-banner__kicker {
-      color: #2f5a44;
+      color: var(--ink);
     }
     .part-banner h2 {
       margin: 0 0 10px !important;
@@ -130,7 +130,7 @@
     }
     .article-figure {
       margin: 26px 0 30px;
-      background: #fbfaf6;
+      background: var(--panel);
       border: 1px solid var(--line);
       padding: 10px 10px 0;
     }
@@ -150,7 +150,7 @@
       display: block;
       width: 100%;
       height: auto;
-      background: #fbfaf6;
+      background: var(--panel);
     }
     .article-figure figcaption {
       display: flex;
@@ -175,13 +175,13 @@
       padding: 15px 20px;
       border: 1px solid var(--line);
       border-left: 3px solid #4c614c;
-      background: #ece5d5;
+      background: var(--panel);
       font-size: 14px;
       line-height: 1.85;
-      color: #2f3b2f;
+      color: var(--ink);
     }
     .source-box strong {
-      color: #213121;
+      color: var(--ink);
     }
     article h4 {
       font-family: "Noto Serif SC", SimSun, serif;
@@ -193,10 +193,10 @@
     article code {
       font-family: Consolas, ui-monospace, monospace;
       font-size: 0.9em;
-      background: #e7decd;
+      background: var(--panel);
       padding: 2px 6px;
       border-radius: 3px;
-      color: #272117;
+      color: var(--ink);
     }
     /* Responsive tables */
     .table-scroll {
@@ -221,11 +221,11 @@
     article tbody th {
       font-weight: 700;
       color: var(--ink);
-      background: #efe8d8;
+      background: var(--panel);
       width: 165px;
     }
     article tbody tr:nth-child(even) th {
-      background: #ebe2d2;
+      background: var(--panel);
     }
     @container (width < 520px) {
       article table, article thead, article tbody, article tr, article th, article td {
@@ -237,10 +237,10 @@
       article tr {
         margin-block-end: 12px;
         border: 1px solid var(--line);
-        background: #f6f0e3;
+        background: var(--panel);
       }
       article tbody th {
-        background: #e4dac8;
+        background: var(--panel);
         border-bottom: 1px solid var(--line);
         padding: 9px 14px;
       }
@@ -256,7 +256,7 @@
     }
     .note-accordion details {
       border-bottom: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
     }
     .note-accordion summary {
       list-style: none;
@@ -291,7 +291,7 @@
       padding: 4px 20px 18px 36px;
       font-size: 15px;
       line-height: 1.9;
-      color: #3a342c;
+      color: var(--ink);
     }
     /* Native Lightbox Dialog */
     dialog.zoom-dialog {
@@ -299,7 +299,7 @@
       max-height: 92vh;
       padding: 0;
       border: 1px solid var(--line);
-      background: #fbfaf6;
+      background: var(--panel);
       color: var(--ink);
       box-shadow: 0 24px 60px rgba(22, 19, 15, 0.35);
       overflow: hidden;
@@ -321,7 +321,7 @@
     }
     .zoom-dialog__close {
       border: 1px solid var(--line);
-      background: #f5efe2;
+      background: var(--panel);
       color: var(--ink);
       padding: 5px 12px;
       font-size: 12px;
@@ -375,21 +375,20 @@
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
 </head>
 <body>
   <a class="skip" href="#report">跳到正文</a>
   <div class="progress" aria-hidden="true"><i></i></div>
 
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <b>数字基地</b>
-      <span>止一<small>BOOE.XYZ</small></span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href="lab.html">实验室</a>
-      <a href="axioms.html">43 条公理</a>
-      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button>
-    </nav>
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
   </header>
 
   <main>
@@ -430,6 +429,8 @@
       <span class="thesis-mark" aria-hidden="true">忆</span>
     </section>
 
+    <div class="supplement"><a href="axioms.html">43 条公理</a>
+      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button></div>
     <div class="reading-bar">
       <span>上下完结两篇 · 约 1.8 万字 · 42 张本地原图</span>
       <div>

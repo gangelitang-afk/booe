@@ -664,33 +664,36 @@
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/portal.css">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <div class="shell">
-    <header class="db-header" aria-label="站点页首">
-      <a class="db-brand" href="index.html">
-        <strong>数字基地</strong>
-        <small>止一 · BOOE.XYZ</small>
-      </a>
-      <nav class="db-nav" aria-label="主导航">
-        <a href="gate.html">认识我</a>
-        <a href="lab.html">实验室</a>
-        <a href="play.html">一起玩</a>
-        <a href="talk.html" aria-current="page">来信</a>
+    <header class="mast">
+      <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+      <nav aria-label="主导航">
+        <a href="./">首页</a><a href="lab.html">作品库</a><a href="booe.html">建造日志</a><a href="about.html">关于我</a>
       </nav>
+      <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+      <a class="mast-action" href="lab.html#search">搜索</a><a class="mast-action" href="talk.html">写信</a>
+      <details><summary>导航</summary><nav aria-label="主导航">
+        <a href="./">首页</a><a href="lab.html">作品库</a><a href="booe.html">建造日志</a><a href="about.html">关于我</a>
+      <a href="lab.html#search">搜索</a><a href="talk.html">写信</a></nav></details>
     </header>
 
     <main id="main">
       <div class="db-issue">
-        <span><a href="index.html">基地</a> / 来信</span>
+        <span><a href="./">基地</a> / 来信</span>
         <span>私密投递 · 仅止一可见</span>
       </div>
 
       <section class="db-page-head">
         <p class="db-kicker">03 / 桌边私密信箱</p>
         <h1>写一封只给止一的<em>小信。</em></h1>
-        <p class="db-page-lead">这里不设公开留言墙，你的来信不会被其他访客看到。路过打个招呼、聊某个专题、或者随手提个小点子，都可以零压力落笔。</p>
+        <p class="db-page-lead">聊聊作品，或打个招呼。来信只有我能看到。</p>
       </section>
 
       <div class="talk-layout">
@@ -807,6 +810,25 @@
             </div>
 
             <div class="field-group">
+              <label class="field-label" for="msgContent">
+                <span>正文<span class="field-label__req" aria-hidden="true">*</span></span>
+                <small id="charCount">0 / 800</small>
+              </label>
+              <textarea
+                class="letter-textarea"
+                id="msgContent"
+                name="content"
+                placeholder="想对止一说点什么？"
+                maxlength="800"
+                required
+                aria-invalid="false"
+                aria-describedby="charCount"
+                data-error="contentError"
+              ></textarea>
+              <p class="field-error" id="contentError">先写下你想说的话，再落笔封缄。</p>
+            </div>
+
+            <div class="field-group">
               <label class="field-label" for="msgName">
                 <span>署名</span>
                 <small>选填，留空记为匿名</small>
@@ -833,32 +855,13 @@
                 type="text"
                 id="msgContact"
                 name="contact"
-                placeholder="邮箱、微信或其他联系渠道（不留则仅寄不回）"
+                placeholder="邮箱、微信或其他联系方式"
                 maxlength="80"
                 autocorrect="off"
                 autocapitalize="none"
                 spellcheck="false"
                 enterkeyhint="next"
               >
-            </div>
-
-            <div class="field-group">
-              <label class="field-label" for="msgContent">
-                <span>正文<span class="field-label__req" aria-hidden="true">*</span></span>
-                <small id="charCount">0 / 800</small>
-              </label>
-              <textarea
-                class="letter-textarea"
-                id="msgContent"
-                name="content"
-                placeholder="想对止一说什么？放心写，只有我能看到。"
-                maxlength="800"
-                required
-                aria-invalid="false"
-                aria-describedby="charCount"
-                data-error="contentError"
-              ></textarea>
-              <p class="field-error" id="contentError">先写下你想说的话，再落笔封缄。</p>
             </div>
 
             <div class="letter-acts">
@@ -906,9 +909,9 @@
 
     <footer class="db-footer" aria-label="站点页脚">
       <div class="db-footer__links">
-        <a href="index.html">← 回基地</a>
+        <a href="./">← 回基地</a>
         <a href="gate.html">认识我</a>
-        <a href="lab.html">实验室</a>
+        <a href="lab.html">作品库</a>
         <a href="play.html">一起玩</a>
       </div>
       <span class="db-footer__motto">止一 / BOOE.XYZ</span>
