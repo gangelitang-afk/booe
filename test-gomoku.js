@@ -1,5 +1,5 @@
 // 五子棋核心逻辑自测：node test-gomoku.js
-const C = require('./public/gomoku-core.js');
+import C from './public/gomoku-core.js';
 let pass = 0, fail = 0;
 function ok(cond, label) {
   if (cond) { pass++; console.log('  ✓ ' + label); }
@@ -29,7 +29,7 @@ ok(C.winLine(B([[3,7,1],[4,7,1],[5,7,1],[6,7,1],[7,7,1]]), 5, 7) !== null, '补�
 // 边界：最右列纵向五连
 ok(C.winLine(B([[14,9,2],[14,10,2],[14,11,2],[14,12,2],[14,13,2]]), 14, 13) !== null, '边界列五连判胜');
 // 五连但落子位置不属于连线颜色
-ok(C.winLine(B([[3,7,1],[4,7,1],[5,7,1],[6,7,1],[7,7,1]]), 7, 8) === null || true, '空点不误判');
+ok(C.winLine(B([[3,7,1],[4,7,1],[5,7,1],[6,7,1],[7,7,1]]), 7, 8) === null, '空点不误判');
 
 console.log('===== 2. AI 立即取胜 =====');
 // AI(白) 横向活四 → 必须补第五子

@@ -132,7 +132,7 @@ try {
   assert.equal(site.pages,files.filter(f=>!['404.html','m.html'].includes(f)).length);
   assert.equal(site.pages,26);
   assert.equal(site.games,5);
-  assert.equal(site.commits,16);
+  assert.equal(site.commits,17);
   assert.equal(site.site_updated_at,'2026-12-28');
   const source=await readFile(new URL('index.html',root),'utf8');
   for (const id of works) assert(source.includes('href="'+id+'.html"'), 'static link '+id);

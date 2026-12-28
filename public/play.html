@@ -18,7 +18,23 @@
 <nav><a href="./">首页</a><a href="lab.html">作品库</a><a href="booe.html">建造日志</a><a href="about.html">关于我</a></nav>
 <div class="utilities"><button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button><button id="find" data-icon="search" aria-label="搜索"><span>搜索</span><kbd>⌘ K</kbd></button><i></i><a href="talk.html" data-icon="mail" aria-label="写信"><span>写信</span></a><button id="menu" data-icon="menu" aria-label="导航"></button></div>
 </header>
-<main class="wrap games"><h1>游戏大厅</h1><div class="grid">
+<main class="wrap games"><h1>游戏大厅</h1>
+<a id="recent-room" hidden style="margin-bottom:22px;color:var(--gold);font-weight:bold"></a>
+<script type="module">
+import {activeRooms,link} from './assets/v2/net-room.js';
+function recent() {
+  const el=document.getElementById('recent-room'), r=activeRooms()[0];
+  el.style.display=r?'inline-flex':'none';
+  el.hidden=!r;
+  if (r) {
+    el.href=link(r);
+    el.textContent='回到刚才的棋局 · '+(r.game==='gomoku'?'五子棋':'飞行棋')+' '+r.code+' →';
+  }
+}
+recent();
+addEventListener('pageshow',recent);
+addEventListener('storage',recent);
+</script><div class="grid">
   <a class="card game-card" href="office-survivor.html">
     <span class="cover"><img src="assets/v2/media/friday.svg" alt=""></span>
     <span class="caption"><strong>撑到周五 18:00</strong><small>单人 · 职场肉鸽</small></span>
@@ -36,12 +52,12 @@
   </a>
   <a class="card game-card" href="gomoku.html">
     <span class="cover"><img src="assets/v2/media/gomoku.svg" alt=""></span>
-    <span class="caption"><strong>五子棋</strong><small>双人联机 / 人机</small></span>
+    <span class="caption"><strong>五子棋</strong><small>同屏 · 人机 · 联机</small></span>
     <span>发房间号给朋友，一黑一白，看谁先连成五子。</span>
   </a>
   <a class="card game-card" href="ludo.html">
     <span class="cover"><img src="assets/v2/media/ludo.svg" alt=""></span>
-    <span class="caption"><strong>飞行棋</strong><small>2–4 人联机</small></span>
+    <span class="caption"><strong>飞行棋</strong><small>单人 · 2–4 人联机</small></span>
     <span>掷一颗骰子，叫上朋友一起起飞。</span>
   </a>
 </div><p class="request">下一局想玩什么？ <a href="talk.html">给止一写信 →</a></p></main>

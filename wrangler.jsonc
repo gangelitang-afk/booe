@@ -22,7 +22,8 @@
       {
         "name": "GOMOKU_ROOM",
         "class_name": "GomokuRoom"
-      }
+      },
+      {"name": "GAME_ROOM", "class_name": "GameRoom"}
     ]
   },
   "migrations": [
@@ -33,7 +34,12 @@
     {
       "tag": "v2",
       "new_sqlite_classes": ["GomokuRoom"]
-    }
+    },
+    {"tag": "v3", "new_sqlite_classes": ["GameRoom"]}
+  ],
+  "ratelimits": [
+    {"name":"ROOM_CREATE","namespace_id":"3101","simple":{"limit":6,"period":60}},
+    {"name":"ROOM_JOIN","namespace_id":"3102","simple":{"limit":30,"period":60}}
   ],
   "compatibility_date": "2026-08-01"
 }

@@ -7,7 +7,7 @@ const works=[
 ['agent-memory','Agent Memory 体系与原理',2,'Maki · 上下合集','从认知科学到工程实践，AI 如何拥有记忆？','memory.svg','上篇从记忆的定义和分类出发，下篇进入工程实现。读图时可以带着一个问题：哪些信息需要留到下一次对话？','job-radar','收录 · 原作 Maki（@pinkman1893）'],
 ['job-radar','job-radar',3,'开源 · Agent Skill','从一份简历出发，让 AI 持续追踪适合你的岗位。','radar.svg','拆解履历，把求职意愿和胜率摆进四象限，再按目标公司逐一检查官网职位变化。支持 Agent Skill 和零依赖 Python CLI。','procurement'],
 ['india','印度社会观察',2,'社会田野 · 24 页','从普通人的讨论出发，理解生活、经济与年轻一代。','india.webp','一份从讨论中整理出的社会切片。读到关于青年人、就业与国家抱负的判断时，也请一起看文末的来源与样本边界。','antigravity'],
-['gomoku','五子棋',4,'双人 · 在线联机','发房间号给朋友，一黑一白，看谁先连成五子。','gomoku.svg','两个人，轮流落子。约朋友开一局，把房间号发给对方。','ludo'],
+['gomoku','五子棋',4,'同屏 · 人机 · 联机','发房间号给朋友，一黑一白，看谁先连成五子。','gomoku.svg','两个人，轮流落子。约朋友开一局，把房间号发给对方。','ludo'],
 ['yunque','云阙',1,'WebGL 2 · 4K','拖动群山，轻点云海，留下一幅自己的金色山水。','yunque-gallery.webp','轻点楼阁，逐层点亮灯火，惊起白鹭。停在曦光、绛霞或月白之间，给画卷落印，导出 4K 壁纸。','pond'],
 ['ai-death-stranding','或许正身处死亡搁浅',2,'sallyn · AI 使用史','从 2025 到 2026，一个人和 AI 相处的经历。','history.svg','从亲身体验回看一年里的工具变迁。原帖、追更和社区讨论一起保留，方便对照时间与语境。','agent-memory','收录 · 原作 sallyn（LINUX DO）'],
 ['antigravity','Google Antigravity 30 天观察',2,'产品观察','从海外社区和小红书的讨论里看产品变化。','antigravity.webp','产品的承诺与日常体验之间有多远？从模型、配额到实际使用边界，回看这三十天。','hermes'],
@@ -17,7 +17,7 @@ const works=[
 ['reddit','Reddit 每日情报',3,'情报档案','按时间浏览收录的社区情报摘要。','reddit.svg','按归档日期回溯讨论焦点。这里保留的是快照，未连接实时信息流。','antigravity'],
 ['twenty-four','24 点',4,'益智 · 算术','四张牌，用加减乘除凑出 24。','twenty.svg','先从整除模式开始，逐次选牌合并。想让解法多一点，可以试试允许分数的进阶模式。','reflex'],
 ['reflex','眼明手快',4,'反应挑战','趁手比脑子更快，来一局反应力挑战。','reflex.svg','短局游戏，适合在朋友之间轮流挑战。','twenty-four'],
-['ludo','飞行棋',4,'好友联机','掷一颗骰子，叫上朋友一起起飞。','ludo.svg','开好房间，把房间号发到群里，等好友入座。','gomoku'],
+['ludo','飞行棋',4,'单人 · 2–4 人联机','掷一颗骰子，叫上朋友一起起飞。','ludo.svg','开好房间，把房间号发到群里，等好友入座。','gomoku'],
 ['courtyard','剪纸庭院',1,'旧版首页 · 2026','走进曾经的首页，看看一张书桌怎样长成一座庭院。','court.webp','这座纸雕庭院曾经是数字基地的门厅。沿着旧路牌再走一次，听听庭院里的毛毡钢琴。','ink-field']
 ].map(([id,title,type,meta,sub,image,note,related,credit])=>({id,title,type,meta,sub,image:'assets/v2/media/'+image,note,related,credit,category:categories[type],link:id+'.html'}))
 const work=id=>works.find(x=>x.id===id)

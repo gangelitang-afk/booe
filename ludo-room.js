@@ -57,6 +57,7 @@ export class LudoRoom {
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('not found', { status: 404 });
     }
+    if (!this.players.length) return new Response("UPGRADE_REQUIRED", { status: 410 });
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     server.accept();
@@ -117,7 +118,7 @@ export class LudoRoom {
 
     switch (msg.type) {
       case 'join': {
-        if (this.phase === 'playing') {
+        if (this.phase !== 'waiting') {
           this.send(ws, { type: 'error', msg: '游戏已开始，不能加入' });
           return;
         }
@@ -143,6 +144,7 @@ export class LudoRoom {
       }
 
       case 'start': {
+        if (this.phase !== 'waiting') break;
         const me = this.getPlayer(ws);
         if (!me) break;
         if (this.players[0].id !== me.id) {
@@ -153,6 +155,9 @@ export class LudoRoom {
           this.send(ws, { type: 'error', msg: '至少需要 2 人' });
           break;
         }
+        this.clearAuto();
+        this.movable = [];
+        this.fx = null;
         this.phase = 'playing';
         this.current = 0;
         this.dice = null;
@@ -191,7 +196,7 @@ export class LudoRoom {
           this.send(ws, { type: 'error', msg: '现在不能移动' });
           break;
         }
-        const plane = Number(msg.plane);
+        const plane = msg.plane;
         if (!this.movable.includes(plane)) {
           this.send(ws, { type: 'error', msg: '这架飞机不能移动' });
           break;
@@ -201,10 +206,14 @@ export class LudoRoom {
       }
 
       case 'restart': {
+        if (this.phase !== 'ended' || this.players.length < 2) break;
         const me = this.getPlayer(ws);
         if (!me) break;
         if (this.players[0].id !== me.id) break;
         this.players.forEach(p => { p.planes = [0, 0, 0, 0]; });
+        this.clearAuto();
+        this.movable = [];
+        this.fx = null;
         this.phase = 'playing';
         this.current = 0;
         this.dice = null;
@@ -255,7 +264,7 @@ export class LudoRoom {
         this.fx = { kind: 'roll', dice, six: true, penalty: true, seq: ++this.fxSeq };
         this.pushLog('连续三次 6！作废罚停');
         this.emitState();
-        setTimeout(() => { this.nextTurn(); }, 1500);
+        this._autoTimer = setTimeout(() => { this.nextTurn(); }, 1500);
         return;
       }
     } else {
@@ -270,7 +279,7 @@ export class LudoRoom {
       this.turnStage = 'wait';
       this.pushLog('没有可移动的飞机');
       this.emitState();
-      setTimeout(() => { this.nextTurn(); }, 1300);
+      this._autoTimer = setTimeout(() => { this.nextTurn(); }, 1300);
       return;
     }
     this.emitState();
@@ -308,6 +317,9 @@ export class LudoRoom {
   }
 
   doMove(planeIdx) {
+    if (this.phase !== "playing" || this.turnStage !== "choose" || !this.movable.includes(planeIdx)) return;
+    this.turnStage = "wait";
+    this.movable = [];
     this.clearAuto();
     const cur = this.players[this.current];
     const dice = this.dice;
@@ -402,12 +414,13 @@ export class LudoRoom {
     }
 
     this.emitState();
-    setTimeout(() => { this.nextTurn(); }, 900);
+    this._autoTimer = setTimeout(() => { this.nextTurn(); }, 900);
   }
 
   nextTurn() {
-    if (this.phase !== 'playing') return;
+    if (this.phase !== 'playing' || this.turnStage !== 'wait') return;
     this.clearAuto();
+    this.sixStreak = 0;
     this.fx = null;
     this.dice = null;
     this.turnStage = 'roll';

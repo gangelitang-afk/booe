@@ -70,6 +70,7 @@ export class GomokuRoom {
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('not found', { status: 404 });
     }
+    if (!this.players.length) return new Response("UPGRADE_REQUIRED", { status: 410 });
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     server.accept();
@@ -214,7 +215,7 @@ export class GomokuRoom {
           this.send(ws, { type: 'error', msg: '还没轮到你' });
           break;
         }
-        const x = Number(msg.x), y = Number(msg.y);
+        const { x, y } = msg;
         if (!Number.isInteger(x) || !Number.isInteger(y) || !inBoard(x, y)) {
           this.send(ws, { type: 'error', msg: '坐标不合法' });
           break;
@@ -247,12 +248,17 @@ export class GomokuRoom {
       }
 
       case 'restart': {
+        if (this.phase !== 'ended' || this.players.length !== 2) break;
         const me = this.getPlayer(ws);
         if (!me) {
           this.send(ws, { type: 'error', msg: '观战不能重开' });
           break;
         }
-        // 重开并交换黑白，输的先行
+        // 两人都同意后换色
+        this.votes ??= new Set();
+        this.votes.add(me.id);
+        if (this.votes.size < 2) break;
+        this.votes.clear();
         this.players = this.players.map(p => ({
           ...p, color: p.color === 'black' ? 'white' : 'black'
         }));
