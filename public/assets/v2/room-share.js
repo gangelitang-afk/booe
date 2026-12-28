@@ -2,7 +2,7 @@ import {link} from './net-room.js';
 
 // QR Model 2, version 5-L, byte mode. One RS block, 108 data and 26 check
 // symbols. A fixed version keeps the module pitch integral on the poster.
-function qr(text) {
+export function qr(text) {
   const src=new TextEncoder().encode(text);
   if (src.length>106) throw Error('URL_TOO_LONG');
   const bits=[];
@@ -70,13 +70,13 @@ function qr(text) {
 
 function invite(net) {
   const {game,code,names,expiresAt,s,humans}=net.view;
-  const title=game==='gomoku'?'五子棋':'飞行棋';
+  const title=game==='gomoku'?'五子棋':game==='lantern'?'七盏灯':'飞行棋';
   const side=names[net.seat]||'观战席';
   const url=location.origin+link(net);
   const waiting=s.phase==='waiting';
   const minutes=Math.max(0,Math.ceil((expiresAt-net.now())/60000));
   const hint=waiting?'还可等 '+minutes+' 分钟':'对局已开始';
-  const action=waiting && humans<(game==='gomoku'?2:4) ? (game==='gomoku'?'坐下执白':'入座起飞') : '加入观战';
+  const action=waiting && humans<(game==='ludo'?4:2) ? (game==='gomoku'?'坐下执白':game==='lantern'?'入座点灯':'入座起飞') : '加入观战';
   return {title,side,code,hint,url,action,text:`来一局${title}！我在${side}，房号 ${code}，${hint}。\n点开链接，选「${action}」\n${url}`};
 }
 export async function copyInvite(net,box) {

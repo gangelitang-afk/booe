@@ -1,0 +1,56 @@
+main{display:flex;flex-direction:column;max-width:610px;gap:16px;margin:clamp(16px,4vh,48px) auto;padding:0 6px}
+h1 small{letter-spacing:.2em}
+nav{width:100%}
+button{min-width:44px}
+#game-rules,#rules{line-height:1.8}
+#mode-switch{display:grid;grid-template-columns:1fr 1fr;border:0;padding:0;margin:0;gap:10px}
+.mode-option{cursor:pointer;background:var(--wash);border:1px solid var(--rule);border-radius:14px;padding:12px;text-align:center}
+.mode-option:has(:checked){border-color:var(--gold);background:var(--paper);color:var(--gold);box-shadow:var(--lift)}
+.mode-option:focus-within{outline:2px solid var(--gold)}
+.mode-option small{display:block;font-size:12px}
+.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+#timer,#selection-prompt,#results{text-align:center;color:var(--gold);font-weight:bold}
+#table,#finish{display:grid;gap:14px}
+#numbers,.actions,#share{display:flex;gap:10px}
+#numbers button,.actions button,#begin{flex:1;min-width:0;padding:5px}
+#numbers button{height:clamp(112px,18vh,154px);font:600 clamp(24px,7vw,44px) Georgia;position:relative;background:var(--paper);box-shadow:var(--shadow);overflow-wrap:anywhere}
+#numbers button:before,#numbers button:after{position:absolute;content:"♦";font-size:18px;top:4px;left:9px;color:var(--gold)}
+#numbers button:after{inset:auto 9px 4px auto}
+#numbers [aria-pressed=true]{color:var(--on);background:var(--gold);transform:translateY(-5px)}
+#numbers [aria-pressed=true]:before{content:attr(data-order);color:inherit}
+#operators{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#operators button{flex-wrap:wrap;padding:10px 4px}
+#operators strong{color:var(--gold)}
+.feedback{display:flex;justify-content:center;align-items:center;gap:12px}
+.seal{border:2px solid;color:var(--gold);transform:rotate(-9deg);padding:5px;font:bold 20px var(--serif)}
+#moves{margin:0 auto}
+#begin{width:100%}
+#comparison{display:grid;gap:10px;white-space:pre-line}
+.paired{grid-template-columns:1fr 1fr}
+#comparison h3{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:10px}
+#share{flex-wrap:wrap;justify-content:center}
+#share img{max-height:55vh;max-width:100%}
+#arena{height:clamp(260px,46dvh,480px);display:flex;flex-direction:column;gap:4px;user-select:none;-webkit-user-select:none}
+#arena.split{height:clamp(300px,calc(100dvh - 328px),670px)}
+#arena button{isolation:isolate;position:relative;overflow:hidden;flex:1;flex-direction:column;gap:8px;touch-action:none;border:0;border-radius:26px;background:var(--paper);box-shadow:var(--shadow);transition:none}
+#arena button:before{content:"";inset:0;position:absolute;z-index:-1;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 29px,var(--rule) 30px,transparent 31px 46px);opacity:.6}
+#arena button:active{transform:none}
+#arena strong{font:bold clamp(34px,10vw,58px) var(--serif);letter-spacing:.04em}
+#arena b{letter-spacing:.17em}
+#arena.split button{background:#143747;color:#e1faff;border-radius:9px 9px 24px 24px}
+#arena.split #north{transform:rotate(180deg);background:#573434;color:#ffedd1}
+#arena[data-phase=waiting] button{background:#192b36;color:white}
+#arena[data-phase=ready] :is(#north,#south){background:#d42a21;color:#fff}
+#results{white-space:pre-line}
+#results:empty{display:none}
+@media(max-width:500px){
+  header{height:56px}
+  main{gap:12px}
+  .actions button,nav button{font-size:13px}
+  #numbers{gap:7px}
+  #numbers button{font-size:31px}
+  #arena.split strong{font-size:30px}
+  .mode-option{padding-inline:3px}
+  #share button{font-size:13px}
+}
+@media(max-width:360px){.back{min-width:44px;gap:0;font-size:0}.back:before{content:"‹ 大厅";font-size:12px}}

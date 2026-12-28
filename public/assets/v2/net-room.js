@@ -11,7 +11,7 @@ export function activeRooms() {
   try {
     const all=JSON.parse(localStorage.getItem(key)||'[]');
     const rows=all.filter(r=>r.expiresAt>Date.now() && r.at>Date.now()-86400000 &&
-      ['gomoku','ludo'].includes(r.game) && validCode(r.code) &&
+      ['gomoku','ludo','lantern'].includes(r.game) && validCode(r.code) &&
       /^[a-f0-9]{32}$/.test(r.epoch) && /^[a-f0-9]{24}$/.test(r.slot));
     if (all.length!==rows.length) save(rows);
     return rows;
@@ -92,7 +92,8 @@ export class NetRoom {
   }
   accept(data) {
     const v=data.snapshot;
-    if (v && v.epoch===this.epoch && (!this.view || v.seq>=this.view.seq)) {
+    if (v && v.epoch===this.epoch && (!this.view || v.seq>this.view.seq || (v.seq===this.view.seq &&
+        (v.s.privateRev??0)>=(this.view.s.privateRev??0)))) {
       this.view=v;
       this.offset=v.serverNow-Date.now();
       this.remember();
@@ -208,7 +209,7 @@ export class NetRoom {
     const gen=this.generation, p=this.pending;
     try {
       const data=await request(this.path+'state?e='+this.epoch+
-        (p?'&pendingId='+p.clientMsgId:'&since='+this.view.seq),null,this.headers);
+        (p?'&pendingId='+p.clientMsgId:'&since='+this.view.seq+'&privateRev='+(this.view.s.privateRev??0)),null,this.headers);
       if (gen!==this.generation) return;
       this.locked=false;
       if (!this.ws) this.transport='网页同步';

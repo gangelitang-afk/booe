@@ -9,7 +9,7 @@ const root = new URL('../public/', import.meta.url);
 const files = (await readdir(root)).filter(f => f.endsWith('.html'));
 const readers = ['india','axioms','agent-memory','ai-death-stranding','antigravity','job-radar'];
 const hubs = ['index','lab','play','talk','gate','about','booe','404'];
-const games = ['office-survivor','twenty-four','reflex','gomoku','ludo'];
+const games = ['lantern','office-survivor','twenty-four','reflex','gomoku','ludo'];
 const works = ['yunque','pond','ink-field','courtyard',...readers,'hermes','reddit','zishen','procurement',...games];
 const variants = ['index.html?skin=warm','index.html?skin=night','index.html?mode=paper',
   'index.html?mode=editorial','courtyard.html?mode=editorial'];
@@ -62,12 +62,12 @@ async function checkLibrary(page, site) {
   const paths = await page.locator('.projects a').evaluateAll(els=>els.map(e=>e.getAttribute('href')));
   assert.deepEqual(paths.sort(), works.map(id=>id+'.html').sort());
   assert.equal(paths.length,site.experiments+site.games);
-  for (const [filter,count] of [[1,4],[2,5],[3,5],[4,5],[0,19]]) {
+  for (const [filter,count] of [[1,4],[2,5],[3,5],[4,6],[0,20]]) {
     await page.click('[data-filter="'+filter+'"]');
     assert.equal(await page.locator('.projects a').count(),count);
   }
   await page.click('#list');
-  assert.equal(await page.locator('.rows .card').count(),19);
+  assert.equal(await page.locator('.rows .card').count(),20);
   await page.click('#grid');
   await page.locator('#cards img').evaluateAll(els=>Promise.all(els.map(e=>{e.loading='eager';return e.decode()})));
 }
@@ -130,9 +130,9 @@ try {
   browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
   const {site}=await (await fetch(base+'/stats.json')).json();
   assert.equal(site.pages,files.filter(f=>!['404.html','m.html'].includes(f)).length);
-  assert.equal(site.pages,26);
-  assert.equal(site.games,5);
-  assert.equal(site.commits,17);
+  assert.equal(site.pages,27);
+  assert.equal(site.games,6);
+  assert.equal(site.commits,18);
   assert.equal(site.site_updated_at,'2026-12-28');
   const source=await readFile(new URL('index.html',root),'utf8');
   for (const id of works) assert(source.includes('href="'+id+'.html"'), 'static link '+id);
@@ -143,7 +143,7 @@ try {
     // No live services or remote fonts during the regression run.
     await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.fulfill({status:204}));
     const anchors=new Map(),fragments=new Set();
-    const cases=full?[...files,...variants]:[...hubs,...readers].map(s=>s+'.html');
+    const cases=full?[...files,...variants]:[...hubs,...readers,...games].map(s=>s+'.html');
     for (const file of cases) {
       const page=await ctx.newPage();
       page.setDefaultTimeout(10000);
@@ -178,6 +178,17 @@ try {
         }
         if(['index.html','play.html','lab.html','booe.html'].includes(file))
           assert(result.links.includes('/pond.html'),'missing pond link');
+        if (file==='lantern.html') {
+          assert.equal(await page.locator('#hand button').count(),7);
+          assert.equal(await page.locator('#lamps span').count(),7);
+          assert(await page.locator('#seal').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+          assert(await page.locator('button:visible,header a').evaluateAll(nodes=>
+            nodes.every(n=>n.offsetWidth>=44 && n.offsetHeight>=44)));
+          await page.click('#hand button:first-child');
+          await page.click('#seal');
+          await page.waitForFunction(()=>document.querySelector('#round').textContent==='第 2 盏');
+        }
         await geometry(page,file,width);
         if(await page.locator('#theme').count())await checkHeader(page);
         if(!full)continue;

@@ -1,10 +1,25 @@
 // web/main.js — Thin web shell connecting Canvas, input, HUD, native <dialog> upgrades & ?debug=1 drawer
 
+import { monday, validWeek, WeeklyClock } from '../core/weekly.js';
+import { share } from '../../games/duel.js';
 import { LANE_META } from '../core/config.js';
 import { PERK_CATEGORIES, RARITY_META, getPerkById } from '../core/perks.js';
 import { OfficeSurvivorEngine } from '../core/engine.js';
 import { OfficeRenderer } from '../core/renderer.js';
 import { OfficeAudio } from './audio.js';
+
+const params = new URLSearchParams(location.search);
+const weekly = document.getElementById('weekly');
+const requested = params.get('week');
+let week = validWeek(requested) ? requested : monday();
+weekly.checked = validWeek(requested);
+document.getElementById('week-date').textContent = week;
+let clock = null;
+let autoUsed = false;
+function input(fn) {
+  if (!clock) fn();
+  else if (engine.state === 'playing') clock.inputs.push(fn);
+}
 
 const BEST_KEY = 'office_survivor_best_v1';
 
@@ -99,8 +114,11 @@ function resizeCanvas() {
   canvas.height = Math.round(h * dpr);
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  engine.resize(w, h);
+  if (clock) ctx.setTransform(canvas.width / 390, 0, 0, canvas.height / 540, 0, 0);
+  else {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    engine.resize(w, h);
+  }
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -115,7 +133,7 @@ function syncLaneHeaders() {
 laneHeaders.forEach((btn, idx) => {
   btn.addEventListener('click', () => {
     audio.unlock();
-    engine.setLane(idx);
+    input(() => engine.setLane(idx));
     syncLaneHeaders();
   });
 });
@@ -129,7 +147,7 @@ canvas.addEventListener('pointerdown', (e) => {
   swipeMoved = false;
   const rect = canvas.getBoundingClientRect();
   const lane = Math.floor(((e.clientX - rect.left) / rect.width) * 3);
-  engine.setLane(lane);
+  input(() => engine.setLane(lane));
   syncLaneHeaders();
 });
 
@@ -140,7 +158,7 @@ canvas.addEventListener('pointermove', (e) => {
     swipeMoved = true;
     const rect = canvas.getBoundingClientRect();
     const lane = Math.floor(((e.clientX - rect.left) / rect.width) * 3);
-    engine.setLane(lane);
+    input(() => engine.setLane(lane));
     syncLaneHeaders();
   }
 });
@@ -155,25 +173,25 @@ window.addEventListener('keydown', (e) => {
   if (upgradeDialog.open || resultDialog.open) return;
   const k = e.key.toLowerCase();
   if (k === 'a' || k === 'arrowleft') {
-    if (k === 'a') engine.setLane(0);
-    else engine.shiftLane(-1);
+    if (k === 'a') input(() => engine.setLane(0));
+    else input(() => engine.shiftLane(-1));
     syncLaneHeaders();
   } else if (k === 's') {
-    engine.setLane(1);
+    input(() => engine.setLane(1));
     syncLaneHeaders();
   } else if (k === 'd' || k === 'arrowright') {
-    if (k === 'd') engine.setLane(2);
-    else engine.shiftLane(1);
+    if (k === 'd') input(() => engine.setLane(2));
+    else input(() => engine.shiftLane(1));
     syncLaneHeaders();
   } else if (k === '1' || k === 'j') {
     audio.unlock();
-    engine.triggerSkill('toilet');
+    input(() => engine.triggerSkill('toilet'));
   } else if (k === '2' || k === 'k') {
     audio.unlock();
-    engine.triggerSkill('coffee');
+    input(() => engine.triggerSkill('coffee'));
   } else if (k === '3' || k === 'l') {
     audio.unlock();
-    engine.triggerSkill('blame');
+    input(() => engine.triggerSkill('blame'));
   } else if (k === ' ') {
     e.preventDefault();
     engine.togglePause();
@@ -248,7 +266,7 @@ function updateSkillMasteryUI() {
 Object.entries(skillBtns).forEach(([key, ui]) => {
   ui.btn.addEventListener('click', () => {
     audio.unlock();
-    engine.triggerSkill(key);
+    input(() => engine.triggerSkill(key));
   });
 });
 
@@ -258,7 +276,18 @@ function startGame() {
   audio.stopToiletMusic();
   startOverlay.classList.add('hidden');
   if (resultDialog.open) resultDialog.close();
-  engine.start();
+  if (weekly.checked) {
+    if (!clock && !validWeek(requested)) week = monday();
+    clock = new WeeklyClock();
+    weekly.disabled = true;
+    resizeCanvas();
+    lastTime = performance.now();
+  }
+  engine.start(clock ? week : null);
+  if (clock) {
+    autoUsed = btnAuto.getAttribute('aria-pressed') === 'true';
+    engine.setAutoSkill(autoUsed);
+  }
   syncLaneHeaders();
   renderOwnedPerks();
   btnPause.textContent = '暂停';
@@ -268,9 +297,13 @@ btnStart.addEventListener('click', startGame);
 btnRestart.addEventListener('click', startGame);
 
 btnAuto.addEventListener('click', () => {
+  if (clock && engine.state !== 'playing') return;
   audio.unlock();
-  const next = !engine.autoSkill;
-  engine.setAutoSkill(next);
+  const next = clock ? btnAuto.getAttribute('aria-pressed') !== 'true' : !engine.autoSkill;
+  input(() => {
+    engine.setAutoSkill(next);
+    if (clock && next) autoUsed = true;
+  });
   btnAuto.setAttribute('aria-pressed', String(next));
   autoDot.className = 'dot ' + (next ? 'on' : '');
 });
@@ -400,6 +433,18 @@ function openResultModal(summary) {
     ? summary.perks.map(p => `<span class="owned-chip chip-${p.rarity}">${p.icon} ${p.name}<b>Lv.${p.level}</b></span>`).join('')
     : '<span class="perk-empty">本局尚未选择强化</span>';
 
+  if (clock) {
+    const build = summary.perks.slice().sort((a,b) => b.level-a.level).slice(0,3)
+      .map(p => p.name+' ×'+p.level).join('、') || '尚未强化';
+    share(document.getElementById('weekly-share'), '撑到周五 · 本周工单',
+      (summary.victory ? '准点下班' : '未通关')+' · '+summary.dayLabel+' '+summary.clock,
+      location.origin+'/office-survivor?week='+week+'&v=1', [
+        week+' · 第 1 版 · 自动技能'+(autoUsed ? '曾开启' : '关闭'),
+        summary.rankName+' Lv.'+summary.level+' · 击破 '+summary.kills+' 件',
+        '核心构筑　'+build,
+        '同周基础工单，看看你能撑到几点？'
+      ]);
+  }
   if (!resultDialog.open) resultDialog.showModal();
 }
 
@@ -408,11 +453,18 @@ resultDialog.addEventListener('close', () => {
 });
 
 // --- ?debug=1 Producer Tuning Drawer ---
-const params = new URLSearchParams(window.location.search);
-if (params.get('debug') === '1') {
-  btnDebugToggle.classList.remove('hidden');
-  debugDrawer.classList.remove('hidden');
+function lockTuning() {
+  const locked = weekly.checked || !!clock;
+  btnDebugToggle.classList.toggle('hidden', locked || params.get('debug') !== '1');
+  debugDrawer.classList.toggle('hidden', locked || params.get('debug') !== '1');
+  debugDrawer.inert = locked;
+  for (const el of debugDrawer.querySelectorAll('button,input')) el.disabled = locked;
 }
+weekly.addEventListener('change', lockTuning);
+lockTuning();
+for (const type of ['click','input']) debugDrawer.addEventListener(type, e => {
+  if (weekly.checked || clock) e.stopImmediatePropagation();
+}, true);
 btnDebugToggle.addEventListener('click', () => {
   debugDrawer.classList.toggle('hidden');
 });
@@ -501,12 +553,27 @@ function syncHud() {
   }
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (clock && document.hidden && engine.state === 'playing') {
+    engine.togglePause();
+    clock.inputs.length = 0;
+    btnPause.textContent = '继续';
+  }
+});
 let lastTime = performance.now();
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  const dt = (now - lastTime) / 1000;
   lastTime = now;
 
-  engine.update(dt);
+  if (clock) {
+    clock.advance(dt, engine);
+    syncLaneHeaders();
+    if (engine.state === 'paused') {
+      btnPause.textContent = '继续';
+      btnAuto.setAttribute('aria-pressed', String(engine.autoSkill));
+      autoDot.className = 'dot ' + (engine.autoSkill ? 'on' : '');
+    }
+  } else engine.update(Math.min(0.05, dt));
   renderer.draw(ctx, engine);
   syncHud();
   requestAnimationFrame(loop);
