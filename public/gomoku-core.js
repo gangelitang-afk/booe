@@ -1,9 +1,9 @@
 // ============================================================
 // 五子棋核心逻辑（纯函数，无 DOM 依赖）
-// 浏览器：window.GomokuCore；Node：require('./gomoku-core')
+// 浏览器与 Worker 共用 ESM
 // 棋盘 board[y][x]，0=空 1=黑 2=白
 // ============================================================
-(function (global) {
+const GomokuCore = (function () {
   'use strict';
 
   var SIZE = 15, EMPTY = 0, BLACK = 1, WHITE = 2;
@@ -15,10 +15,11 @@
     return b;
   }
 
-  function inBoard(x, y) { return x >= 0 && x < SIZE && y >= 0 && y < SIZE; }
+  function inBoard(x, y) { return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < SIZE && y >= 0 && y < SIZE; }
 
   // 落子 (x,y) 后检查胜利，返回连线坐标数组（>=5 子）或 null
   function winLine(board, x, y) {
+    if (!inBoard(x, y)) return null;
     var color = board[y][x];
     if (!color) return null;
     for (var d = 0; d < DIRS.length; d++) {
@@ -142,6 +143,6 @@
     aiMove: aiMove, pointScore: pointScore, candidates: candidates
   };
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = GomokuCore;
-  else global.GomokuCore = GomokuCore;
-})(typeof window !== 'undefined' ? window : this);
+  return { ...GomokuCore, inBoard };
+})();
+export default GomokuCore;

@@ -1,14 +1,16 @@
 // ============================================================
 // booe.xyz 全站入口 —— Workers Builds 高级模式
 // - /api/guestbook : 私密来信 API（D1 落盘 + 飞书异步即时推送）
-// - /api/ludo/create : 创建飞行棋房间
-// - /ws/ludo/:room  : 飞行棋 WebSocket 实时通信
+// - /api/v3 与 /ws/v3 新棋局，四位旧房仅供排空
 // - 其他所有请求   : 交给静态资产（env.ASSETS）
 // ============================================================
 
-import { LudoRoom, COLORS } from './ludo-room.js';
+import { LudoRoom } from './ludo-room.js';
 import { GomokuRoom } from './gomoku-room.js';
 export { LudoRoom, GomokuRoom };
+
+import { routeRoom } from './rooms/access.js';
+export { GameRoom } from './rooms/game-room.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -19,77 +21,20 @@ export default {
       return handleGuestbook(request, env, ctx);
     }
 
-    // ---- 创建飞行棋房间 ----
-    if (url.pathname === '/api/ludo/create' && request.method === 'POST') {
-      return handleLudoCreate(request, env);
+    if (/^\/(api|ws)\/v3\//.test(url.pathname)) return routeRoom(request, env);
+    if (/^\/api\/(gomoku|ludo)\/create$/.test(url.pathname)) {
+      return Response.json({error:'UPGRADE_REQUIRED'}, {status:410});
     }
-
-    // ---- 飞行棋房间 WebSocket ----
-    if (url.pathname.startsWith('/ws/ludo/')) {
-      const roomId = url.pathname.split('/')[3];
-      if (roomId && /^\d{4}$/.test(roomId)) {
-        const id = env.LUDO_ROOM.idFromName(roomId);
-        const stub = env.LUDO_ROOM.get(id);
-        return stub.fetch(request);
-      }
-      return Response.json({ ok: false, error: '房间号格式不对' }, { status: 400 });
-    }
-
-    // ---- 创建五子棋房间 ----
-    if (url.pathname === '/api/gomoku/create' && request.method === 'POST') {
-      return handleGomokuCreate(request, env);
-    }
-
-    // ---- 五子棋房间 WebSocket ----
-    if (url.pathname.startsWith('/ws/gomoku/')) {
-      const roomId = url.pathname.split('/')[3];
-      if (roomId && /^\d{4}$/.test(roomId)) {
-        const id = env.GOMOKU_ROOM.idFromName(roomId);
-        const stub = env.GOMOKU_ROOM.get(id);
-        return stub.fetch(request);
-      }
-      return Response.json({ ok: false, error: '房间号格式不对' }, { status: 400 });
+    const old = url.pathname.match(/^\/ws\/(gomoku|ludo)\/(\d{4})$/);
+    if (old) {
+      const ns = old[1] === 'ludo' ? env.LUDO_ROOM : env.GOMOKU_ROOM;
+      return ns.get(ns.idFromName(old[2])).fetch(request);
     }
 
     // ---- 其余请求：静态资产 ----
     return env.ASSETS.fetch(request);
   }
 };
-
-// ================= 飞行棋房间创建 =================
-async function handleLudoCreate(request, env) {
-  // 生成不重复的 4 位房间号
-  let roomId;
-  for (let i = 0; i < 20; i++) {
-    roomId = String(Math.floor(1000 + Math.random() * 9000));
-    const id = env.LUDO_ROOM.idFromName(roomId);
-    const stub = env.LUDO_ROOM.get(id);
-    try {
-      const res = await stub.fetch('https://room/status');
-      if (res.status === 404) break; // 房间不存在，可用
-    } catch (_) {
-      break;
-    }
-  }
-  return Response.json({ ok: true, roomId });
-}
-
-// ================= 五子棋房间创建 =================
-async function handleGomokuCreate(request, env) {
-  let roomId;
-  for (let i = 0; i < 20; i++) {
-    roomId = String(Math.floor(1000 + Math.random() * 9000));
-    const id = env.GOMOKU_ROOM.idFromName(roomId);
-    const stub = env.GOMOKU_ROOM.get(id);
-    try {
-      const res = await stub.fetch('https://room/status');
-      if (res.status === 404) break; // 房间不存在，可用
-    } catch (_) {
-      break;
-    }
-  }
-  return Response.json({ ok: true, roomId });
-}
 
 // ================= 私密来信（D1 + 飞书推送） =================
 const JSON_NO_STORE = { 'Cache-Control': 'no-store' };
