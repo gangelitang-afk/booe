@@ -39,7 +39,7 @@ async function candidate(derive,i) {
 
 export async function routeRoom(req,env) {
   const url=new URL(req.url), h=req.headers;
-  const path=url.pathname.match(/^\/(api|ws)\/v3\/(ludo|gomoku)\/(create|[A-Z2-9]{6})(?:\/(preview|join|resume|state|action))?$/);
+  const path=url.pathname.match(/^\/(api|ws)\/v3\/(ludo|gomoku|lantern)\/(create|[A-Z2-9]{6})(?:\/(preview|join|resume|state|action))?$/);
   const bad=(error,status=400)=>json({error},status,status===429?{'Retry-After':'60'}:{});
   if (!path) return bad('ROUTE',404);
   const [,kind,game,id,method]=path;
@@ -93,7 +93,7 @@ export async function routeRoom(req,env) {
       cookie:token && await digest(game+code+slot+token),auth:auth && await digest(auth),
       attempt:issue && await digest(seed),expected:body.fence,
       ticket:ticket && await digest(ticket),control:control && await digest(control),
-      since:url.searchParams.get('since'),pending:url.searchParams.get('pendingId'),
+      privateRev:url.searchParams.get('privateRev'),since:url.searchParams.get('since'),pending:url.searchParams.get('pendingId'),
       message:op==='action'?body:null};
     const result=await stub.fetch(new Request(internal,{method:'POST',body:JSON.stringify(data)}));
     const out=await result.json();

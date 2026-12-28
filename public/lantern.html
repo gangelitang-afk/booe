@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="warm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>七盏灯 · 止一</title>
+<link rel="icon" href="favicon.svg">
+<script src="assets/v2/skin.js"></script>
+<link rel="stylesheet" href="assets/v2/skin.css">
+<link rel="stylesheet" href="assets/v2/room.css">
+<link rel="stylesheet" href="assets/games/lantern.css">
+<script type="module" src="assets/games/lantern.js"></script>
+</head>
+<body data-game="lantern">
+<header class="wrap">
+  <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+  <a href="play.html" class="back">‹ 游戏大厅</a>
+  <button id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+</header>
+<main>
+  <div class="heading"><h1>七盏灯<small>原创</small></h1><button id="guide">玩法说明 <b>?</b></button></div>
+  <nav aria-label="选择模式"><button id="solo" aria-pressed="true">人机博弈</button><button id="online">约朋友联机</button></nav>
+  <section id="scene">
+    <div class="strip"><b id="rival"></b><span id="left"></span></div>
+    <div id="lamps" aria-label="七盏灯的分值与归属"></div>
+    <div class="landscape">
+      <svg class="hills" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 110l36 19 24-16 98 93 25-21 85 72 121-65 40-58 30 21 57-86 19 20 65-49v260H0Z" opacity=".08"/>
+        <path d="M0 156l60 58 53-31 77 57 60 15 88 21 132-82 42-6 88-80v192H0" opacity=".09"/>
+        <path d="M0 214q112 6 175 57l146 17q143-4 279-88v100H0Z" opacity=".1"/>
+        <path d="M0 5l85 33 55-2 46 29-51-24-47 3-48-9-40-13M56 30l48 40 25 6-30-1-59-40M125 39l20-16 47-13-45 16-13 13" opacity=".65"/>
+        <path fill="var(--gold)" d="M103 71q-1 24 26 24-6-15-26-24M137 38q23-12 37 0-21 8-37 0M153 24q-4-16-23-20 1 13 23 20"/>
+      </svg>
+      <b id="round"></b>
+      <svg class="light" viewBox="-100 -125 200 270" aria-hidden="true">
+        <defs>
+  <radialGradient id="paper" cy=".53" r=".58">
+    <stop stop-color="#fff9ce"/><stop offset=".39" stop-color="#ffe0a0"/><stop offset=".7" stop-color="#ff9d51"/><stop offset=".91" stop-color="#dd5026"/><stop offset="1" stop-color="#822915"/>
+  </radialGradient>
+  <linearGradient id="wood"><stop stop-color="#321612"/><stop offset=".4" stop-color="#95502f"/><stop offset="1" stop-color="#391914"/></linearGradient>
+  <g id="light">
+    <path stroke="#a5602d" stroke-width="2" fill="none" d="M0-370V-88l-22 21m22-21 22 21M0 73v29"/>
+    <path fill="#b73517" d="M-2 99Q-3 115-9 137l9-5 2 5 5-4-5-34"/>
+    <path stroke="#ffbd53" fill="none" d="M0 103l-4 28m5-26 2 27"/>
+    <circle cy="92" r="6" fill="#d4481e" stroke="#ffbe57" stroke-width="2"/>
+    <path fill="url(#paper)" stroke="#c05021" d="M-23-67C-86-62-86 62-23 67H23C86 62 86-62 23-67Z"/>
+    <g stroke="#933219" fill="none" opacity=".46">
+      <path d="M-21-67C-64-54-64 54-21 67M21-67C64-54 64 54 21 67M-13-67C-32-54-32 54-13 67M13-67C32-54 32 54 13 67" opacity=".36"/>
+      <path d="M-39.5 -59.2q39.5 -9.5 78.9 0"/>
+      <path d="M-49.0 -51.8q49.0 -8.3 98.0 0"/>
+      <path d="M-55.6 -44.4q55.6 -7.1 111.3 0"/>
+      <path d="M-60.5 -37.0q60.5 -5.9 121.0 0"/>
+      <path d="M-64.1 -29.6q64.1 -4.7 128.3 0"/>
+      <path d="M-66.8 -22.2q66.8 -3.6 133.6 0"/>
+      <path d="M-68.6 -14.8q68.6 -2.4 137.2 0"/>
+      <path d="M-69.7 -7.4q69.7 -1.2 139.3 0"/>
+      <path d="M-70.0 0.0q70.0 0.0 140.0 0"/>
+      <path d="M-69.7 7.4q69.7 1.2 139.3 0"/>
+      <path d="M-68.6 14.8q68.6 2.4 137.2 0"/>
+      <path d="M-66.8 22.2q66.8 3.6 133.6 0"/>
+      <path d="M-64.1 29.6q64.1 4.7 128.3 0"/>
+      <path d="M-60.5 37.0q60.5 5.9 121.0 0"/>
+      <path d="M-55.6 44.4q55.6 7.1 111.3 0"/>
+      <path d="M-49.0 51.8q49.0 8.3 98.0 0"/>
+      <path d="M-39.5 59.2q39.5 9.5 78.9 0"/>
+    </g>
+    <path fill="url(#wood)" stroke="#d28f3d" stroke-width="1.4" d="M-23-74h46v11h-46zM-23 63h46v11h-46z"/>
+    <path stroke="#f7b758" stroke-dasharray="2 4" stroke-width="3" d="M-22-69h44M-22 69h44"/>
+  </g>
+</defs>
+        <use href="#light"/><text id="points" text-anchor="middle" y="23"></text>
+      </svg>
+      <div><strong id="time"></strong><p id="pot"></p></div>
+    </div>
+    <div id="last" role="status"></div><div id="announce" role="status"></div>
+  </section>
+  <section id="controls">
+    <div class="strip"><b id="mine"></b><button id="level" title="切换难度并重新开局">切换入门</button><button id="room" hidden></button></div>
+    <div id="hand"></div>
+    <button id="seal" class="primary"></button>
+    <p id="tip"></p>
+    <div id="record"></div>
+  </section>
+  <section id="lobby" hidden>
+    <h2>约朋友点灯</h2>
+    <button class="primary" id="create">创建房间</button>
+    <form id="lookup" class="row"><input aria-label="房间号" maxlength="6" placeholder="6 位房间号" required><button>查找房间</button></form>
+    <p id="info" role="status"></p>
+    <div class="row" id="entry" hidden><button id="join">入座点灯</button><button id="watch">加入观战</button></div>
+    <button id="resume" hidden></button>
+  </section>
+  <dialog id="rules"><h2>七盏灯</h2>
+    <p>每人七张火签，各用一次。每轮有 15 秒，点选后按「封签」锁定。大签得灯，唯独 1 胜 7。相同则灯分滚入下一轮，末盏同签则灯火熄灭。</p>
+    <p>第六轮后自动亮出最后一签。七盏灯共 16 分，得分多者胜。实心印为胜，空心为负，双横为平。</p>
+    <p>超时由系统代出最小余签，连续两次判负，双方同时则流局。已打满七轮按比分。联机从双方入座起计，人机首轮选签起计。</p>
+    <form method="dialog"><button class="primary">知道了</button></form>
+  </dialog>
+  <dialog id="invite">
+    <h2 id="code"></h2><p id="connection"></p>
+    <div class="row"><button id="copy">复制邀请</button><button id="poster">二维码海报</button></div>
+    <textarea id="fallback" aria-label="长按复制邀请" readonly hidden></textarea>
+    <a id="download" download="lantern.png" hidden><img alt="长按保存或点击下载约战海报"></a>
+    <p id="chat"></p><div class="quick"></div>
+    <form method="dialog" class="row"><button id="return">返回</button><button id="leave">离开房间</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</main>
+</body>
+</html>

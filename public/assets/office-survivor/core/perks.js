@@ -256,22 +256,22 @@ export function getPerkById(id) {
   return PERKS.find(p => p.id === id);
 }
 
-function rollRegularRarity() {
+function rollRegularRarity(random) {
   // Tuned rarity curve: White 36% | Blue 38% | Purple 20% | Gold 6% (richer choices, smoother difficulty!)
-  const r = Math.random();
+  const r = random();
   if (r < 0.36) return 'white';
   if (r < 0.74) return 'blue';
   if (r < 0.94) return 'purple';
   return 'gold';
 }
 
-function pickFromPool(pool, usedIds, usedCats) {
+function pickFromPool(pool, usedIds, usedCats, random) {
   const candidates = pool.filter(p => !usedIds.has(p.id));
   if (candidates.length === 0) return null;
   // Mild preference for category diversity
   const diverse = candidates.filter(p => !usedCats.has(p.category));
-  const finalPool = diverse.length > 0 && Math.random() < 0.72 ? diverse : candidates;
-  return finalPool[Math.floor(Math.random() * finalPool.length)];
+  const finalPool = diverse.length > 0 && random() < 0.72 ? diverse : candidates;
+  return finalPool[Math.floor(random() * finalPool.length)];
 }
 
 /**
@@ -279,7 +279,7 @@ function pickFromPool(pool, usedIds, usedCats) {
  * Every 5th level (Lv.5 / Lv.10 / Lv.15) is a Major Promotion Upgrade:
  * strictly Purple/Gold cards with at least 1 guaranteed Gold card!
  */
-export function rollUpgradeChoices(perkLevels, level) {
+export function rollUpgradeChoices(perkLevels, level, random = Math.random) {
   const available = PERKS.filter(p => (perkLevels[p.id] || 0) < p.maxLevel);
   if (available.length <= 3) {
     return available.map(p => ({ ...p, currentLevel: perkLevels[p.id] || 0 }));
@@ -299,12 +299,12 @@ export function rollUpgradeChoices(perkLevels, level) {
       if (slot === 0) {
         targetOrder = ['gold', 'purple', 'blue', 'white'];
       } else {
-        targetOrder = Math.random() < 0.45
+        targetOrder = random() < 0.45
           ? ['gold', 'purple', 'blue', 'white']
           : ['purple', 'gold', 'blue', 'white'];
       }
     } else {
-      const rolled = rollRegularRarity();
+      const rolled = rollRegularRarity(random);
       const fallbacks = {
         gold:   ['gold', 'purple', 'blue', 'white'],
         purple: ['purple', 'blue', 'gold', 'white'],
@@ -316,7 +316,7 @@ export function rollUpgradeChoices(perkLevels, level) {
 
     let chosen = null;
     for (const r of targetOrder) {
-      chosen = pickFromPool(byRarity(r), usedIds, usedCats);
+      chosen = pickFromPool(byRarity(r), usedIds, usedCats, random);
       if (chosen) break;
     }
     if (chosen) {

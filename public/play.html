@@ -28,26 +28,31 @@ function recent() {
   el.hidden=!r;
   if (r) {
     el.href=link(r);
-    el.textContent='回到刚才的棋局 · '+(r.game==='gomoku'?'五子棋':'飞行棋')+' '+r.code+' →';
+    el.textContent='回到刚才的对局 · '+(r.game==='gomoku'?'五子棋':r.game==='lantern'?'七盏灯':'飞行棋')+' '+r.code+' →';
   }
 }
 recent();
 addEventListener('pageshow',recent);
 addEventListener('storage',recent);
 </script><div class="grid">
+  <a class="card game-card" href="lantern.html">
+    <span class="cover"><img src="assets/v2/media/lantern.svg" alt=""></span>
+    <span class="caption"><strong>七盏灯</strong><small>原创 · 人机 · 联机</small></span>
+    <span>七盏灯，七张签。你敢把 7 留到最后吗？</span>
+  </a>
   <a class="card game-card" href="office-survivor.html">
     <span class="cover"><img src="assets/v2/media/friday.svg" alt=""></span>
-    <span class="caption"><strong>撑到周五 18:00</strong><small>单人 · 职场肉鸽</small></span>
+    <span class="caption"><strong>撑到周五 18:00</strong><small>职场肉鸽 · 本周工单</small></span>
     <span>群消息、加急单、返工大表。今晚能准点下班吗？</span>
   </a>
   <a class="card game-card" href="twenty-four.html">
     <span class="cover"><img src="assets/v2/media/twenty.svg" alt=""></span>
-    <span class="caption"><strong>24 点</strong><small>单人 · 算术</small></span>
+    <span class="caption"><strong>24 点</strong><small>练习 · 五题战书</small></span>
     <span>四张牌，用加减乘除凑出 24。</span>
   </a>
   <a class="card game-card" href="reflex.html">
     <span class="cover"><img src="assets/v2/media/reflex.svg" alt=""></span>
-    <span class="caption"><strong>眼明手快</strong><small>单人 · 反应力</small></span>
+    <span class="caption"><strong>眼明手快</strong><small>单人 · 同屏 · 战书</small></span>
     <span>趁手比脑子更快，来一局反应力挑战。</span>
   </a>
   <a class="card game-card" href="gomoku.html">

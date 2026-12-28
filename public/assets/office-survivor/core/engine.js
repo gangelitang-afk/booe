@@ -1,5 +1,6 @@
 // core/engine.js — Pure game loop & rules (zero DOM dependency, ready for Web & WeChat Mini Game)
 
+import { weeklyStreams } from './weekly.js';
 import {
   LANE_META,
   DAYS,
@@ -106,7 +107,17 @@ export class OfficeSurvivorEngine {
     this.announcedPressureLv = 0;
   }
 
-  start() {
+  random(key) {
+    return this.streams ? this.streams[key]() : Math.random();
+  }
+
+  start(week = null) {
+    this.streams = week ? weeklyStreams(week) : null;
+    this.waveIndex = 0;
+    if (week) {
+      this.tuning = Object.freeze(createDefaultTuning());
+      this.resize(390, 540);
+    } else if (Object.isFrozen(this.tuning)) this.tuning = createDefaultTuning();
     this.reset();
     this.state = 'playing';
     this.spawnTemplate('im_small', 0, 32);
@@ -214,11 +225,11 @@ export class OfficeSurvivorEngine {
       this.toiletBubbles = [];
       for (let i = 0; i < 12; i++) {
         this.toiletBubbles.push({
-          x: 22 + Math.random() * (this.width - 44),
-          y: 30 + Math.random() * (this.getDefenseY() - 50),
-          r: 4 + Math.random() * 5,
-          vy: -(8 + Math.random() * 10),
-          phase: Math.random() * Math.PI * 2,
+          x: 22 + this.random('visual') * (this.width - 44),
+          y: 30 + this.random('visual') * (this.getDefenseY() - 50),
+          r: 4 + this.random('visual') * 5,
+          vy: -(8 + this.random('visual') * 10),
+          phase: this.random('visual') * Math.PI * 2,
           isFlower: i % 3 === 0
         });
       }
@@ -282,7 +293,7 @@ export class OfficeSurvivorEngine {
         deployDelay: withThrowFx ? (0.22 + idx * 0.06) : 0,
         landPop: 0,
         recoil: 0,
-        quip: quips[(lane + idx + Math.floor(Math.random() * quips.length)) % quips.length],
+        quip: quips[(lane + idx + Math.floor(this.random('visual') * quips.length)) % quips.length],
         quipTimer: 1.55
       };
     });
@@ -362,7 +373,7 @@ export class OfficeSurvivorEngine {
     this.addPop(this.width * 0.5, this.getDefenseY() - 20, '心态满血复活!', '#058541', 14);
   }
 
-  spawnTemplate(templateKey, forcedLane = null, startY = -28) {
+  spawnTemplate(templateKey, forcedLane = null, startY = -28, laneRoll) {
     const tpl = ENEMY_TEMPLATES[templateKey];
     if (!tpl) return null;
 
@@ -376,13 +387,13 @@ export class OfficeSurvivorEngine {
 
     const lane = forcedLane !== null
       ? forcedLane
-      : (tpl.lane >= 0 ? tpl.lane : Math.floor(Math.random() * 3));
+      : (tpl.lane >= 0 ? tpl.lane : Math.floor((laneRoll ?? this.random(tpl.isBonus ? 'bonus' : 'combat')) * 3));
 
     const hp = tpl.isBonus
       ? Math.round(tpl.baseHp * (1 + (dayScale - 1) * 0.45))
       : Math.round(tpl.baseHp * dayScale * pressureHpMult);
 
-    const title = tpl.titles[Math.floor(Math.random() * tpl.titles.length)];
+    const title = tpl.titles[Math.floor(this.random('visual') * tpl.titles.length)];
     const effectiveStartY = this.boss && startY < this.boss.y + this.boss.h * 0.5 + 32
       ? this.boss.y + this.boss.h * 0.5 + 32
       : startY;
@@ -458,15 +469,15 @@ export class OfficeSurvivorEngine {
 
   addShieldShards(x, y) {
     for (let i = 0; i < 8; i++) {
-      const a = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
-      const spd = 85 + Math.random() * 95;
+      const a = (Math.PI * 2 * i) / 8 + (this.random('visual') - 0.5) * 0.4;
+      const spd = 85 + this.random('visual') * 95;
       this.shards.push({
         x, y,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd,
-        rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 14,
-        size: 5 + Math.random() * 4,
+        rot: this.random('visual') * Math.PI,
+        vrot: (this.random('visual') - 0.5) * 14,
+        size: 5 + this.random('visual') * 4,
         life: 0.34,
         maxLife: 0.34
       });
@@ -479,15 +490,15 @@ export class OfficeSurvivorEngine {
 
   addKillBits(x, y, color, count = 5) {
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-      const spd = 48 + Math.random() * 72;
+      const angle = (Math.PI * 2 * i) / count + (this.random('visual') - 0.5) * 0.5;
+      const spd = 48 + this.random('visual') * 72;
       this.particles.push({
         x, y,
         vx: Math.cos(angle) * spd,
         vy: Math.sin(angle) * spd,
-        size: 3 + Math.random() * 2.5,
+        size: 3 + this.random('visual') * 2.5,
         color,
-        life: 0.32 + Math.random() * 0.14,
+        life: 0.32 + this.random('visual') * 0.14,
         maxLife: 0.46
       });
     }
@@ -497,8 +508,8 @@ export class OfficeSurvivorEngine {
     const tier = ORB_TIERS[tierKey] || ORB_TIERS.small;
     const perOrbXp = totalXp / Math.max(1, count);
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
-      const speed = 90 + Math.random() * 125;
+      const angle = (Math.PI * 2 * i) / count + (this.random('reward') - 0.5) * 0.55;
+      const speed = 90 + this.random('reward') * 125;
       // Stagger absorption start slightly so orbs stream in as a satisfying visible ribbon!
       const delay = 0.08 + i * 0.022;
       this.orbs.push({
@@ -513,7 +524,7 @@ export class OfficeSurvivorEngine {
         trail: [{ x, y }],
         age: 0,
         delay,
-        curveSign: (i % 2 === 0 ? 1 : -1) * (0.45 + Math.random() * 0.35)
+        curveSign: (i % 2 === 0 ? 1 : -1) * (0.45 + this.random('reward') * 0.35)
       });
     }
   }
@@ -565,9 +576,9 @@ export class OfficeSurvivorEngine {
 
       for (let s = 0; s < shotCount; s++) {
         const offsetX = shotCount === 1 ? 0 : (s - (shotCount - 1) / 2) * 24;
-        const isCrit = Math.random() < (stats.critChance + comboCritBonus);
+        const isCrit = this.random('combat') < (stats.critChance + comboCritBonus);
         const dmg = dmgBase * (isCrit ? stats.critMult : 1);
-        const text = replies[Math.floor(Math.random() * replies.length)];
+        const text = replies[Math.floor(this.random('visual') * replies.length)];
         const pierceLeft = isHelper ? (stats.blameInherit ? stats.pierce : 0) : stats.pierce;
         const splashRatio = isHelper ? (stats.blameInherit ? stats.splashRatio : 0) : stats.splashRatio;
         const slowPct = isHelper ? (stats.blameInherit ? stats.slowPct : 0) : stats.slowPct;
@@ -602,7 +613,7 @@ export class OfficeSurvivorEngine {
 
       const promotion = isPromotionLevel(this.level);
       const rank = this.getRank();
-      const choices = rollUpgradeChoices(this.perkLevels, this.level);
+      const choices = rollUpgradeChoices(this.perkLevels, this.level, this.streams?.perks);
 
       if (promotion) {
         // Promotion Rescue Wave: immediately knock back all enemies & stamp promotion!
@@ -658,7 +669,7 @@ export class OfficeSurvivorEngine {
     enemy.hp -= finalDmg;
     if (slowPct > 0) enemy.slowTimer = Math.max(enemy.slowTimer, 1.3);
     if (isCrit) {
-      this.addPop(enemy.x + (Math.random() - 0.5) * 18, enemy.y - 16, `-${Math.round(finalDmg)}!`, '#DC2626', 13);
+      this.addPop(enemy.x + (this.random('visual') - 0.5) * 18, enemy.y - 16, `-${Math.round(finalDmg)}!`, '#DC2626', 13);
     }
   }
 
@@ -716,7 +727,7 @@ export class OfficeSurvivorEngine {
 
     // Split mechanic for heavy spreadsheets
     if (enemy.trait === 'split' && enemy.y < this.getDefenseY() - 55) {
-      const neighbor = enemy.lane === 2 ? 1 : (enemy.lane === 0 ? 1 : (Math.random() < 0.5 ? 0 : 2));
+      const neighbor = enemy.lane === 2 ? 1 : (enemy.lane === 0 ? 1 : (this.random('combat') < 0.5 ? 0 : 2));
       this.spawnTemplate('sheet_mini', enemy.lane, Math.max(24, enemy.y - 14));
       this.spawnTemplate('sheet_mini', neighbor, Math.max(24, enemy.y - 4));
       this.addPop(enemy.x, enemy.y - 14, '📑 返工分裂 ×2!', '#15803D', 12);
@@ -756,8 +767,8 @@ export class OfficeSurvivorEngine {
     // Update screen shake & stamp even during hitstop/slowmo
     if (this.shakeMag > 0.1) {
       this.shakeMag *= Math.pow(0.002, rawStep);
-      this.shakeX = (Math.random() - 0.5) * 2 * this.shakeMag;
-      this.shakeY = (Math.random() - 0.5) * 2 * this.shakeMag;
+      this.shakeX = (this.random('visual') - 0.5) * 2 * this.shakeMag;
+      this.shakeY = (this.random('visual') - 0.5) * 2 * this.shakeMag;
     } else {
       this.shakeMag = 0;
       this.shakeX = 0;
@@ -1067,7 +1078,7 @@ export class OfficeSurvivorEngine {
           if (triggerByY || triggerByHp) {
             e.hopsLeft -= 1;
             const choices = e.lane === 0 ? [1] : e.lane === 2 ? [1] : [0, 2];
-            e.lane = choices[Math.floor(Math.random() * choices.length)];
+            e.lane = choices[Math.floor(this.random('combat') * choices.length)];
             this.addPop(e.x, e.y - 14, '⇄ 甩锅切列!', '#D97706', 12);
           }
         }
@@ -1088,7 +1099,7 @@ export class OfficeSurvivorEngine {
           e.traitTimer -= step;
           if (e.traitTimer <= 0 && this.enemies.length < 16) {
             e.traitTimer = 4.6;
-            const neighbor = e.lane === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1;
+            const neighbor = e.lane === 1 ? (this.random('combat') < 0.5 ? 0 : 2) : 1;
             this.spawnTemplate('im_small', neighbor, Math.max(24, e.y + 6));
             this.addPop(e.x, e.y - 16, '📢 拉人入群!', '#2563EB', 11.5);
           }
@@ -1242,7 +1253,7 @@ export class OfficeSurvivorEngine {
       : dayIdx === 1
       ? ['voice_squad', 'blame_hoppers', 'three_lane_rush']
       : ['blame_hoppers', 'shield_jam', 'rework_storm', 'three_lane_rush'];
-    const pick = patterns[Math.floor(Math.random() * patterns.length)];
+    const pick = patterns[Math.floor(this.random('combo') * patterns.length)];
 
     if (pick === 'voice_squad') {
       this.spawnTemplate('im_voice', 0, -18);
@@ -1304,8 +1315,9 @@ export class OfficeSurvivorEngine {
     this.spawnTimer -= step * this.tuning.spawnRateMult * pressureRateMult;
 
     if (this.spawnTimer <= 0 && this.enemies.length < maxEnemies) {
-      this.spawnTimer = baseInterval * (0.82 + Math.random() * 0.34);
-      const r = Math.random();
+      const row = this.streams?.wave(this.waveIndex++);
+      this.spawnTimer = baseInterval * (0.82 + (row?.interval ?? Math.random()) * 0.34);
+      const r = (row?.type ?? Math.random());
 
       if (pressure) {
         if (this.level === 4) {
@@ -1331,8 +1343,8 @@ export class OfficeSurvivorEngine {
     const bonusFreqMult = stats.bonusHunterLv > 0 ? (1 + stats.bonusHunterLv * 0.9) : 1;
     this.bonusTimer -= step * bonusFreqMult;
     if (this.bonusTimer <= 0 && !this.boss) {
-      this.bonusTimer = 18 + Math.random() * 6;
-      const roll = Math.random();
+      this.bonusTimer = 18 + this.random('bonus') * 6;
+      const roll = this.random('bonus');
       if (roll < 0.34) this.spawnTemplate('bonus_gossip');
       else if (roll < 0.66) this.spawnTemplate('bonus_friend');
       else if (roll < 0.84) this.spawnTemplate('bonus_milestone');
@@ -1359,17 +1371,17 @@ export class OfficeSurvivorEngine {
     b.weakSwitchTimer -= step;
     if (b.weakSwitchTimer <= 0) {
       b.weakSwitchTimer = b.phase2 ? 4.2 : 5.0;
-      b.weakLane = (b.weakLane + 1 + Math.floor(Math.random() * 2)) % 3;
+      b.weakLane = (b.weakLane + 1 + Math.floor(this.random('boss') * 2)) % 3;
       this.addPop(this.getLaneCenterX(b.weakLane), b.y + 46, '⚡ 老板破绽切换至此列!', '#D97706', 12);
     }
 
     b.attackTimer -= step;
     if (b.attackTimer <= 0) {
       b.attackTimer = b.phase2 ? 4.0 : 4.8;
-      const lane1 = Math.floor(Math.random() * 3);
+      const lane1 = Math.floor(this.random('boss') * 3);
       this.bossWarnings.push({ lane: lane1, timer: 1.65, maxTimer: 1.65 });
       if (b.phase2) {
-        const lane2 = (lane1 + 1 + Math.floor(Math.random() * 2)) % 3;
+        const lane2 = (lane1 + 1 + Math.floor(this.random('boss') * 2)) % 3;
         this.bossWarnings.push({ lane: lane2, timer: 1.65, maxTimer: 1.65 });
       }
       this.onEvent('boss_warn', { lane: lane1 });
@@ -1378,8 +1390,8 @@ export class OfficeSurvivorEngine {
     b.summonTimer -= step;
     if (b.summonTimer <= 0 && this.enemies.length < 7) {
       b.summonTimer = b.phase2 ? 4.6 : 5.5;
-      const addType = b.phase2 ? (Math.random() < 0.5 ? 'urgent_hopper' : 'urgent_shield') : (Math.random() < 0.5 ? 'im_group' : 'urgent_fast');
-      this.spawnTemplate(addType, Math.floor(Math.random() * 3), b.y + 38);
+      const addType = b.phase2 ? (this.random('boss') < 0.5 ? 'urgent_hopper' : 'urgent_shield') : (this.random('boss') < 0.5 ? 'im_group' : 'urgent_fast');
+      this.spawnTemplate(addType, Math.floor(this.random('boss') * 3), b.y + 38);
     }
 
     const defY = this.getDefenseY();

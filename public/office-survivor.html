@@ -244,8 +244,18 @@
       cursor: pointer;
     }
 
+    .week-option { display:flex; align-items:center; gap:7px; min-height:44px; font-size:13px; font-weight:700; color:#046836; cursor:pointer; }
+    .week-option input { width:18px; height:18px; accent-color:#058541; }
+    #weekly-share { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+    #weekly-share:empty { display:none; }
+    #weekly-share button { flex:1; border:1px solid #b3d7bc; border-radius:10px; color:#046836; background:#effbf2; min-height:44px; cursor:pointer; }
+    #weekly-share a,#weekly-share textarea { width:100%; }
+    #weekly-share img { width:100%; max-height:44vh; object-fit:contain; }
+    #result-dialog { max-height:90dvh; overflow-y:auto; }
     /* Start Overlay */
     .start-overlay {
+      overflow-y:auto;
+      justify-content:safe center;
       position: absolute;
       inset: 0;
       background: rgba(255, 255, 255, 0.92);
@@ -253,8 +263,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
+      padding: 14px;
       text-align: center;
       z-index: 15;
     }
@@ -718,6 +727,7 @@
             <div>• <strong>自动吸珠 + 福利怪</strong>：全图自动流光吸经验，茶水间蛐蛐回 SAN、饭搭子爆大珠</div>
             <div style="margin-top:4px;color:#64748B;">电脑快捷键：A/S/D 或 ←/→ 切列，1/2/3 放技能</div>
           </div>
+          <label class="week-option"><input type="checkbox" id="weekly">本周工单挑战 <span id="week-date"></span></label>
           <button id="btn-start" type="button" class="btn-primary">打卡上班 · 开始挑战</button>
           <div id="start-best" class="start-best"></div>
         </div>
@@ -822,6 +832,7 @@
       </div>
       <div id="result-stats" class="stats-grid"></div>
       <div id="result-perks" class="result-perks"></div>
+      <div id="weekly-share"></div>
       <button id="btn-restart" type="button" class="btn-primary" style="width:100%;">再来一周 · 重新打卡</button>
     </div>
   </dialog>
