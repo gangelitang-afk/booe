@@ -6,7 +6,8 @@ const works=[
 ['lantern','七盏灯',4,'原创 · 人机 · 联机','七盏灯，七张签。你敢把 7 留到最后吗？','lantern.svg','每轮各封一签，大的得灯，唯独 1 能赢 7。同签时灯分滚入下一轮。','gomoku'],
 ['office-survivor','撑到周五 18:00',4,'职场肉鸽 · 本周工单','群消息、加急单、返工大表。今晚能准点下班吗？','friday.svg','早上九点，三条赛道同时来活。左右切换，躲过老板查岗。冰美式续命，“非我负责”挡刀，带薪如厕留到最忙的时候。','reflex'],
 ['agent-memory','Agent Memory 体系与原理',2,'Maki · 上下合集','从认知科学到工程实践，AI 如何拥有记忆？','memory.svg','上篇从记忆的定义和分类出发，下篇进入工程实现。读图时可以带着一个问题：哪些信息需要留到下一次对话？','job-radar','收录 · 原作 Maki（@pinkman1893）'],
-['job-radar','job-radar',3,'开源 · Agent Skill','从一份简历出发，让 AI 持续追踪适合你的岗位。','radar.svg','拆解履历，把求职意愿和胜率摆进四象限，再按目标公司逐一检查官网职位变化。支持 Agent Skill 和零依赖 Python CLI。','procurement'],
+['job-radar','job-radar',3,'开源 · Agent Skill','从一份简历出发，让 AI 持续追踪适合你的岗位。','radar.svg','拆解履历，把求职意愿和胜率摆进四象限，再按目标公司逐一检查官网职位变化。支持 Agent Skill 和零依赖 Python CLI。','resume-studio'],
+['resume-studio','resume-studio',3,'开源 · 简历工程工作台','一份事实母版，五种简历版式，外加一页面试防卫卡。','resume-studio.svg','按岗位挑选证据，核对 PDF 的阅读顺序，再用防卫卡演练简历里每个数字的来历。含五国虚构样张和本地 Python 命令。','job-radar'],
 ['india','印度社会观察',2,'社会田野 · 24 页','从普通人的讨论出发，理解生活、经济与年轻一代。','india.webp','一份从讨论中整理出的社会切片。读到关于青年人、就业与国家抱负的判断时，也请一起看文末的来源与样本边界。','antigravity'],
 ['gomoku','五子棋',4,'同屏 · 人机 · 联机','发房间号给朋友，一黑一白，看谁先连成五子。','gomoku.svg','两个人，轮流落子。约朋友开一局，把房间号发给对方。','ludo'],
 ['yunque','云阙',1,'WebGL 2 · 4K','拖动群山，轻点云海，留下一幅自己的金色山水。','yunque-gallery.webp','轻点楼阁，逐层点亮灯火，惊起白鹭。停在曦光、绛霞或月白之间，给画卷落印，导出 4K 壁纸。','pond'],
@@ -26,4 +27,4 @@ const featured=['yunque','axioms','job-radar','office-survivor'].map(work)
 // 题签在句中停顿处分行。
 const pauses={yunque:"云海，",axioms:"自己，","job-radar":"出发，","office-survivor":"大表。"}
 featured.forEach(item=>{item.breakAfter=pauses[item.id]})
-const log=[['12.28','点亮《七盏灯》，约朋友暗出火签。','lantern'],['12.28','放映厅与作品库上线，剪纸庭院留在馆藏里。','booe'],['12.27','《云阙》上线，给群山添了三种天光。','yunque'],['12.26','挖了一方小池，鱼群会跟着手指游。','pond'],['12.19','把书桌折成了可以走进去的剪纸庭院。','courtyard'],['12.13','归档《Agent Memory 体系与原理》上下篇。','agent-memory'],['12.13','《撑到周五 18:00》开工。','office-survivor']]
+const log=[['12.29','简历工程工作台上线，给每个数字备好追问。','resume-studio'],['12.28','点亮《七盏灯》，约朋友暗出火签。','lantern'],['12.28','放映厅与作品库上线，剪纸庭院留在馆藏里。','booe'],['12.27','《云阙》上线，给群山添了三种天光。','yunque'],['12.26','挖了一方小池，鱼群会跟着手指游。','pond'],['12.19','把书桌折成了可以走进去的剪纸庭院。','courtyard'],['12.13','归档《Agent Memory 体系与原理》上下篇。','agent-memory'],['12.13','《撑到周五 18:00》开工。','office-survivor']]

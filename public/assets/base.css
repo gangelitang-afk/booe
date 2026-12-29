@@ -129,7 +129,7 @@ select:focus-visible {
 h1,
 h2,
 h3 {
-  font-family: var(--db-serif, "Noto Serif SC", "Songti SC", serif);
+  font-family: var(--db-serif, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif);
 }
 
 .cover-copy h1 {

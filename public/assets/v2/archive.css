@@ -1,0 +1,105 @@
+* {box-sizing:border-box}
+:root {
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
+  --sheet:#fffefa; --tint:#f7eddf; --jade:#216957;
+}
+:root[data-skin=night] {--sheet:#121d28; --tint:#1c2c3b; --jade:#83d7bf}
+body {margin:0; background:var(--bg); color:var(--gallery-ink); font:15px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body>header,main,footer {width:min(90%,1120px); margin:auto}
+.skip {position:absolute; left:5%; z-index:9; transform:translateY(-125%); background:var(--sheet)}
+.skip:focus {transform:none}
+a {color:var(--gold); text-underline-offset:4px}
+footer {border-top:1px solid var(--rule); display:flex; align-items:center; gap:16px; padding:18px 0 32px; font-size:13px}
+footer a {color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; min-height:44px}
+footer a:first-child {margin-right:auto}
+a:hover {text-decoration:underline}
+main {padding:clamp(24px,4vw,58px) 0}
+.lead {display:grid; grid-template-columns:1fr auto; align-items:end; margin-bottom:28px; gap:0 16px}
+.lead>*:not(.updated,.date) {grid-column:1}
+h1,h2,p,h3 {margin:0}
+h1 {font:700 clamp(34px,6vw,64px)/1.25 var(--serif); margin:8px 0}
+.accent,.eyebrow,.hot .stat-num {color:var(--gold)}
+.eyebrow {font-size:13px; font-weight:600; letter-spacing:.12em}
+.updated,.date,.muted,.stat-label,.numbers span,.model-sessions,.post-date,.coverage-grid small {color:var(--muted); font-size:14px}
+.date,.updated {font-variant-numeric:tabular-nums}
+.stats-grid,.numbers {display:grid; grid-template-columns:repeat(4,1fr); padding:24px 0; border-block:1px solid var(--rule); background:var(--wall)}
+.hermes .stats-grid {grid-template-columns:repeat(6,1fr)}
+.stat-card,.numbers div {padding:0 1.6vw; border-left:1px solid var(--rule)}
+.stat-card:first-child,.numbers div:first-child {border:0}
+.stat-num,.numbers b {display:block; font:600 clamp(22px,2.5vw,34px)/1.35 Georgia,var(--serif); margin-bottom:4px}
+h2 {font:700 23px/1.45 var(--serif); margin:38px 0 12px}
+.hermes .stat-num {font-size:clamp(21px,2.3vw,28px); white-space:nowrap}
+.hermes .stat-card {padding-inline:min(1.4vw,16px)}
+#latestDate {white-space:nowrap; font-size:clamp(18px,2.4vw,30px)}
+.controls input::placeholder {color:var(--muted); opacity:1}
+.model-row,.post-item {display:grid; gap:20px; align-items:center; border-top:1px solid var(--rule); padding:16px 0}
+.model-row {grid-template-columns:190px 1fr 90px 76px; font-variant-numeric:tabular-nums}
+.model-tokens,.model-sessions {text-align:right}
+.track,.model-bar-wrap {height:8px; background:var(--tint); border-radius:6px; overflow:hidden}
+.fill,.model-bar {height:100%; background:var(--jade); border-radius:6px}
+.model-row:first-child .model-bar,.fill.fit {background:var(--gold)}
+.post-item {grid-template-columns:112px 1fr; font-size:17px}
+.post-date {font-family:Consolas,monospace; color:var(--gold)}
+.note {color:var(--muted); padding:16px 20px; margin-top:28px; background:var(--tint); border-left:3px solid var(--gold)}
+/* Procurement snapshot */
+.overview {display:grid; grid-template-columns:1fr 1.35fr; gap:16px; margin-top:24px}
+.panel,.job {border:1px solid var(--rule); background:var(--sheet); border-radius:12px; padding:20px}
+.panel h2 {font-size:20px; margin:0 0 8px}
+.ringpanel {display:flex; align-items:center; gap:20px}
+.ring,.ring span {display:grid; place-items:center; border-radius:50%}
+.ring {width:112px; height:112px; flex:none; background:conic-gradient(var(--jade) var(--p),var(--tint) 0)}
+.ring span {width:74%; height:74%; font-size:22px; font-weight:700; background:var(--sheet)}
+.mini {display:grid; grid-template-columns:86px 1fr 38px; align-items:center; gap:8px; font-size:13px; margin:6px 0}
+.section,.buttons,.controls {display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.section {margin:32px 0 12px; justify-content:space-between}
+.section h2 {margin:0}
+button,select,input,summary {font:inherit; color:inherit; min-height:44px; cursor:pointer}
+.controls>* , .buttons button {border:1px solid var(--rule); background:var(--sheet); padding:8px 12px; border-radius:8px; min-width:0}
+.controls input {flex:1 1 220px; cursor:text}
+#result {margin:12px 0}
+.jobs {display:grid; gap:10px}
+.job {display:grid; grid-template-columns:minmax(190px,1.6fr) 1fr 1fr; gap:12px; align-items:start; overflow-wrap:anywhere}
+.job h3 {font-size:17px; line-height:1.5; margin:4px 0}
+.job a {text-decoration:none}
+.job a:hover {text-decoration:underline}
+.job .note {margin:4px 0; padding:0; background:none; border:0; font-size:14px}
+.metric {display:grid; grid-template-columns:1fr auto; gap:5px; font-size:13px}
+.metric .track,.job details {grid-column:1/-1}
+.badge {border-radius:4px; background:var(--tint); color:var(--gold); padding:2px 6px; font-size:12px}
+summary {padding:10px 0; font-weight:600; color:var(--jade)}
+.job details p {white-space:pre-wrap; margin:8px 0}
+.buttons {justify-content:center; margin:18px 0}
+button:disabled {opacity:.5; cursor:default}
+.coverage-grid {display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.coverage-grid div {border-top:1px solid var(--rule); padding:8px 0; overflow-wrap:anywhere}
+.coverage-grid small {display:block}
+@media(max-width:950px) {
+  .hermes .stats-grid {grid-template-columns:repeat(3,1fr); row-gap:24px}
+  .hermes .stat-card:nth-child(4) {border-left:none}
+  .overview {grid-template-columns:1fr}
+  .controls {display:grid; grid-template-columns:1fr 1fr}
+  .controls>* {width:100%}
+}
+@media(max-width:740px) {
+  .lead {display:block; margin-bottom:20px}
+  .date,.updated {display:block; margin-top:6px; font-size:13px}
+  .numbers,.stats-grid,.hermes .stats-grid {grid-template-columns:repeat(2,1fr); gap:18px 0; padding:18px 0}
+  .numbers div,.stats-grid .stat-card {padding-inline:min(3.6vw,14px); border-left:none}
+  .numbers div:nth-child(even),.hermes .stat-card:nth-child(even),.reddit .stat-card:nth-child(even) {border-left:1px solid var(--rule)}
+  #latestDate {font-size:clamp(17px,5.3vw,22px); line-height:30px}
+  .model-row {grid-template-columns:1fr auto auto; gap:8px; font-size:13px}
+  .model-bar-wrap {grid-column:1/-1; grid-row:2}
+  .model-sessions {font-size:12px}
+  .post-item {display:block; font-size:16px; overflow-wrap:anywhere}
+  .panel,.job {padding:14px}
+  .job,.coverage-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .job .identity {grid-column:1/-1}
+  .ringpanel {gap:12px}
+  .ring {width:80px; height:80px}
+  .ring span {font-size:17px}
+  .topnote {font-size:13px}
+  .controls>* {padding-inline:6px; font-size:14px}
+  .controls :is(input,#company) {grid-column:1/-1}
+  footer {font-size:12px; gap:8px}
+}
+@media print {.controls,.buttons,footer {display:none} .job,.panel {break-inside:avoid}}

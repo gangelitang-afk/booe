@@ -1,1 +1,37 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>止一的数字基地</title><link rel="canonical" href="https://booe.xyz/"><script>const routes={about:'gate.html',gate:'gate.html',lab:'lab.html',play:'play.html',talk:'talk.html',log:'booe.html'};location.replace(routes[location.hash.slice(1)]||'index.html');</script><noscript><meta http-equiv="refresh" content="0;url=index.html"></noscript><p><a href="index.html">进入新版数字基地</a></p></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>移动入口 · 止一的数字基地</title>
+<link rel="canonical" href="https://booe.xyz/">
+<link rel="icon" href="favicon.svg">
+<script src="assets/v2/skin.js"></script>
+<link rel="stylesheet" href="assets/v2/skin.css">
+<link rel="stylesheet" href="assets/v2/archive.css">
+<script>
+  // Keep old bookmarks and pass explicit skin choices even when storage is blocked.
+  const routes = new Map(Object.entries({
+    about:'gate', gate:'gate', lab:'lab', play:'play', talk:'talk', log:'booe'
+  }));
+  const target = new URL((routes.get(location.hash.slice(1)) || 'index') + '.html', location.href);
+  const skin = new URLSearchParams(location.search).get('skin');
+  if (skin === 'warm' || skin === 'night') target.searchParams.set('skin', skin);
+  location.replace(target.href);
+</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+  <header class="mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+  </header>
+<main id="main">
+  <h1>数字基地</h1>
+  <p>旧版移动入口已迁移。</p>
+  <a href="index.html">进入新版首页 →</a>
+</main>
+<footer><a href="./">止一 · BOOE.XYZ</a><a href="lab.html">回作品库</a><a href="#top">回页首 ↑</a></footer>
+</body>
+</html>

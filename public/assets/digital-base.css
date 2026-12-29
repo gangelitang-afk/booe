@@ -28,8 +28,8 @@
   --db-green-tint: rgba(76, 97, 76, 0.11);
 
   /* 字体阶梯 */
-  --db-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", SimSun, serif;
-  --db-sans: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --db-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --db-sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --db-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 缓动与 Papercraft 卡纸物理参数 */

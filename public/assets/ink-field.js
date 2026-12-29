@@ -99,9 +99,18 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     autoOrbit: !reducedMotion
   };
 
+  let frame = null;
+  let ready = false;
+  function invalidate() {
+    if (ready && frame === null && !document.hidden && !document.body.classList.contains('static')) {
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
   // ---------- 1. Three.js 场景与渲染器 ----------
   const renderer = new THREE.WebGLRenderer({
     canvas,
+    context: canvas.getContext("webgl2"),
     antialias: true,
     powerPreference: 'high-performance',
     preserveDrawingBuffer: true
@@ -123,7 +132,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
 
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 3.62, 0);
-  controls.enableDamping = true;
+  controls.enableDamping = !reducedMotion;
   controls.dampingFactor = 0.055;
   controls.minDistance = 2.6;
   controls.maxDistance = 19.5;
@@ -230,6 +239,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   composer.addPass(bloomPass);
 
   const cinematicPass = new ShaderPass(CinematicFinishShader);
+  cinematicPass.uniforms.uGrain.value *= 0.42;
   composer.addPass(cinematicPass);
 
   const outputPass = new OutputPass();
@@ -311,6 +321,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   const sound = new OrrerySoundEngine();
 
   function applyMood(moodKey, syncMusicChapter = true) {
+    invalidate();
     const m = MOODS[moodKey] || MOODS.study;
     state.mood = moodKey;
 
@@ -382,14 +393,29 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     toTarget: new THREE.Vector3()
   };
 
+  // The plinth has radius 3.74. Fit its silhouette and the dome finial
+  // inside the HUD without moving the camera into denser fog.
+  function framing(key) {
+    if (key !== 'hero' && key !== 'exploded') return 1;
+    const distance = CAM_PRESETS[key].pos.distanceTo(CAM_PRESETS[key].target);
+    const halfHeight = distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const vertical = (innerHeight - 132) / innerHeight / (key === 'hero' ? 5.4 : 6.8);
+    const horizontal = (innerWidth - 36) / innerHeight / 4.05;
+    return Math.max(0.2, Math.min(1, halfHeight * Math.min(vertical, horizontal)));
+  }
+
   function flyToCamera(key, instant = false) {
+    invalidate();
+    if (key === 'hero' && state.explodeTarget > 0.5) key = 'exploded';
     const p = CAM_PRESETS[key];
     if (!p) return;
-    state.activeCam = key;
-    camBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === key));
+    state.activeCam = key === 'exploded' ? 'hero' : key;
+    camBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === state.activeCam));
 
     if (instant || reducedMotion) {
       camFlight.active = false;
+      camera.zoom = framing(key);
+      camera.updateProjectionMatrix();
       camera.position.copy(p.pos);
       controls.target.copy(p.target);
       controls.update();
@@ -398,6 +424,8 @@ import { OrrerySoundEngine } from './orrery/audio.js';
 
     camFlight.active = true;
     camFlight.t = 0;
+    camFlight.fromZoom = camera.zoom;
+    camFlight.toZoom = framing(key);
     camFlight.fromPos.copy(camera.position);
     camFlight.toPos.copy(p.pos);
     camFlight.fromTarget.copy(controls.target);
@@ -476,16 +504,53 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     showToast(on ? '已开启电影室内乐配乐与机芯擒纵声' : '已静音');
   });
 
-  btnAudioMixer.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = audioPopover.classList.toggle('is-open');
-    btnAudioMixer.setAttribute('aria-expanded', String(open));
-  });
-
-  document.addEventListener('click', (e) => {
-    if (audioPopover.classList.contains('is-open') && !audioPopover.contains(e.target) && e.target !== btnAudioMixer) {
-      audioPopover.classList.remove('is-open');
-      btnAudioMixer.setAttribute('aria-expanded', 'false');
+  const drawers = [...document.querySelectorAll('.dock [aria-controls]')];
+  const sections = [[btnAudioMixer, audioPopover], [btnGuide, guidePanel]];
+  function closeSections() {
+    for (const [button, panel] of sections) {
+      panel.classList.remove('is-open');
+      button.setAttribute('aria-expanded', 'false');
+    }
+  }
+  function closeDrawers(restoreFocus = false) {
+    closeSections();
+    for (const button of drawers) {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (!panel.hidden && restoreFocus) button.focus();
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+  }
+  for (const button of drawers) {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    button.onclick = () => {
+      const opening = panel.hidden;
+      closeDrawers();
+      partCard.classList.remove('is-open');
+      if (opening) {
+        panel.hidden = false;
+        panel.scrollTop = 0;
+        button.setAttribute('aria-expanded', 'true');
+        panel.querySelector('button').focus({preventScroll:true});
+      }
+    };
+  }
+  for (const [button, panel] of sections) {
+    button.onclick = () => {
+      const opening = !panel.classList.contains('is-open');
+      closeSections();
+      if (opening) {
+        button.setAttribute('aria-expanded', 'true');
+        panel.classList.add('is-open');
+        panel.scrollIntoView({block:'nearest'});
+      }
+    };
+  }
+  canvas.addEventListener('pointerdown', () => closeDrawers());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeDrawers(true);
+      partCard.classList.remove('is-open');
     }
   });
 
@@ -531,10 +596,12 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   camBtns.forEach((b) => {
     b.addEventListener('click', () => {
       flyToCamera(b.dataset.cam);
+      closeDrawers(true);
     });
   });
 
   function setPaused(p) {
+    invalidate();
     state.paused = p;
     // 遵循 modern-web-guidance (motion)：按钮文案随状态切换，不叠加 aria-pressed
     btnPause.textContent = p ? '运行' : '定格';
@@ -546,6 +613,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   });
 
   function setExplodeTarget(val, playSound = true) {
+    invalidate();
     const clamped = Math.max(0, Math.min(1, val));
     const wasOpen = state.explodeTarget > 0.5;
     state.explodeTarget = clamped;
@@ -560,8 +628,6 @@ import { OrrerySoundEngine } from './orrery/audio.js';
       // 展开爆炸视图时如果当前在全景机位，自动柔和拉远以完整呈现升起的玻璃罩与顶钮！
       if (state.activeCam === 'hero') {
         flyToCamera(isOpen ? 'exploded' : 'hero');
-        state.activeCam = 'hero';
-        camBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === 'hero'));
       }
     }
   }
@@ -582,6 +648,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   });
 
   function setXRay(on) {
+    invalidate();
     state.xray = on;
     orrery.setXRayMode(on);
     btnXRay.classList.toggle('is-active', on);
@@ -594,6 +661,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   });
 
   function setDomeVisible(v) {
+    invalidate();
     state.domeVisible = v;
     orrery.domeGroup.visible = v;
     btnDome.classList.toggle('is-active', v);
@@ -655,12 +723,6 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     windingHeld = false;
   });
 
-  // 操作指南面板开关
-  btnGuide.addEventListener('click', () => {
-    const shown = guidePanel.classList.toggle('is-open');
-    btnGuide.setAttribute('aria-expanded', String(shown));
-  });
-
   // 高清拓印 PNG 导出（含朱砂印章与刊物题跋）
   btnStamp.addEventListener('click', () => {
     composer.render();
@@ -681,7 +743,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
 
     // 左下题跋
     ctx.fillStyle = 'rgba(245, 232, 204, 0.92)';
-    ctx.font = `700 ${Math.round(sealSize * 0.44)}px "Noto Serif SC", "Songti SC", serif`;
+    ctx.font = `700 ${Math.round(sealSize * 0.44)}px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif`;
     ctx.fillText('渾天 · 精密天文機芯', pad * 1.2, h - pad * 1.65);
 
     ctx.fillStyle = 'rgba(205, 178, 126, 0.78)';
@@ -697,7 +759,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     ctx.lineWidth = 2;
     ctx.strokeRect(sx + 4, sy + 4, sealSize - 8, sealSize - 8);
     ctx.fillStyle = '#f7ecd6';
-    ctx.font = `900 ${Math.round(sealSize * 0.44)}px "Noto Serif SC", "Songti SC", serif`;
+    ctx.font = `900 ${Math.round(sealSize * 0.44)}px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('止一', sx + sealSize / 2, sy + sealSize / 2 + 1);
@@ -713,8 +775,8 @@ import { OrrerySoundEngine } from './orrery/audio.js';
 
   // 键盘快捷键
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    if (e.code === 'Space') {
+    if (document.body.classList.contains('static') || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
       e.preventDefault();
       setPaused(!state.paused);
     } else if (e.key === 'e' || e.key === 'E') {
@@ -734,9 +796,13 @@ import { OrrerySoundEngine } from './orrery/audio.js';
 
   // 窗口尺寸响应
   window.addEventListener('resize', () => {
+    invalidate();
     const w = window.innerWidth;
     const h = window.innerHeight;
     camera.aspect = w / h;
+    const zoom = framing(state.activeCam === 'hero' && state.explodeTarget > 0.5 ? 'exploded' : state.activeCam);
+    if (camFlight.active) camFlight.toZoom = zoom;
+    else camera.zoom = zoom;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
@@ -746,6 +812,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   });
 
   // ---------- 9. 初始化布光、滑块变量与实时时钟显示 ----------
+  flyToCamera('hero', true);
   applyMood('study', true);
   [sliderSpeed, sliderExplode, sliderMusicVol, sliderMechVol].forEach(syncRangeCSS);
   setPaused(state.paused);
@@ -770,7 +837,7 @@ import { OrrerySoundEngine } from './orrery/audio.js';
   let hudTickAcc = 0;
 
   function animate() {
-    requestAnimationFrame(animate);
+    frame = null;
     const dt = Math.min(clock.getDelta(), 0.05);
     realTime += dt;
 
@@ -788,12 +855,15 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     state.simTime += dt * effectiveSpeed;
 
     // 爆炸视图丝滑插值
-    state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * (1 - Math.exp(-dt * 6.5));
+    if (reducedMotion) state.explodeCurrent = state.explodeTarget;
+    else state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * (1 - Math.exp(-dt * 6.5));
 
     // 电影运镜平滑飞行
     if (camFlight.active) {
       camFlight.t = Math.min(1, camFlight.t + dt / camFlight.dur);
       const ease = 1 - Math.pow(1 - camFlight.t, 3);
+      camera.zoom = THREE.MathUtils.lerp(camFlight.fromZoom, camFlight.toZoom, ease);
+      camera.updateProjectionMatrix();
       camera.position.lerpVectors(camFlight.fromPos, camFlight.toPos, ease);
       controls.target.lerpVectors(camFlight.fromTarget, camFlight.toTarget, ease);
       if (camFlight.t >= 1) camFlight.active = false;
@@ -831,16 +901,35 @@ import { OrrerySoundEngine } from './orrery/audio.js';
     }
 
     composer.render();
+    if (!reducedMotion || !state.paused) invalidate();
   }
 
+  function syncVisibility() {
+    const stopped = document.hidden || document.body.classList.contains('static');
+    sound.setBackgrounded(stopped);
+    if (stopped) {
+      cancelAnimationFrame(frame);
+      frame = null;
+      windingHeld = false;
+      clock.stop();
+    } else if (frame === null) {
+      clock.start();
+      invalidate();
+    }
+  }
+  document.addEventListener('visibilitychange', syncVisibility);
+  canvas.addEventListener('webglcontextlost', syncVisibility);
+
   // 隐藏加载遮罩并开始首帧渲染
-  orrery.update(state.simTime, 0, 0, 1);
+  updateClockHUD(orrery.update(state.simTime, 0, 0, 1).solarTermIndex);
   composer.render();
   if (loadingOverlay) {
     loadingOverlay.classList.add('is-done');
     setTimeout(() => loadingOverlay.remove(), 650);
   }
-  animate();
+  ready = true;
+  controls.addEventListener('change', invalidate);
+  if (!reducedMotion) syncVisibility();
 
   // 供调试与多角度视觉巡检使用的只读/受控句柄
   window.__ORRERY__ = {

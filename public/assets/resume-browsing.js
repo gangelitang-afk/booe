@@ -33,6 +33,7 @@
     "yunque": "云阙 · 指尖金山水",
     "pond": "一池游鱼",
     "ink-field": "浑天 · 精密天文机芯",
+    "resume-studio": "resume-studio 简历工程工作台",
     "job-radar": "job-radar 求职雷达",
     "zishen": "紫神 · 天纪命理",
     "agent-memory": "Agent Memory 体系与原理",

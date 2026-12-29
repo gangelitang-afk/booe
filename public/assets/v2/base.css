@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#0b1016;--gallery-ink:#f4f5f6;--muted:#a1aab5;--gold:#ffda91;--rule:#ffffff24;--edge:max(5.55vw,(100vw - 1504px)/2);--serif:'Noto Serif SC','Songti SC','STSong',SimSun,serif}
-body{background:var(--bg);color:var(--gallery-ink);font:15px/1.55 Arial,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;margin:0;-webkit-font-smoothing:antialiased}
+:root{color-scheme:dark;--bg:#0b1016;--gallery-ink:#f4f5f6;--muted:#a1aab5;--gold:#ffda91;--rule:#ffffff24;--edge:max(5.55vw,(100vw - 1504px)/2);--serif:"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif}
+body{background:var(--bg);color:var(--gallery-ink);font:15px/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;margin:0;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
 button,a{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;color:inherit;cursor:pointer;text-decoration:none;background:none;outline-offset:4px;border:0;padding:0;transition:color .18s,background-color .18s,border-color .18s}
 button{min-height:44px}

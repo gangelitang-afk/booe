@@ -41,3 +41,14 @@ article th,article tbody tr:nth-child(even) {background:var(--panel)}
   .supplement {display:none}
   :root {--ink:black;--muted:#424242;--panel:white;--paper:white}
 }
+
+.tool-pair {display:flex; gap:24px; align-items:center; padding:24px 48px; background:var(--panel);
+  border-block:1px solid var(--line); color:var(--muted); text-decoration:none; font-size:15px; line-height:1.7}
+.tool-pair img {width:160px}
+.tool-pair strong {display:block; font-size:20px; color:var(--ink)}
+.tool-pair:hover strong {color:var(--deep)}
+@media(max-width:620px) {
+  .tool-pair {display:block; padding:22px}
+  .tool-pair img {display:block; width:112px; margin-bottom:12px}
+  .tool-pair strong {font-size:17px}
+}

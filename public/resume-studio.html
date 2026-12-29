@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>resume-studio · 简历工程工作台｜止一的数字基地</title>
+  <meta name="description" content="用一份 YAML 事实母版编排针对岗位的简历。翻看五国虚构样张和面试防卫卡，复制本地 Python 命令，核对 PDF 页数与 ATS 文本。">
+  <link rel="canonical" href="https://booe.xyz/resume-studio.html">
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/india.css">
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
+  <link rel="stylesheet" href="assets/resume-studio/studio.css">
+  <script src="assets/resume-browsing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#report">跳到正文</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
+  </header>
+
+  <main>
+    <section class="proof" aria-labelledby="page-title">
+      <div>
+        <div class="edition">实验室　/　开源工具　 ·　 MIT</div>
+        <h1 id="page-title">resume-studio<span>简历工程工作台</span></h1>
+        <p class="intro">换一份岗位，重新挑选证据。把日期、职责和成果留在同一份母版里，再为简历上的每个数字准备一次追问。</p>
+        <div class="actions">
+          <a class="button" href="#install">本地试跑 ↓</a>
+          <a href="https://github.com/gangelitang-afk/resume-studio" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+        </div>
+        <h2 id="gallery">样张室 <small>五份虚构履历 · 一张演练卡</small></h2>
+        <div class="samples" role="group" aria-labelledby="gallery">
+          <button data-style="tech_minimal" aria-pressed="true">中国<span>技术极简</span></button>
+          <button data-style="data_dashboard" aria-pressed="false">巴西<span>数据看板</span></button>
+          <button data-style="jp_shokumu" aria-pressed="false">日本<span>职务经历书</span></button>
+          <button data-style="kr_toss" aria-pressed="false">韩国<span>产品设计</span></button>
+          <button data-style="na_serif" aria-pressed="false">美国<span>经典衬线</span></button>
+          <button data-style="interview_card" aria-pressed="false">面试<span>防卫卡</span></button>
+        </div>
+      </div>
+      <figure>
+        <button id="preview" aria-label="放大当前样张">
+          <img width="1240" height="1754" src="assets/resume-studio/tech_minimal.webp" alt="中国 · 技术极简简历">
+        </button>
+        <figcaption><span id="label" aria-live="polite">01　/　tech_minimal</span><span>点击放大 ⤢</span></figcaption>
+      </figure>
+    </section>
+    <dialog aria-label="样张大图">
+      <div class="zoom-tools"><button id="zoom">原始尺寸</button><button id="close">关闭 ×</button></div>
+      <div class="sheet"><img alt=""></div>
+    </dialog>
+    <div class="reading-bar">
+      <span>工作流笔记　/　约 3 分钟</span>
+      <div>
+        <button id="font-toggle" aria-pressed="false">大字阅读</button>
+        <button id="copy-link">复制章节链接</button>
+      </div>
+    </div>
+    <div class="reading-layout">
+      <aside class="sidebar">
+        <details id="contents" open>
+          <summary>页面目录 <span>＋</span></summary>
+          <nav aria-label="页面章节">
+            <a class="nav-link" href="#gallery">翻看样张</a>
+            <a class="nav-link" href="#workflow"><span>01</span>从母版到面试</a>
+            <a class="nav-link" href="#evidence"><span>02</span>追问一个数字</a>
+            <a class="nav-link" href="#install"><span>03</span>在本地试跑</a>
+          </nav>
+        </details>
+      </aside>
+      <article id="report">
+        <section id="workflow">
+          <h2 class="chapter-title">同一段经历，怎样写给不同的读者？</h2>
+          <p>假设你在一家软件公司负责新用户上手。应聘产品分析师，可以先写实验设计。应聘客户成功经理，可以先讲团队如何发现用户卡在了导入步骤。两个版本里的实验周期、样本数和你的职责应该一致。</p>
+          <div class="process">
+            <svg viewBox="0 0 300 356" role="img" aria-labelledby="flow-title">
+              <title id="flow-title">从 YAML 事实母版、JD 策略简报，到五国模板输出及核验，最后生成一页面试防卫卡</title>
+              <path d="M24 35V310" stroke="var(--jade)" stroke-dasharray="3 4"/>
+              <g fill="var(--paper)" stroke="var(--jade)" stroke-width="1.5">
+                <circle cx="24" cy="35" r="18"/><circle cx="24" cy="116" r="18"/>
+                <circle cx="24" cy="203" r="18"/><circle cx="24" cy="310" r="18"/>
+              </g>
+              <g fill="var(--seal)" text-anchor="middle" font-weight="bold">
+                <text x="24" y="41">1</text><text x="24" y="122">2</text><text x="24" y="209">3</text><text x="24" y="316">4</text>
+              </g>
+              <g fill="var(--ink)" font-size="18" font-weight="bold">
+                <text x="58" y="32">YAML 事实母版</text><text x="58" y="113">JD 策略简报</text>
+                <text x="58" y="200">五国模板 · 排版与核验</text><text x="58" y="307">一页面试防卫卡</text>
+              </g>
+              <g fill="var(--jade)" font-size="15">
+                <text x="58" y="56">SSOT · 唯一事实来源</text><text x="58" y="137">岗位要求 → 项目证据</text>
+                <text x="58" y="224">HTML / PDF / DOCX</text><text x="58" y="246">Auto-Fit + ATS 核验</text>
+                <text x="58" y="331">Interview Defense Card</text>
+              </g>
+            </svg>
+            <div>
+              <p>先把确定的事实写入 YAML。把目标、估算和实测结果分开，再读职位描述（JD），把每条要求对应到能举证的经历。缺少证据的地方留给自己核实。</p>
+              <p>每个岗位单独保存一份选材方案。模板负责版式，Auto-Fit 调整排版密度。上方样张来自五位不同的虚构候选人，切换模板本身不会翻译正文。</p>
+            </div>
+          </div>
+        </section>
+        <section id="evidence">
+          <h2>把「41% → 49%」讲清楚</h2>
+          <p>打开美国样张，再翻到面试防卫卡。七日激活率提高了 <strong>8 个百分点</strong>。这组数字来自 12,400 次试用，衡量的是用户开始使用产品，不能据此推断付费转化也提高了。</p>
+          <p>如果面试官追问「你具体做了什么」，这位候选人可以说，自己定义了激活指标、分析了实验结果，设计同事制作了示例工作区，工程团队负责分组。把这些边界写进 <code>interview_notes</code>，留作个人演练。<strong>防卫卡不要随简历投递。</strong></p>
+        </section>
+        <section id="install">
+          <h2>在本地试跑一份虚构简历</h2>
+          <p>准备 Git、Python 3.10–3.12 和 Edge、Chrome 或 Chromium。在新目录中打开终端，Windows PowerShell 先运行 <code>$env:PYTHONUTF8 = "1"</code>。</p>
+          <div class="command">
+            <div>安装依赖 · 初始化示例<button data-copy="setup">复制安装命令</button></div>
+            <pre id="setup">git clone https://github.com/gangelitang-afk/resume-studio.git
+cd resume-studio
+python -m pip install -r requirements.txt
+python scripts/resume_studio_cli.py --data-dir ../studio-demo init --with-demo</pre>
+          </div>
+          <div class="command">
+            <div>生成美国版与防卫卡<button data-copy="build">复制运行命令</button></div>
+            <pre id="build">python scripts/resume_studio_cli.py --data-dir ../studio-demo build --variant variants/us_variant.yaml --styles na_serif --lengths 1page --formats html pdf docx --card-pdf</pre>
+          </div>
+          <p>在 <code>../studio-demo/output/</code> 打开 <code>qa_report.json</code>，检查页数，再把 PDF 和 <code>_preview/*_ats.txt</code> 并排看一遍。岗位关键词有没有丢失？日期还和对应的公司排在一起吗？这一步能发现文本提取问题，无法保证通过招聘系统的筛选。</p>
+        </section>
+      </article>
+    </div>
+    <a class="tool-pair" href="job-radar.html">
+      <img src="assets/v2/media/radar.svg" alt="">
+      <span>还在选岗位？<strong>job-radar · 求职机会雷达 →</strong>先按意愿和胜率筛出目标，再为每个岗位准备一份选材方案。</span>
+    </a>
+  </main>
+  <footer><a href="./">止一的数字基地 · BOOE.XYZ</a><span>resume-studio / MIT</span></footer>
+  <p class="toast" role="status" aria-live="polite"></p>
+  <script src="assets/india.js"></script>
+  <script src="assets/resume-studio/studio.js"></script>
+</body>
+</html>

@@ -53,6 +53,13 @@
       desc: '收录 2025–2026 年度 AI 工具演进与“机甲驾驶员”长引文，在算力狂飙年代保留一点清醒与手作温度。'
     },
     {
+      href: 'resume-studio.html',
+      tag: '实验室 · 开源工具',
+      tone: 'green',
+      title: 'resume-studio 简历工程工作台',
+      desc: '从 YAML 事实母版到一页面试防卫卡，翻看五国简历样张。'
+    },
+    {
       href: 'job-radar.html',
       tag: '实验室 · 开源 Skill',
       tone: 'green',

@@ -2,14 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#130e0a">
   <title>浑天 · 精密天文机芯 · 止一的数字基地</title>
   <meta name="description" content="博物馆级 3D 写实机械天文钟：真渐开线啮合轮系、外露飞行陀飞轮、二十四节气与二十八宿黄道浑天仪、太阳体积着色器、蓝宝石玻璃钟罩与电影级生成式室内乐配乐。">
   <link rel="canonical" href="https://booe.xyz/ink-field.html">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/digital-base.css">
   <script type="importmap">
     {
@@ -33,8 +30,8 @@
       --muted: rgba(235, 223, 200, 0.64);
       --cinnabar: #c94635;
       --cinnabar-glow: rgba(201, 70, 53, 0.24);
-      --font-display: "Noto Serif SC", "Songti SC", "STSong", serif;
-      --font-latin: "Cinzel", Georgia, serif;
+      --font-display: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      --font-latin: Georgia, serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
@@ -170,16 +167,6 @@
     }
 
     /* 右上控制组 */
-    .hud-top-right {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      position: relative;
-    }
-
     .hud-pill-group {
       display: inline-flex;
       align-items: center;
@@ -488,21 +475,6 @@
       pointer-events: none;
     }
 
-    .console-bar {
-      pointer-events: auto;
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 12px 18px;
-      background: var(--glass-surface);
-      border: 1px solid var(--gold-line);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      display: grid;
-      grid-template-columns: auto 1fr 1fr auto;
-      gap: 16px 22px;
-      align-items: center;
-    }
-
     .console-actions {
       display: inline-flex;
       align-items: center;
@@ -530,14 +502,6 @@
       font-family: var(--font-mono);
       color: var(--gold-bright);
       font-weight: 600;
-    }
-
-    .console-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-      white-space: nowrap;
     }
 
     .cam-pills {
@@ -598,7 +562,7 @@
 
       appearance: none;
       inline-size: 100%;
-      block-size: 26px;
+      block-size: 44px;
       margin: 0;
       padding: 0;
       border: 0;
@@ -708,30 +672,57 @@
       }
     }
 
-    @media (max-width: 960px) {
-      .hud-top { padding: 12px 14px; }
-      .hud-title small { display: none; }
-      .hud-bottom { padding: 0 12px 12px; }
-      .console-bar {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px 14px;
-        padding: 10px 12px;
-      }
-      .console-actions { grid-column: 1 / -1; }
-      .console-meta {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
+    button, .hud-back, .audio-toggle { min-width:44px; min-height:44px; justify-content:center }
+    .hud-back { display:inline-flex; align-items:center; font-size:14px; color:var(--ivory) }
+    .hud-top, .hud-bottom { height:50px; padding:3px 4vw; background:rgba(19,14,10,.94) }
+    .hud-top { align-items:center; gap:4px; box-shadow:inset 0 -1px var(--gold-line) }
+    .hud-top button { pointer-events:auto }
+    .hud-brand, .hud-btn { padding:0; border:0; background:none; backdrop-filter:none }
+    .hud-btn, .cam-btn, .chapter-btn { font-size:14px; letter-spacing:0 }
+    .hud-btn { padding-inline:10px }
+    .hud-btn.is-active, button[aria-expanded=true] { background:#dfb97121; color:var(--gold-bright) }
+    .hud-bottom { display:flex; justify-content:center; box-shadow:inset 0 1px var(--gold-line) }
+    .dock, .drawer { pointer-events:auto; width:min(100%,440px) }
+    .dock, .cam-pills, .console-actions, .hud-pill-group { display:flex; gap:4px }
+    :is(.dock,.drawer) button { flex:1; padding-inline:2px; white-space:nowrap }
+    .drawer { position:absolute; bottom:100%; padding:14px; max-height:calc(100dvh - 110px);
+      overflow:auto; overscroll-behavior:contain; background:#19140ff7; border:1px solid var(--gold-line);
+      border-radius:16px 16px 0 0; box-shadow:0 -10px 36px #0004 }
+    .drawer > * + * { margin-top:12px }
+    .astro-readout { display:flex; justify-content:space-between; font-size:13px }
+    .drawer .hud-pill-group .hud-btn { padding:0; font-size:13px }
+    .drawer .hud-btn { box-shadow:inset 0 0 0 1px var(--gold-line); border-radius:6px; font-size:13px }
+    .drawer .hud-pill-group { border:0; padding:0 }
+    .drawer .slider-label { font-size:13px }
+    .drawer .console-actions { flex-wrap:nowrap }
+    .part-card { max-height:calc(100dvh - 140px); overflow:auto }
+    .part-card:not(.is-open), .audio-popover:not(.is-open), .guide-panel:not(.is-open) { display:none }
+    .drawer :is(.audio-popover,.guide-panel) { position:static; width:100%; padding:12px; transform:none }
+    .static :is(#stage,.hud-bottom,#btnSoundMain,.part-card,.toast-seal) { display:none }
+    #fallback { margin:52px auto 0; text-align:center; padding:16px; max-width:520px; max-height:calc(100dvh - 52px); overflow:auto }
+    #fallback img { width:100%; height:36vh; object-fit:contain }
+    #fallback h1 { font:700 24px var(--font-display); color:var(--gold) }
+    #fallback p { line-height:1.7; font-size:15px }
+    #fallback button { border:1px solid var(--gold) }
+    @media(max-width:740px) {
+      .hud-title small, .hud-title strong span { display:none }
+      .hud-brand { gap:6px }
+      .hud-top { padding-inline:12px }
+      .hud-bottom { padding-inline:0 }
+      .hud-top .hud-btn { padding:0 4px; font-size:13px }
+      .drawer { padding:12px }
+      .chapter-btn { font-size:12px }
     }
-
-    @media (max-width: 600px) {
-      .hud-top { flex-direction: column; align-items: stretch; gap: 8px; }
-      .hud-top-right { justify-content: flex-start; gap: 6px; }
-      .hud-pill-group .hud-btn { padding: 4px 7px; font-size: 11px; }
-      .hud-btn { padding: 6px 9px; font-size: 11px; }
-      .console-bar { grid-template-columns: 1fr; }
+    @media(max-height:555px) {
+      .hud-top,.hud-bottom { height:44px; padding-block:0 }
+    }
+    .short-back { display:none }
+    @media(max-height:488px) and (max-width:740px) {
+      .short-back { display:inline-flex; justify-content:center; flex:1 }
+      .drawer { width:min(100vw,440px); max-height:calc(100dvh - 50px) }
+      .drawer .hud-top { position:static; display:flex; padding:0; margin:0 0 12px }
+      .drawer .hud-title, .drawer .hud-sep { display:none }
+      .drawer #btnSoundMain { flex:0 0 110px }
     }
   </style>
   <script src="assets/resume-browsing.js" defer></script>
@@ -749,25 +740,90 @@
   <header class="hud-top" aria-label="展柜主控制栏">
     <div class="hud-brand">
       <a class="hud-back" href="lab.html">← 实验室</a>
+      <a class="hud-back" href="./">首页</a>
       <span class="hud-sep" aria-hidden="true"></span>
       <span class="hud-title">
-        <strong>浑天 · 天文机芯</strong>
+        <strong>浑天<span> · 天文机芯</span></strong>
         <small>GRAND BRASS ORRERY</small>
       </span>
     </div>
 
-    <div class="hud-top-right">
+    <button class="hud-btn hud-btn--music" id="btnSoundMain" type="button" aria-pressed="false" title="开启电影室内乐配乐与机芯擒纵声 (快捷键 M)">开启配乐</button>
+  </header>
+
+  <!-- 左侧点击部件剖视卡片 -->
+  <aside class="part-card" id="partCard" aria-live="polite" aria-label="机件工艺说明">
+    <div class="part-card__top">
+      <div>
+        <p class="part-card__sub" id="partSubtitle">FLYING TOURBILLON</p>
+        <h2 class="part-card__title" id="partTitle">飞行陀飞轮与擒纵机构</h2>
+      </div>
+      <button class="part-card__close" id="btnClosePart" type="button" aria-label="关闭说明">×</button>
+    </div>
+    <div class="part-card__spec" id="partSpec">2.5Hz 摆轮 · 蓝钢游丝 · 15 齿勾齿轮</div>
+    <p class="part-card__desc" id="partDesc"></p>
+  </aside>
+
+
+  <div class="toast-seal" id="toastSeal" role="status" aria-live="polite">
+    <span class="seal-chip">止一</span>
+    <span id="toastText">已拓印高清画幅</span>
+  </div>
+
+  <footer class="hud-bottom" aria-label="机芯与星象控制台">
+    <div class="dock">
+      <a class="hud-back short-back" href="lab.html">← 返回</a>
+      <button class="hud-btn" id="btnPause" type="button" title="空格键暂停或恢复运转">定格</button>
+      <button class="hud-btn" id="btnExplode" type="button" aria-pressed="false" title="快捷键 E：展开工程爆炸拆解视图">拆解</button>
+      <button class="hud-btn" id="btnViews" aria-controls="views" aria-expanded="false">机位</button>
+      <button class="hud-btn" id="btnTools" aria-controls="tools" aria-expanded="false">调校</button>
+    </div>
+    <section class="drawer" id="views" aria-label="观察机位" hidden>
+        <div class="cam-pills" role="group" aria-label="电影机位预设">
+          <button class="cam-btn is-active" type="button" data-cam="hero">全景</button>
+          <button class="cam-btn" type="button" data-cam="tourbillon">陀飞轮</button>
+          <button class="cam-btn" type="button" data-cam="celestial">天球</button>
+          <button class="cam-btn" type="button" data-cam="top">俯视</button>
+        </div>
+    </section>
+    <section class="drawer" id="tools" aria-label="机芯调校" hidden>
+        <div class="astro-readout">
+          <span id="termReadout">节气 · 春分</span>
+          <span id="clockReadout">T +024.0s</span>
+        </div>
+      <div class="console-actions">
+        <button class="hud-btn" id="btnWind" type="button" title="按住为发条上链加速运转">上链</button>
+        <button class="hud-btn" id="btnSyncNow" type="button" title="同步至当前真实北京时间与当期节气">实时天象</button>
+        <button class="hud-btn" id="btnXRay" type="button" aria-pressed="false" title="快捷键 X：切换工程透视剖面">透视</button>
+        <button class="hud-btn is-active" id="btnDome" type="button" aria-pressed="true" title="快捷键 G：开启或取下蓝宝石水晶玻璃罩">玻璃罩</button>
+      </div>
+      <div class="slider-block">
+        <div class="slider-label">
+          <label for="sliderSpeed">时光流速（支持倒转）</label>
+          <output id="speedReadout" for="sliderSpeed">+1.0×</output>
+        </div>
+        <input class="horo-slider" type="range" id="sliderSpeed" min="-10" max="10" step="0.5" value="1" aria-valuetext="+1.0×">
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-label">
+          <label for="sliderExplode">工程爆炸拆解轴距</label>
+          <output id="explodeReadout" for="sliderExplode">0%</output>
+        </div>
+        <input class="horo-slider" type="range" id="sliderExplode" min="0" max="100" step="1" value="0">
+      </div>
+
       <div class="hud-pill-group" role="group" aria-label="电影级布光方案">
         <button class="hud-btn is-active" type="button" data-mood="study" aria-pressed="true">午后斜阳</button>
         <button class="hud-btn" type="button" data-mood="midnight" aria-pressed="false">深夜台灯</button>
         <button class="hud-btn" type="button" data-mood="vitrine" aria-pressed="false">展柜冷光</button>
       </div>
 
-      <button class="hud-btn hud-btn--music" id="btnSoundMain" type="button" aria-pressed="false" title="开启电影室内乐配乐与机芯擒纵声 (快捷键 M)">开启配乐</button>
-      <button class="hud-btn" id="btnAudioMixer" type="button" aria-expanded="false" aria-controls="audioPopover" title="展开配乐乐章与混音调音台">调音</button>
-      <button class="hud-btn" id="btnGuide" type="button" aria-expanded="false" aria-controls="guidePanel" title="操作与快捷键说明">说明</button>
-      <button class="hud-btn hud-btn--stamp" id="btnStamp" type="button" title="盖章导出当前 3D 画幅为高清 PNG">拓印</button>
-
+      <div class="console-actions">
+        <button class="hud-btn" id="btnAudioMixer" type="button" aria-expanded="false" aria-controls="audioPopover" title="展开配乐乐章与混音调音台">调音</button>
+        <button class="hud-btn" id="btnGuide" type="button" aria-expanded="false" aria-controls="guidePanel" title="操作与快捷键说明">说明</button>
+        <button class="hud-btn hud-btn--stamp" id="btnStamp" type="button" title="盖章导出当前 3D 画幅为高清 PNG">拓印</button>
+      </div>
       <!-- 配乐与机芯声学调音台 -->
       <section class="audio-popover" id="audioPopover" aria-label="配乐与机芯混音台">
         <div class="audio-head">
@@ -804,23 +860,6 @@
           </div>
         </div>
       </section>
-    </div>
-  </header>
-
-  <!-- 左侧点击部件剖视卡片 -->
-  <aside class="part-card" id="partCard" aria-live="polite" aria-label="机件工艺说明">
-    <div class="part-card__top">
-      <div>
-        <p class="part-card__sub" id="partSubtitle">FLYING TOURBILLON</p>
-        <h2 class="part-card__title" id="partTitle">飞行陀飞轮与擒纵机构</h2>
-      </div>
-      <button class="part-card__close" id="btnClosePart" type="button" aria-label="关闭说明">×</button>
-    </div>
-    <div class="part-card__spec" id="partSpec">2.5Hz 摆轮 · 蓝钢游丝 · 15 齿勾齿轮</div>
-    <p class="part-card__desc" id="partDesc"></p>
-  </aside>
-
-  <!-- 右下操作提示 -->
   <aside class="guide-panel" id="guidePanel" aria-label="操作指南">
     <strong>拖拽画面 / 滚轮缩放</strong>：360° 贴近审视齿轮咬合与日内瓦条纹<br>
     <strong>点击任意 3D 机件</strong>：呼出工艺剖析卡（陀飞轮、地球、土星、浑天环等）<br>
@@ -829,54 +868,40 @@
     <strong>快捷键</strong>：空格定格 · M 开关配乐 · 1–4 切换电影机位
   </aside>
 
-  <div class="toast-seal" id="toastSeal" role="status" aria-live="polite">
-    <span class="seal-chip">止一</span>
-    <span id="toastText">已拓印高清画幅</span>
-  </div>
-
-  <!-- 底部控制台 -->
-  <footer class="hud-bottom" aria-label="机芯与星象控制台">
-    <div class="console-bar">
-      <div class="console-actions">
-        <button class="hud-btn" id="btnPause" type="button" title="空格键暂停或恢复运转">定格</button>
-        <button class="hud-btn" id="btnWind" type="button" title="按住为发条上链加速运转">上链</button>
-        <button class="hud-btn" id="btnSyncNow" type="button" title="同步至当前真实北京时间与当期节气">实时天象</button>
-        <button class="hud-btn" id="btnExplode" type="button" aria-pressed="false" title="快捷键 E：展开工程爆炸拆解视图">爆炸拆解</button>
-        <button class="hud-btn" id="btnXRay" type="button" aria-pressed="false" title="快捷键 X：切换工程透视剖面">透视</button>
-        <button class="hud-btn is-active" id="btnDome" type="button" aria-pressed="true" title="快捷键 G：开启或取下蓝宝石水晶玻璃罩">玻璃罩</button>
-      </div>
-
-      <div class="slider-block">
-        <div class="slider-label">
-          <label for="sliderSpeed">时光流速（支持倒转）</label>
-          <output id="speedReadout" for="sliderSpeed">+1.0×</output>
-        </div>
-        <input class="horo-slider" type="range" id="sliderSpeed" min="-10" max="10" step="0.5" value="1" aria-valuetext="+1.0×">
-      </div>
-
-      <div class="slider-block">
-        <div class="slider-label">
-          <label for="sliderExplode">工程爆炸拆解轴距</label>
-          <output id="explodeReadout" for="sliderExplode">0%</output>
-        </div>
-        <input class="horo-slider" type="range" id="sliderExplode" min="0" max="100" step="1" value="0">
-      </div>
-
-      <div class="console-meta">
-        <div class="cam-pills" role="group" aria-label="电影机位预设">
-          <button class="cam-btn is-active" type="button" data-cam="hero">全景</button>
-          <button class="cam-btn" type="button" data-cam="tourbillon">陀飞轮</button>
-          <button class="cam-btn" type="button" data-cam="celestial">天球</button>
-          <button class="cam-btn" type="button" data-cam="top">俯视</button>
-        </div>
-        <div class="astro-readout">
-          <span id="termReadout">节气 · 春分</span>
-          <span id="clockReadout">T +024.0s</span>
-        </div>
-      </div>
-    </div>
+    </section>
   </footer>
 
-  <script type="module" src="assets/ink-field.js"></script>
+  <section id="fallback" role="status" hidden>
+    <img src="assets/v2/media/clock.webp" alt="浑天的黄铜轮系与天球静照">
+    <h1>浑天 · 静态展览</h1>
+    <p>WebGL 画面暂不可用。可尝试开启硬件加速，或换用支持 WebGL 2 的浏览器。</p>
+    <button class="hud-btn" onclick="location.reload()">重新加载机芯</button>
+  </section>
+  <script type="module">
+    const canvas = document.querySelector('#stage');
+    const header = document.querySelector('.hud-top');
+    const tools = document.querySelector('#tools');
+    const compact = matchMedia('(max-height:488px) and (max-width:740px)');
+    function fitNavigation() {
+      if (compact.matches && !document.body.classList.contains('static')) tools.prepend(header);
+      else canvas.after(header);
+    }
+    compact.addEventListener('change', fitNavigation);
+    fitNavigation();
+    function showStill() {
+      document.body.classList.add('static');
+      fitNavigation();
+      document.querySelector('#fallback').hidden = false;
+      document.querySelector('#loadingOverlay')?.remove();
+    }
+    canvas.addEventListener('webglcontextlost', showStill);
+    try {
+      const context = canvas.getContext('webgl2', {antialias:true, powerPreference:'high-performance', preserveDrawingBuffer:true});
+      if (!context) showStill();
+      else await import('./assets/ink-field.js');
+    } catch {
+      showStill();
+    }
+  </script>
 </body>
 </html>

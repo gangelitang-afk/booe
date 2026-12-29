@@ -6,10 +6,6 @@
 <meta name="artifact-type" content="dashboard">
 <meta name="design-style" content="kiln">
 <title>紫神 · 《天纪》全息命理工作台</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
 <style>
 :root {
   color-scheme: light;
@@ -53,9 +49,9 @@
   --data-context: #c7bfb0;
 
   /* 字体 */
-  --font-headline: 'Noto Serif SC', 'Shippori Mincho', serif;
-  --font-body: 'Noto Sans SC', 'Plus Jakarta Sans', sans-serif;
-  --font-label: 'Geist Mono', 'Noto Sans SC', monospace;
+  --font-headline: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-label: ui-monospace, Consolas, monospace;
 
   /* 形状与效果 */
   --rounded: 0.1875rem;
@@ -881,7 +877,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 </style>
 </head>
 <body>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px clamp(12px,4vw,32px);background:#efe8d8;border-bottom:1px solid #d4cdbe;font:13px/1.4 'Noto Sans SC',sans-serif;color:#565c68"><a href="lab.html" style="color:#211f19;text-decoration:none;font-weight:600">&larr; 数字基地 · 实验室</a><span>传统文化研习，仅供娱乐参考</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px clamp(12px,4vw,32px);background:#efe8d8;border-bottom:1px solid #d4cdbe;font:13px/1.4 var(--font-body);color:#565c68"><a href="lab.html" style="color:#211f19;text-decoration:none;font-weight:600">&larr; 数字基地 · 实验室</a><span>传统文化研习，仅供娱乐参考</span></div>
 
 <header class="studio-header">
   <div class="studio-header-inner">
@@ -895,7 +891,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <button type="button" class="btn btn-sm" onclick="loadSampleCase(0)">范例：七杀朝斗</button>
         <button type="button" class="btn btn-sm" onclick="loadSampleCase(1)">范例：日月并明</button>
         <button type="button" class="btn btn-sm btn-primary" onclick="exportReport()">
-          <i data-lucide="download" style="width:15px;height:15px;"></i> 导出命理简报
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M3 14v5h16v-5M11 2v12m-5-5 5 5 5-5"/></svg> 导出命理简报
         </button>
       </div>
       <div class="seal-stamp" aria-hidden="true">天纪紫神</div>
@@ -906,19 +902,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 <nav class="nav-bar" aria-label="功能模块切换">
   <div class="nav-inner">
     <button type="button" class="nav-tab active" data-tab="ziwei" onclick="switchTab('ziwei')">
-      <i data-lucide="compass" style="width:16px;height:16px;"></i> 紫微斗数详批
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M11 1a10 10 0 1 0 0 20 10 10 0 1 0 0-20M6 16l3-7 7-3-3 7z"/></svg> 紫微斗数详批
     </button>
     <button type="button" class="nav-tab" data-tab="tianji" onclick="switchTab('tianji')">
-      <i data-lucide="layers" style="width:16px;height:16px;"></i> 天纪道 · 六十四卦
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M1 6l10-5 10 5-10 5zM1 11l10 5 10-5M1 16l10 5 10-5"/></svg> 天纪道 · 六十四卦
     </button>
     <button type="button" class="nav-tab" data-tab="dimai" onclick="switchTab('dimai')">
-      <i data-lucide="home" style="width:16px;height:16px;"></i> 地脉道 · 阳宅名位
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M1 10l10-9 10 9M4 8v12h5v-7h4v7h5V8"/></svg> 地脉道 · 阳宅名位
     </button>
     <button type="button" class="nav-tab" data-tab="renjian" onclick="switchTab('renjian')">
-      <i data-lucide="eye" style="width:16px;height:16px;"></i> 人间道 · 相法心法
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M1 11Q11-4 21 11 11 26 1 11zM8 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg> 人间道 · 相法心法
     </button>
     <button type="button" class="nav-tab" data-tab="library" onclick="switchTab('library')">
-      <i data-lucide="book-open" style="width:16px;height:16px;"></i> 典籍速查与小六壬
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M11 5Q6 2 1 3v14q5-1 10 2 5-3 10-2V3q-5-1-10 2v14"/></svg> 典籍速查与小六壬
     </button>
   </div>
 </nav>
@@ -2578,9 +2574,6 @@ async function initApp() {
   filterKnowledgeBase();
   switchTab(APP_STATE.activeTab || `ziwei`);
 
-  if (window.lucide && typeof window.lucide.createIcons === 'function') {
-    window.lucide.createIcons();
-  }
   window.addEventListener('resize', () => {
     if (APP_STATE.activeTab === `ziwei`) drawTriadLines(APP_STATE.selectedZhi);
   });

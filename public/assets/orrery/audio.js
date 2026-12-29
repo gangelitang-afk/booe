@@ -315,6 +315,18 @@ export class OrrerySoundEngine {
   }
 
   // ==================== 电影级多声部编曲调度器 ====================
+  // Keep the playhead and the listener's mix while the audio clock is frozen.
+  setBackgrounded(hidden) {
+    if (!this.ctx) return;
+    if (hidden) {
+      this._stopScheduler();
+      this.ctx.suspend().catch(() => {});
+    } else if (this.musicEnabled || this.mechEnabled) {
+      this.ctx.resume().catch(() => {});
+      if (this.musicEnabled && !this._schedulerId) this._scheduleInterval();
+    }
+  }
+
   _startScheduler() {
     if (this._schedulerId) return;
     this._nextStepTime = this.ctx.currentTime + 0.08;
@@ -323,6 +335,10 @@ export class OrrerySoundEngine {
     const chapter = CHAPTERS[this.chapterKey];
     this._triggerWarmPad(chapter.chords[0], this._nextStepTime, 6.2);
 
+    this._scheduleInterval();
+  }
+
+  _scheduleInterval() {
     this._schedulerId = window.setInterval(() => this._scheduleLoop(), 60);
   }
 

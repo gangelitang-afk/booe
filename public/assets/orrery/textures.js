@@ -533,7 +533,7 @@ export function createHorizonDialMaps() {
     ctx.translate(cx + Math.cos(a) * 806, cy + Math.sin(a) * 806);
     ctx.rotate(a + Math.PI / 2);
     ctx.fillStyle = isCardinal ? '#f5dca4' : '#d5b270';
-    ctx.font = `${isCardinal ? '700 40px' : '600 34px'} "Noto Serif SC", "Songti SC", "STSong", serif`;
+    ctx.font = `${isCardinal ? '700 40px' : '600 34px'} "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(solarTerms[i], 0, 0);
@@ -543,7 +543,7 @@ export function createHorizonDialMaps() {
     bCtx.translate(cx + Math.cos(a) * 806, cy + Math.sin(a) * 806);
     bCtx.rotate(a + Math.PI / 2);
     bCtx.fillStyle = '#e5e5e5';
-    bCtx.font = `${isCardinal ? '700 40px' : '600 34px'} "Noto Serif SC", "Songti SC", "STSong", serif`;
+    bCtx.font = `${isCardinal ? '700 40px' : '600 34px'} "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif`;
     bCtx.textAlign = 'center';
     bCtx.textBaseline = 'middle';
     bCtx.fillText(solarTerms[i], 0, 0);
@@ -560,7 +560,7 @@ export function createHorizonDialMaps() {
     ctx.translate(cx + Math.cos(a) * 684, cy + Math.sin(a) * 684);
     ctx.rotate(a + Math.PI / 2);
     ctx.fillStyle = i % 3 === 0 ? '#e35542' : '#ebd093';
-    ctx.font = '700 46px "Noto Serif SC", "Songti SC", serif';
+    ctx.font = '700 46px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(branches[i], 0, 0);
@@ -670,13 +670,13 @@ export function createEclipticBandMaps() {
 
     // 宿名
     ctx.fillStyle = i % 7 === 0 ? '#e65a44' : '#f4da9c';
-    ctx.font = '700 46px "Noto Serif SC", "Songti SC", serif';
+    ctx.font = '700 46px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(mansions[i], xCenter, h * 0.5 - 6);
 
     bCtx.fillStyle = '#ededed';
-    bCtx.font = '700 46px "Noto Serif SC", "Songti SC", serif';
+    bCtx.font = '700 46px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif';
     bCtx.textAlign = 'center';
     bCtx.textBaseline = 'middle';
     bCtx.fillText(mansions[i], xCenter, h * 0.5 - 6);
@@ -748,7 +748,7 @@ export function createMakerPlaqueTexture() {
 
   // 主铭文
   ctx.fillStyle = '#f3d99d';
-  ctx.font = '900 72px "Noto Serif SC", "Songti SC", serif';
+  ctx.font = '900 72px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('渾 天 · 精 密 天 文 機 芯', w * 0.46, h * 0.42);
@@ -765,7 +765,7 @@ export function createMakerPlaqueTexture() {
   ctx.lineWidth = 2.5;
   ctx.strokeRect(w - 137, h * 0.28 + 5, 66, 124);
   ctx.fillStyle = '#f7ebd4';
-  ctx.font = '900 42px "Noto Serif SC", "Songti SC", serif';
+  ctx.font = '900 42px "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif';
   ctx.fillText('止', w - 104, h * 0.42);
   ctx.fillText('一', w - 104, h * 0.62);
 

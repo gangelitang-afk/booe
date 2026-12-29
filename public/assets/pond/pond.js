@@ -302,7 +302,7 @@ function makePlate() {
     [...text].forEach((ch, i) => c.fillText(ch, box.left + box.width / 2, box.top + step * (i + 0.5)));
   }
   column('一池游鱼', title, '"Ma Shan Zheng",serif', '#24221c');
-  column(seasons[season][1], verse, '"Noto Serif SC",SimSun,serif', '#31473d');
+  column(seasons[season][1], verse, '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif', '#31473d');
   const box = verse.getBoundingClientRect();
   stamp = {
     x: (box.left + box.width / 2) * ratio,

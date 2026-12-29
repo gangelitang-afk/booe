@@ -7,12 +7,23 @@ import { preview } from './preview.mjs';
 
 const root = new URL('../public/', import.meta.url);
 const files = (await readdir(root)).filter(f => f.endsWith('.html'));
-const readers = ['india','axioms','agent-memory','ai-death-stranding','antigravity','job-radar'];
+const readers = ['india','axioms','agent-memory','ai-death-stranding','antigravity','job-radar','resume-studio'];
+const archives = ['procurement','hermes','reddit','m'];
 const hubs = ['index','lab','play','talk','gate','about','booe','404'];
 const games = ['lantern','office-survivor','twenty-four','reflex','gomoku','ludo'];
 const works = ['yunque','pond','ink-field','courtyard',...readers,'hermes','reddit','zishen','procurement',...games];
 const variants = ['index.html?skin=warm','index.html?skin=night','index.html?mode=paper',
   'index.html?mode=editorial','courtyard.html?mode=editorial'];
+const stylesAndPages = (await readdir(root,{recursive:true})).filter(f=>/\.(html|css)$/i.test(f));
+let fontHits = 0;
+for (const file of stylesAndPages) {
+  const source = await readFile(new URL(file.replaceAll('\\','/'),root),'utf8');
+  const hits = source.match(/fonts\.(?:googleapis|gstatic)\.com/gi)?.length || 0;
+  if (hits) console.error(file,hits);
+  fontHits += hits;
+}
+assert.equal(fontHits,0,'external Google Fonts references');
+console.log(stylesAndPages.length,'HTML/CSS files, Google Fonts:',fontHits);
 const server = preview();
 await once(server, 'listening');
 const base = 'http://127.0.0.1:' + server.address().port;
@@ -49,7 +60,7 @@ async function checkHome(page, file) {
   await page.click('#cards [data-work=pond]');
   assert.equal(await page.getAttribute('dialog[open] .links a','href'),'pond.html');
   await page.keyboard.press('Escape');
-  for (const [query,id] of [['AI','agent-memory'],['鸭哥','axioms'],['联机','gomoku'],['剪纸','courtyard'],['庭院','courtyard']]) {
+  for (const [query,id] of [['resume-studio','resume-studio'],['AI','agent-memory'],['鸭哥','axioms'],['联机','gomoku'],['剪纸','courtyard'],['庭院','courtyard']]) {
     await page.keyboard.press('Control+k');
     await page.fill('dialog input',query);
     await page.click('#results [data-work='+id+']');
@@ -62,12 +73,12 @@ async function checkLibrary(page, site) {
   const paths = await page.locator('.projects a').evaluateAll(els=>els.map(e=>e.getAttribute('href')));
   assert.deepEqual(paths.sort(), works.map(id=>id+'.html').sort());
   assert.equal(paths.length,site.experiments+site.games);
-  for (const [filter,count] of [[1,4],[2,5],[3,5],[4,6],[0,20]]) {
+  for (const [filter,count] of [[1,4],[2,5],[3,6],[4,6],[0,21]]) {
     await page.click('[data-filter="'+filter+'"]');
     assert.equal(await page.locator('.projects a').count(),count);
   }
   await page.click('#list');
-  assert.equal(await page.locator('.rows .card').count(),20);
+  assert.equal(await page.locator('.rows .card').count(),21);
   await page.click('#grid');
   await page.locator('#cards img').evaluateAll(els=>Promise.all(els.map(e=>{e.loading='eager';return e.decode()})));
 }
@@ -107,6 +118,57 @@ async function checkHeader(page) {
   assert.deepEqual(bad,[]);
 }
 
+async function checkUpgrade(page, file, width) {
+  if (file==='m.html') await page.waitForURL('**/index.html');
+  const previous = await page.getAttribute('html','data-skin');
+  const next = previous==='night'?'warm':'night';
+  await page.click('#theme');
+  assert.equal(await page.getAttribute('html','data-skin'),next);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('booe.skin')),next);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  await page.click('#theme');
+  if (file==='procurement.html') {
+    const initial = await page.innerText('#result');
+    await page.fill('#search','__no_jobs__');
+    assert.equal(await page.locator('.job').count(),0);
+    await page.fill('#search','');
+    assert.equal(await page.innerText('#result'),initial);
+    await page.selectOption('#scope','all');
+    await page.selectOption('#order','b');
+    await page.click('#next');
+    assert.match(await page.innerText('#page'),/^2 /);
+    await page.selectOption('#company',{index:1});
+    assert.match(await page.innerText('#page'),/^1 /);
+    assert(await page.locator('.job').count()>0);
+  }
+  if (file==='hermes.html' || file==='reddit.html') {
+    assert.match(await page.textContent('#updatedAt'),/2026-08-22 18:49/);
+    const hermes = file==='hermes.html';
+    assert.equal(await page.locator(hermes?'.model-row':'.post-item').count(),hermes?5:12);
+  }
+  if (file==='resume-studio.html') {
+    const cards = page.locator('[data-style]');
+    assert.equal(await cards.count(),6);
+    for (const button of await cards.all()) {
+      await button.click();
+      const style=await button.getAttribute('data-style');
+      assert.equal(await page.getAttribute('#preview img','src'),'assets/resume-studio/'+style+'.webp');
+      await page.locator('#preview img').evaluate(img=>img.decode());
+    }
+    await page.click('#preview');
+    await page.click('#zoom');
+    assert(await page.isVisible('dialog[open] .sheet.full'));
+    await page.keyboard.press('Escape');
+    assert(!await page.isVisible('dialog'));
+    await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+    for (const button of await page.locator('[data-copy]').all()) {
+      await button.click();
+      await page.waitForFunction(el=>el.textContent==='已复制',await button.elementHandle());
+      assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replaceAll('\r\n','\n'),await page.textContent('#'+await button.getAttribute('data-copy')));
+    }
+  }
+}
+
 async function geometry(page, file, width) {
   if (width===390 && file==='axioms.html') {
     const box=await page.locator('#tbl-all-axioms').boundingBox();
@@ -130,10 +192,11 @@ try {
   browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
   const {site}=await (await fetch(base+'/stats.json')).json();
   assert.equal(site.pages,files.filter(f=>!['404.html','m.html'].includes(f)).length);
-  assert.equal(site.pages,27);
+  assert.equal(site.pages,28);
   assert.equal(site.games,6);
-  assert.equal(site.commits,18);
-  assert.equal(site.site_updated_at,'2026-12-28');
+  assert.equal(site.experiments,15);
+  assert.equal(site.commits,19);
+  assert.equal(site.site_updated_at,'2026-12-29');
   const source=await readFile(new URL('index.html',root),'utf8');
   for (const id of works) assert(source.includes('href="'+id+'.html"'), 'static link '+id);
   for (const width of [1440,390,561,320]) {
@@ -143,7 +206,7 @@ try {
     // No live services or remote fonts during the regression run.
     await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.fulfill({status:204}));
     const anchors=new Map(),fragments=new Set();
-    const cases=full?[...files,...variants]:[...hubs,...readers,...games].map(s=>s+'.html');
+    const cases=full?[...files,...variants]:[...hubs,...readers,...archives,...games].map(s=>s+'.html');
     for (const file of cases) {
       const page=await ctx.newPage();
       page.setDefaultTimeout(10000);
@@ -160,7 +223,7 @@ try {
         }
         if (page.url().includes('courtyard.html') && await page.getAttribute('html','data-view-mode')==='paper') {
           await page.waitForFunction(()=>!!window.__booeDesk?.walkToZone,null,{timeout:60000});
-          await page.waitForSelector('.is-entered .pdesk-brand-card a[href="./"]');
+          await page.waitForSelector('.is-entered .pdesk-brand-card a[href="./"]',{timeout:60000});
         }
         await page.waitForTimeout(file==='ink-field.html'?750:120);
         const result=await page.evaluate(()=>({
@@ -191,6 +254,7 @@ try {
         }
         await geometry(page,file,width);
         if(await page.locator('#theme').count())await checkHeader(page);
+        if([...archives,'resume-studio'].includes(file.split('.')[0])) await checkUpgrade(page,file,width);
         if(!full)continue;
         if(file==='lab.html')await checkLibrary(page,site);
         if(file==='play.html')assert.deepEqual(await page.locator('.game-card').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),games.map(id=>id+'.html'));
