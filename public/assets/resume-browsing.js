@@ -18,6 +18,7 @@
   const pages = Object.freeze({
     "pond": "一池游鱼",
     "axioms": "43 条决策公理",
+    "gaofei-ai-notes": "向硅谷一线偷师 · 221 篇",
     "ink-field": "浑天 · 精密天文机芯",
     "lantern": "七盏灯",
     "office-survivor": "撑到周五 18:00",

@@ -15,6 +15,13 @@ const booeTourStops = Object.freeze([
     "desc": "13.8 万字无删节汇编，配 5 根底层骨架导览、全文检索与 130 处页内公理互跳。"
   },
   {
+    "href": "gaofei-ai-notes.html",
+    "tag": "实验室 · AI 实战导读",
+    "tone": "red",
+    "title": "向硅谷一线偷师 · 221 篇导读",
+    "desc": "提炼 5 条 AI 底层逻辑、10 套实战工作流与 4 条防翻车红线，附 20 篇一手精读抽屉与 195 篇七大专题全量检索目录。"
+  },
+  {
     "href": "ink-field.html",
     "tag": "实验室 · 3D 机械声学",
     "tone": "red",

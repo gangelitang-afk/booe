@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>向硅谷一线偷师 · 高飞的电子替身 221 篇全景导读｜止一的数字基地</title>
+  <meta name="description" content="从微信公众号「高飞的电子替身」221 篇公开历史文章中提炼出的 AI 使用底层逻辑与 10 条高阶实战技巧，附 20 篇一手精读抽屉与其余 195 篇 7 大专题全景分类导读。">
+  <meta name="theme-color" content="#EFE8D8">
+  <link rel="canonical" href="https://booe.xyz/gaofei-ai-notes.html">
+  <meta property="og:title" content="向硅谷一线偷师 · 高飞的电子替身 221 篇全景导读｜止一的数字基地">
+  <meta property="og:description" content="5 条 AI 底层逻辑 + 10 条实战技巧 + 4 条防翻车红线 + 20 篇一手精读 + 其余 195 篇 7 大专题全景导读。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://booe.xyz/gaofei-ai-notes.html">
+  <link rel="stylesheet" href="assets/india.css">
+  <link rel="stylesheet" href="assets/digital-base.css">
+  <style>
+    h1 {
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      letter-spacing: -1px;
+    }
+    .hero-title h1 em {
+      display: block;
+      margin-left: 0;
+      margin-top: 6px;
+    }
+    .print-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 11px;
+      color: var(--deep);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .print-link:hover {
+      color: var(--red);
+      text-decoration: underline;
+    }
+    .hero-diagram {
+      margin: 0;
+      border-top: 7px solid var(--red);
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hero-diagram figcaption {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 10px 0;
+      background: var(--paper);
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0 28px;
+    }
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      padding: 14px 16px;
+    }
+    .stat-box b {
+      display: block;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 22px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .stat-box span {
+      display: block;
+      margin-top: 5px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    /* Search & filter bar */
+    .filter-panel {
+      margin: 20px 0 34px;
+      padding: 18px 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--ink);
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      padding: 10px 12px;
+      font: 14px "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .search-input:focus {
+      outline: 2px solid var(--red);
+      outline-offset: 1px;
+      border-color: var(--red);
+    }
+    .mode-btn {
+      padding: 9px 14px;
+      font-size: 12px;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mode-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .filter-status {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    /* Logic & Tip Cards */
+    .cards-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin: 20px 0 28px;
+    }
+    .logic-card, .tip-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 20px 22px;
+      scroll-margin-top: 24px;
+    }
+    .logic-card {
+      border-left: 4px solid var(--red);
+    }
+    .tip-card {
+      border-top: 3px solid var(--ink);
+    }
+    .card-kicker {
+      display: inline-block;
+      font: 700 11px Consolas, ui-monospace, monospace;
+      letter-spacing: 1px;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    .tip-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tip-num {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--solid);
+      color: #fff7e8;
+      font: 700 11px Consolas, ui-monospace, monospace;
+      letter-spacing: 0.8px;
+      flex: 0 0 auto;
+    }
+    .logic-card h3, .tip-card h3 {
+      margin: 0 0 10px;
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .tip-card h3 {
+      margin: 0;
+      flex: 1 1 240px;
+    }
+    .card-body p, .card-body li {
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    .card-body ul, .card-body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .card-body li {
+      margin-bottom: 8px;
+    }
+    .card-body li:last-child {
+      margin-bottom: 0;
+    }
+    .redlines-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--red);
+      padding: 20px 24px;
+      margin: 18px 0 28px;
+    }
+    .redlines-box ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .redlines-box li {
+      margin-bottom: 14px;
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    .redlines-box li:last-child {
+      margin-bottom: 0;
+    }
+    /* Native <details> drawers (search-hidden-content compliant) */
+    .extract-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+    .extract-item, .archive-drawer {
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .extract-item summary, .archive-drawer summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      cursor: pointer;
+      list-style: none;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .extract-item summary::-webkit-details-marker,
+    .archive-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+    .extract-item summary:hover, .archive-drawer summary:hover {
+      color: var(--red);
+    }
+    .extract-badge {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      font: 700 11px Consolas, ui-monospace, monospace;
+      color: var(--deep);
+    }
+    .extract-title {
+      flex: 1 1 auto;
+      font-size: 14.5px;
+    }
+    .extract-toggle, .drawer-arrow {
+      flex: 0 0 auto;
+      margin-left: auto;
+      font: 11px Consolas, ui-monospace, monospace;
+      color: var(--muted);
+    }
+    .extract-item[open] .extract-toggle::after {
+      content: " · 收起";
+    }
+    .extract-body {
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--line);
+      font-size: 14.5px;
+      line-height: 1.85;
+    }
+    .extract-meta {
+      margin: 0 0 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ext-link {
+      color: var(--red);
+      text-decoration: underline;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+    .topic-essay p {
+      font-size: 15.5px;
+      line-height: 1.92;
+      margin: 0 0 16px;
+    }
+    .topic-essay ul {
+      margin: 0 0 18px;
+      padding-left: 20px;
+    }
+    .topic-essay li {
+      font-size: 15px;
+      line-height: 1.85;
+      margin-bottom: 10px;
+    }
+    .archive-drawer {
+      margin: 20px 0 12px;
+      border-top: 2px solid var(--ink);
+    }
+    .drawer-inner {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--line);
+    }
+    /* Responsive table per modern-web-guidance (container query + sticky headers + stacked mobile cards) */
+    .table-scroll {
+      container-type: inline-size;
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(540px, 75vh);
+      margin-top: 12px;
+    }
+    .archive-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      --label-1: "编号";
+      --label-2: "日期";
+      --label-3: "文章标题";
+    }
+    .archive-table caption {
+      text-align: left;
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 4px;
+    }
+    .archive-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--paper);
+    }
+    .archive-table th, .archive-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      line-height: 1.6;
+      vertical-align: top;
+    }
+    .archive-table thead th {
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+      white-space: nowrap;
+    }
+    .archive-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--deep);
+      background: var(--panel);
+      white-space: nowrap;
+    }
+    .archive-table tbody td:nth-child(2) {
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .archive-table a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--line);
+    }
+    .archive-table a:hover {
+      color: var(--red);
+      border-bottom-color: var(--red);
+    }
+    @container (width < 600px) {
+      .archive-table,
+      .archive-table caption,
+      .archive-table thead,
+      .archive-table tbody,
+      .archive-table tr,
+      .archive-table th,
+      .archive-table td {
+        display: block;
+        min-width: 0;
+      }
+      .archive-table thead {
+        display: none;
+      }
+      .archive-table tr {
+        margin-block-end: 10px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+      }
+      .archive-table tbody th {
+        position: static;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 7px 10px;
+      }
+      .archive-table td {
+        border-bottom: 1px dashed var(--line);
+        padding: 7px 10px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .archive-table td:last-child {
+        border-bottom: 0;
+      }
+      .archive-table td:nth-child(2)::before {
+        content: var(--label-2) "：";
+        font-weight: 700;
+        color: var(--deep);
+      }
+      .archive-table td:nth-child(3)::before {
+        content: var(--label-3) "：";
+        font-weight: 700;
+        color: var(--deep);
+      }
+    }
+    .is-filtered-out {
+      display: none !important;
+    }
+    .license-box {
+      margin: 18px 0 0;
+      padding: 18px 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--ink);
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    @media (max-width: 900px) {
+      .stat-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .logic-card, .tip-card, .redlines-box {
+        padding: 16px 16px;
+      }
+      .table-scroll {
+        max-block-size: none;
+      }
+    }
+    @media print {
+      .progress, .reading-mast, .reading-bar, .sidebar, .hero-actions, .filter-panel, .end-card, .toast {
+        display: none !important;
+      }
+      .reading-layout {
+        display: block;
+        padding: 0;
+      }
+    }
+  </style>
+  <script src="assets/resume-browsing.js" defer></script>
+  <link rel="icon" href="favicon.svg">
+  <script src="assets/v2/skin.js"></script>
+  <link rel="stylesheet" href="assets/v2/skin.css">
+  <link rel="stylesheet" href="assets/v2/reader.css">
+</head>
+<body>
+  <a class="skip" href="#report">跳到正文</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="mast reading-mast">
+    <a class="brand" href="./" aria-label="止一 · booe.xyz 首页"><img class="peak" src="assets/v2/media/mark.svg" alt="">止一<i></i><img class="signature" src="assets/v2/media/booe-wordmark.svg" alt="booe.xyz"></a>
+    <button type="button" id="theme" role="switch" aria-label="夜幕" aria-checked="false"><span>暖昼</span><span>夜幕</span></button>
+    <a href="lab.html">回作品库</a>
+    <a class="toc-link" href="#contents">目录</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-top">
+        <span>藏书室 · 一线 AI 实战心法与全集导读</span>
+        <span>2026.12.29 / 26 篇深挖 · 221 篇全景归档</span>
+      </div>
+      <div class="hero-title">
+        <div>
+          <p class="eyebrow">SILICON VALLEY AI FIELD NOTES · 221 篇合集</p>
+          <h1 id="page-title">向硅谷一线偷师<em>AI 实战与 221 篇导读</em></h1>
+        </div>
+        <p class="hero-side">上篇先拿能立刻用上的技巧与底层逻辑，<br>下篇把其余 195 篇拆成 7 个可读专题。</p>
+      </div>
+      <figure class="hero-diagram">
+        <svg viewBox="0 0 1200 260" role="img" aria-label="高飞的电子替身 221 篇结构总览：核心实战 26 篇（5 底层逻辑 + 10 实战技巧 + 4 红线）与其余 195 篇七大专题">
+          <rect width="1200" height="260" fill="var(--panel)"/>
+          <line x1="48" y1="54" x2="1152" y2="54" stroke="var(--ink)" stroke-width="1.5"/>
+          <text x="48" y="36" font-family="Consolas,ui-monospace,monospace" font-size="13" fill="var(--muted)" letter-spacing="2">26 CORE PLAYBOOK ARTICLES · 195 CLASSIFIED ARCHIVE · 221 TOTAL</text>
+          <text x="1152" y="36" text-anchor="end" font-family="Consolas,ui-monospace,monospace" font-size="13" fill="var(--red)" letter-spacing="1">GAOFEI · 2021–2026</text>
+          <g transform="translate(48, 78)">
+            <rect x="0" y="0" width="350" height="150" fill="var(--paper)" stroke="var(--line)"/>
+            <rect x="0" y="0" width="350" height="5" fill="var(--red)"/>
+            <text x="20" y="38" font-family="Consolas,ui-monospace,monospace" font-size="24" font-weight="700" fill="var(--red)">PART 01 · 26 篇</text>
+            <text x="20" y="72" font-family="Songti SC,STSong,SimSun,Georgia,serif" font-size="19" font-weight="700" fill="var(--ink)">AI 底层逻辑与 10 大实战招数</text>
+            <text x="20" y="102" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="var(--muted)">Karpathy Wiki · Claude Code · OpenClaw</text>
+            <text x="20" y="124" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="var(--muted)">幻觉数学 · 系统性熵增 · 形式化验证</text>
+
+            <rect x="376" y="0" width="350" height="150" fill="var(--paper)" stroke="var(--line)"/>
+            <rect x="376" y="0" width="350" height="5" fill="var(--ink)"/>
+            <text x="396" y="38" font-family="Consolas,ui-monospace,monospace" font-size="24" font-weight="700" fill="var(--ink)">PART 02 · 20 篇</text>
+            <text x="396" y="72" font-family="Songti SC,STSong,SimSun,Georgia,serif" font-size="19" font-weight="700" fill="var(--ink)">逐篇一手精读抽屉</text>
+            <text x="396" y="102" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="var(--muted)">保留每篇原话、具体数字与工作流细节</text>
+            <text x="396" y="124" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="var(--muted)">原生折叠展开 · 支持 Ctrl+F 全文检索</text>
+
+            <rect x="752" y="0" width="352" height="150" fill="var(--paper)" stroke="var(--line)"/>
+            <rect x="752" y="0" width="352" height="5" fill="var(--red)"/>
+            <text x="772" y="38" font-family="Consolas,ui-monospace,monospace" font-size="24" font-weight="700" fill="var(--red)">PART 03 · 195 篇</text>
+            <text x="772" y="72" font-family="Songti SC,STSong,SimSun,Georgia,serif" font-size="19" font-weight="700" fill="var(--ink)">7 大专题成文导读与全量索引</text>
+            <text x="772" y="102" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="var(--muted)">AGI 争论 · 算力与 Token · 组织管理</text>
+            <text x="772" y="124" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="var(--muted)">AI4S · 计算史与人文 · 2021–2023 前史</text>
+          </g>
+        </svg>
+        <figcaption>
+          <span>素材来源：微信公众号「高飞的电子替身」公开归档（至顶网 / 微信 / Solidot）</span>
+          <span>个人阅读整理与导航索引 · 每篇保留原始公开直达链接</span>
+        </figcaption>
+      </figure>
+      <div class="hero-bottom">
+        <p>从「高飞的电子替身」公开可查的 221 篇长访谈与现场笔记中，优先精选 <strong>26 篇最直接提升 AI 使用水平的全文</strong>，蒸馏出 5 条底层逻辑、10 套立刻可上手的实战技巧与 4 条防翻车红线；并将其余 <strong>195 篇</strong> 重写为 7 大可读专题导读与完整检索目录。</p>
+        <div class="hero-actions">
+          <a class="button" href="#part-logic">先看 AI 实战指南 <span>↓</span></a>
+          <button type="button" class="print-link" onclick="window.print()">打印或存为 PDF ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="thesis" aria-label="贯穿全篇的主线">
+      <p class="thesis-label">221 篇背后的同一条主线</p>
+      <div>
+        <b>工具三个月换一轮，但提问、验证闭环、知识复利与品味是长期护城河。</b>
+        <p>不要把概率引擎当确定性计算器，也不要掉进堆叠复杂 Agent 的陷阱——把知识编译成活体 Wiki，把任务拆出客观验收尺，把核心思考与判断力牢牢留在自己手里。</p>
+      </div>
+      <span class="thesis-mark" aria-hidden="true">术</span>
+    </section>
+
+    <div class="supplement">
+      <a href="axioms.html">对照：鸭哥 43 条决策公理</a>
+      <a href="agent-memory.html">延伸：Agent Memory 原理</a>
+      <button type="button" class="print-link" onclick="window.print()">打印 / 存 PDF <span aria-hidden="true">↗</span></button>
+    </div>
+
+    <div class="reading-bar">
+      <span>26 篇深度提炼 · 195 篇七大专题 · 221 篇全集实时检索</span>
+      <div>
+        <button id="font-toggle" type="button" aria-pressed="false">大字阅读</button>
+        <button id="copy-link" type="button">复制章节链接</button>
+      </div>
+    </div>
+
+    <div class="reading-layout">
+      <aside class="sidebar">
+        <details id="contents" open>
+          <summary>本卷目录 <span>＋</span></summary>
+          <nav aria-label="专题章节">
+            <a href="#part-logic" class="nav-link"><span>逻</span>上篇：5 条底层逻辑</a>
+            <a href="#part-tips" class="nav-link"><span>术</span>中篇：10 条实战技巧</a>
+            <a href="#part-redlines" class="nav-link"><span>戒</span>下篇：4 条防翻车红线</a>
+            <a href="#part-extracts" class="nav-link"><span>读</span>20 篇一手精读抽屉</a>
+            <a href="#sec-agi" class="nav-link"><span>一</span>AGI 路线与安全（31）</a><a href="#sec-compute" class="nav-link"><span>二</span>算力芯片与 Token（28）</a><a href="#sec-business" class="nav-link"><span>三</span>软件重构与护城河（35）</a><a href="#sec-org" class="nav-link"><span>四</span>组织管理与产品（33）</a><a href="#sec-science" class="nav-link"><span>五</span>AI for Science（12）</a><a href="#sec-humanities" class="nav-link"><span>六</span>计算史与人文审美（21）</a><a href="#sec-early" class="nav-link"><span>七</span>2021–2023 早期专栏（35）</a>
+            <a href="#attribution" class="nav-link"><span>附</span>出处与编校说明</a>
+          </nav>
+          <p class="sidebar-foot">原稿归档于 2026-12-29。<br>个人学习导读 · 保留全部原文外链</p>
+        </details>
+      </aside>
+
+      <article id="report">
+        <section class="opening" id="overview">
+          <h2>怎么读这 221 篇最省时间？</h2>
+          <p>如果你今天只有 10 分钟，直接通读前面的<strong>「5 条底层逻辑 + 10 条实战技巧 + 4 条防翻车红线」</strong>就够了——它浓缩了 Karpathy、Claude Code 之父 Boris Cherny、OpenClaw 创始人、吴恩达、李飞飞、OpenAI 科学家、3Blue1Brown、Anthropic 与 Databricks 一线负责人的共同实战经验。如果对某位大佬的原话感兴趣，随时点开下方的<strong>「20 篇一手精读抽屉」</strong>或<strong>「7 大专题全景导读」</strong>，或者直接在下方搜索框搜任意关键词（如 <code>Karpathy</code>、<code>黄仁勋</code>、<code>幻觉</code>、<code>陶哲轩</code>、<code>Stripe</code>、<code>庄子</code>）。</p>
+
+          <div class="stat-strip" aria-label="全集数据概览">
+            <div class="stat-box"><b>221 篇</b><span>2021–2026 公开可核验全集</span></div>
+            <div class="stat-box"><b>26 篇</b><span>AI 使用心法与逻辑深读池</span></div>
+            <div class="stat-box"><b>10 招</b><span>今天即可落地的实战工作流</span></div>
+            <div class="stat-box"><b>7 专题</b><span>其余 195 篇成文导读与直达链</span></div>
+          </div>
+
+          <div class="filter-panel" aria-label="全站 221 篇实时检索">
+            <div class="search-row">
+              <input id="notes-search" class="search-input" type="search" placeholder="搜索 221 篇标题、人名或技巧关键词（如：Wiki、幻觉、黄仁勋、Prompt、OpenClaw…）" aria-label="搜索 221 篇全文与目录">
+              <button type="button" id="toggle-all-drawers" class="mode-btn" aria-pressed="false">展开全部 7 章目录</button>
+              <button type="button" id="clear-search" class="mode-btn">重置</button>
+            </div>
+            <p class="filter-status" id="filter-status" aria-live="polite">当前显示完整实战指南与 7 大专题导读；点击任意章节下方折叠栏可展开 195 篇直达原文表。</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="part-logic">
+          <div class="chapter-kicker">AI 实战指南 · 上篇</div>
+          <h2 class="chapter-title">先懂这 5 条底层逻辑，技巧才不会过时</h2>
+          <p>工具每三个月换一轮，但这 5 条底层规律决定了你到底是在“和 AI 聊天”，还是在用 AI 撬动十倍杠杆。</p>
+          <div class="cards-stack">
+            <article class="logic-card searchable-item" data-group="logic" id="logic-1">
+  <span class="card-kicker">底层逻辑 01</span>
+  <h3>AI 是“概率推断 + 超维联想引擎”，既不是计算器，也不是导师</h3>
+  <div class="card-body"><ul><li><strong>幻觉不是 Bug，是训练与评分规则的数学必然</strong>：OpenAI 科学家 Adam Kalai（<code>#116</code>）指出，语言模型在预训练阶段只看过“正确文本”这类正例，对低频、无规律的事实（比如某人生日、精确冷门文献名），幻觉率天然趋近于训练集中“只出现一次的事实占比”；更糟的是，主流评测把“我不知道”和“答错”都判 0 分，逼着模型养成了“宁可自信瞎编也不肯认怂”的习惯。</li><li><strong>把概率引擎当确定性计算器用，才是翻车根源</strong>：本·阿弗莱克（<code>#23</code>）一针见血——计算器每次都给精确答案，生成式 AI 是“瞄得准但不保证命中”。Databricks AI 负责人（<code>#135</code>）也警告：太多人试图用整个软件栈里最具概率性的部件，直接硬搭一个确定性系统。</li><li><strong>它是“维基百科”，不是“导师”</strong>：3Blue1Brown 创始人（<code>#46</code>）提醒，当你问了一个方向错误的问题时，LLM 会顺着你的错前提一本正经往下推，不会像好老师那样拍桌子说“你这个问题本身就问错了”。</li><li><strong>边界由“可采集数据”与“人类已写下的解释”划定</strong>：李飞飞（<code>#38</code>）给了一个极好用的判据——<strong>这项能力依赖的信息，能否被传感器记录？有没有足够多同类样本？</strong> 图灵奖得主朱迪亚·珀尔（<code>#41</code>）则点破：LLM 看似懂因果，是因为语料里装满了人类写好的因果解释，它擅长<strong>压缩与重组人类既有解释</strong>，但面对没有现成剧本的现实干预，仍需人做因果判断。</li></ul></div>
+</article><article class="logic-card searchable-item" data-group="logic" id="logic-2">
+  <span class="card-kicker">底层逻辑 02</span>
+  <h3>模型的思考时间等于它生成的 Token，而“可验证闭环”决定天花板</h3>
+  <div class="card-body"><ul><li><strong>Token 就是模型的“普朗克时间”</strong>：Nous Research CEO（<code>#58</code>）用物理类比讲透了推理机制——模型没有静默沉思的后台，<strong>要让它多花算力思考，唯一办法就是让它把推理步骤说出来（多生成 Token）</strong>。</li><li><strong>为什么 AI 写代码、证数学突飞猛进，写好文章却总差点意思？</strong> Moltbot/OpenClaw 创始人（<code>#93</code>）、Anthropic 研究员 Sholto（<code>#122</code>）和 3Blue1Brown（<code>#46</code>）不约而同指向同一个底层原因：<strong>可验证（Verifiable）+ 可反复刷（Grindable）</strong>。代码能不能编译、测试过不过、Lean 证明能不能过类型检查，有确定对错，可以失败 100 次只要成功 1 次；而好文章依赖“心智理论”（精准预判读者此刻的心理预期并制造恰当的意外），没有机器裁判。</li><li><strong>推论</strong>：你把任何业务任务<strong>拆解出客观检查标准或可验证的中间产物</strong>，AI 的表现就会立刻跃升一个量级。</li></ul></div>
+</article><article class="logic-card searchable-item" data-group="logic" id="logic-3">
+  <span class="card-kicker">底层逻辑 03</span>
+  <h3>对话框与 RAG 只是“便签纸”，真正的复利靠“把知识编译成活体 Wiki”</h3>
+  <div class="card-body"><ul><li><strong>今天的 AI 是“天才陌生人”</strong>：Engram 团队（<code>#48</code>）指出，每次开新对话、贴背景文件或查 RAG，本质上都像请一个聪明的陌生人临时翻你的文件夹——你搜 A 它才找 A，不会主动在跨项目之间产生联想。真正懂你的老员工，是把隐性背景、团队习惯和优先级内化成了直觉。</li><li><strong>个人最现实的破局法——Karpathy 的 <code>LLM Wiki</code>（<code>#60</code>）</strong>：普通人没法天天微调模型权重，但可以把知识库从“临时翻书（RAG）”升级为“<strong>持续编译（Wiki）</strong>”。过去人之所以坚持不下双链笔记，是因为维护交叉引用、更新过时信息、核对矛盾的“记账成本”太高；现在把这些脏活全交给 LLM，让它把你读过的原始资料持续编译成互相链接的 Markdown 页面，<strong>知识沉淀一次、反复复利</strong>。</li></ul></div>
+</article><article class="logic-card searchable-item" data-group="logic" id="logic-4">
+  <span class="card-kicker">底层逻辑 04</span>
+  <h3>用 AI 的学习曲线是 U 型的：警惕“智能体陷阱”，少即是多</h3>
+  <div class="card-body"><ul><li><strong>新手短 Prompt → 中手疯狂堆复杂编排 → 高手回到极简 Prompt + 深刻系统理解</strong>：OpenClaw 创始人（<code>#85</code>）把中段戏称为 <strong>Agentic Trap（智能体陷阱）</strong>——沉迷于配 8 个 Agent、18 个命令、层层花哨工作流，结果产出不仅慢，还“缺少灵魂与判断力”。</li><li><strong>最少脚手架（Minimum Scaffolding）原则</strong>：Claude Code 之父 Boris Cherny（<code>#80</code>）援引《苦涩的教训》直言，人为设计复杂编排换来的 10%～20% 提升，往往半年后就被下一代更强模型直接抹平。真正该做的是给强模型配好工具、清晰目标和极简约束，让模型顺着自身能力自然发挥。</li><li><strong>商业价值最大的不是“全自动大循环”，而是“线性工作流”</strong>：吴恩达（<code>#151</code>）强调，别纠结什么才算高级 Agent，企业里最能落地的，往往是<strong>带少量明确规则与偶发分支的线性步骤链</strong>。</li></ul></div>
+</article><article class="logic-card searchable-item" data-group="logic" id="logic-5">
+  <span class="card-kicker">底层逻辑 05</span>
+  <h3>“代码/初稿是输出，提问、定义与品味才是工作本身”</h3>
+  <div class="card-body"><ul><li><strong>抽象层上移</strong>：Perplexity 创始人 Aravind（<code>#12</code>）类比道，高级语言出现后人不再手写汇编，AI 接管执行后，人的工作全面上移到<strong>定义问题、设计实验、判断哪些方向值得投入</strong>；Cognition CEO（<code>#170</code>）称之为<strong>从“砌砖工”升级为“建筑师”</strong>。</li><li><strong>提问是核心生产力</strong>：李飞飞（<code>#38</code>）说“如果苏格拉底活着，他会是最好的 Prompter”；Moltbot 创始人（<code>#93</code>）说“一切都只是一个正确问题的距离”，审查工作也从“查结果”变成了“查提问路径”。</li><li><strong>品味（Taste）是分水岭</strong>：Anthropic 研究员 Sholto（<code>#122</code>）把品味定义为“在不完美信息下，能分辨什么是对的目标、什么是简洁优雅解法的能力”。当生成成本趋近于零，<strong>做过滤器、做裁判、把关品味的能力</strong>，值钱程度反而暴涨。</li></ul></div>
+</article>
+          </div>
+        </section>
+
+        <section class="chapter" id="part-tips">
+          <div class="chapter-kicker">AI 实战指南 · 中篇</div>
+          <h2 class="chapter-title">今天就能直接上手的 10 条高阶实战技巧</h2>
+          <p>按日常开工顺序排布——从定规划、选模型、养知识库、防幻觉，到拆分评估、系统性熵增与去 AI 味。</p>
+          <div class="cards-stack">
+            <article class="tip-card searchable-item" data-group="tip" id="tip-01">
+  <div class="tip-head"><span class="tip-num">招式 01</span><h3>80% 的重要任务先走“规划模式”，开工前必问一句“你还有什么问题吗？”</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Claude Code 之父 Boris Cherny（<code>#80</code>）、OpenClaw 创始人 Peter Steinberger（<code>#76</code>、<code>#85</code>）。</li><li><strong>为什么管用</strong>：大模型天生倾向于“接到指令立刻埋头猛干”，遇到模糊点不会停下来问你，而是<strong>自己默默瞎做假设</strong>，一路跑偏到最后。</li><li><strong>具体做法</strong>：<ol><li>复杂任务先强制要求“<strong>先不要动手执行，先给我出方案、列边界假设和备选路径</strong>”（相当于 Plan Mode），对齐后再放手让它跑；</li><li>每次下完指令，养成肌肉记忆在末尾补一句：<strong>“动手前，你还有什么不清楚的地方或需要向我确认的问题吗？”</strong></li><li>写指令前先做 10 秒换位思考——<strong>把自己放进 AI 的鞋子里</strong>：假设你刚接手这个活、一无所知且不能反问，你缺哪几份文件、什么口径、什么验收标准？把这些一次喂齐。</li></ol></li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-02">
+  <div class="tip-head"><span class="tip-num">招式 02</span><h3>核心任务永远先上最强模型，但按任务难度做“智能路由”</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Boris Cherny（<code>#80</code>）、Peter Steinberger（<code>#85</code>）、杨元庆 &amp; 萨提亚（<code>#7</code>）、本·阿弗莱克（<code>#23</code>）。</li><li><strong>反常识真相</strong>：</li><li><strong>高难度推理/规划/带工具执行</strong>：<strong>最贵的顶级模型往往反而更便宜、更快</strong>——便宜模型看似单价低，但容易理解错意图、被误导、反复返工，消耗的人力纠偏成本和总 Token 更高；</li><li><strong>大吞吐粗加工/标准化清洗</strong>：别拿能证明黎曼猜想的模型去干搬砖活，按任务难度把活分层分流（就像今天我们把抓全文、批量提炼派给零积分模型，把框架设计和终审留给旗舰模型），<strong>坚决反对盲目烧 Token 炫技（Token Maxing）</strong>。</li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-03">
+  <div class="tip-head"><span class="tip-num">招式 03</span><h3>规则文件与系统提示词保持“极简”，模型走偏了再一点点加</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Boris Cherny（<code>#80</code>）。</li><li><strong>具体做法</strong>：很多人把个人规则文件（<code>CLAUDE.md</code> / <code>AGENTS.md</code> / 自定义指令）越写越长，最后几千字塞满互相打架的禁令，模型反而抓不住重点。Boris 本人的配置极度精简，<strong>如果发现规则越积越长、AI 越用越呆，直接删掉大部分重写，只在模型真实反复犯错的地方，精准补回一条规则</strong>。</li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-04">
+  <div class="tip-head"><span class="tip-num">招式 04</span><h3>用“三层流”养出一个会复利的个人知识库（Karpathy `LLM Wiki`）</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Andrej Karpathy（<code>#60</code>）。</li><li><strong>架构蓝图</strong>：<ol><li><strong><code>raw/</code>（原始资料层，只读）</strong>：原封不动保存你收藏的文章、PDF、会议纪要、原始数据，永不修改，作为事实锚点；</li><li><strong><code>wiki/</code>（知识体层，由 LLM 维护）</strong>：让 LLM 把每份新资料拆解并融合进实体页、概念页、专题页，并维护一份 <code>index.md</code>（总目录）和 <code>log.md</code>（只追加的操作日志）；</li><li><strong>三个习惯动作</strong>：</li></ol></li><li><strong>Ingest（摄入）</strong>：扔进一篇好文章，不只是让它总结完就扔，而是让它顺手更新相关专题页和索引；</li><li><strong>Query 回写（复利关键）</strong>：每次你和 AI 聊出了一份高质量对比分析、决策清单或框架，<strong>别让它烂在聊天记录里，直接存成新页面写回知识库</strong>；</li><li><strong>Lint（定期体检）</strong>：隔一段时间让 AI 巡检知识库——找出前后矛盾的论断、过时的结论、无人链接的孤儿页面和待补齐的知识缺口。</li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-05">
+  <div class="tip-head"><span class="tip-num">招式 05</span><h3>把“治幻觉的奖惩规则”直接写进 Prompt，事实核查交给工具</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：OpenAI 科学家 Adam Kalai（<code>#116</code>）、微软 CSO（<code>#74</code>）。</li><li><strong>具体做法</strong>：<ol><li>在需要严谨事实的场景（调研、合规、报价、条款），明确告诉模型评判标准：<strong>“只基于我提供的材料或可核验来源回答；答对加分、胡编乱造会造成严重后果、不确定时直接说‘不知道’或标注‘待核实’是正确且受鼓励的。”</strong></li><li>永远用<strong>“错误率”</strong>而不是“看起来多有条理”来验收——AI 最擅长用漂亮的 Markdown 列表掩盖胡说八道；</li><li>凡是<strong>精确数字、字数统计、日期、法规原文、报表汇总</strong>，一律让 AI 调代码/查数据库/核对原件，绝不让语言模型凭记忆“硬背”。</li></ol></li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-06">
+  <div class="tip-head"><span class="tip-num">招式 06</span><h3>拆掉“巨型一锅炖 Prompt”，改成“多步短链 + 20 分钟简易验收尺”</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Databricks（<code>#135</code>）、吴恩达（<code>#151</code>）、《FDE》开源电子书（<code>#40</code>）。</li><li><strong>真实数据</strong>：Databricks 分享过一个生产案例——把原本一个超级复杂的单步巨型 Prompt 拆成多步短流程逐环调优后，准确率从 <strong>59% 飙到 85%+</strong>，响应耗时从 <strong>15 秒降到 6 秒</strong>。</li><li><strong>具体做法</strong>：<ol><li>先把你脑子里的<strong>隐性流程画出来</strong>（平时靠直觉处理的例外情况、判断口诀、审批口径），否则 AI 只会把原本含糊的流程跑得更快、错得更快；</li><li>碰到反复要用的工作流，花 <strong>20 分钟写一个“很烂但能用”的验收标准</strong>（挑 5 个你最常翻车的真实案例，每次改完流程就拿这 5 个案例测一遍）——<strong>一个粗糙但坚持跑的评估，完胜永远停在脑子里的完美评估</strong>。</li></ol></li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-07">
+  <div class="tip-head"><span class="tip-num">招式 07</span><h3>给复杂问题人为制造“系统性熵增”，别在一个窗口里越聊越窄</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：3Blue1Brown 创始人（<code>#46</code>）、Perplexity 创始人（<code>#12</code>）、Moltbot/Devin（<code>#93</code>、<code>#170</code>）。</li><li><strong>为什么管用</strong>：同一个对话窗口聊久了，上下文会被前面自己的话锁死（“成为自己上下文的奴隶”），思路越来越窄。</li><li><strong>具体做法</strong>：<ol><li><strong>多视角对冲</strong>：同一个棘手问题，开 2～3 个完全干净的新窗口（或不同模型），故意给相反的角色与前提——一个负责帮你想方案，一个只负责挑刺证伪，第三个换完全不同的行业视角重看；最后再汇总比对共识与分歧（Perplexity 内部叫 <strong>Model Council</strong>）；</li><li><strong>多任务异步并行</strong>：像带 3～5 个实习生一样，把彼此独立的资料整理、初稿、比对拆开同时跑，你只卡在“定方向”和“终审验收”两个高价值节点。</li></ol></li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-08">
+  <div class="tip-head"><span class="tip-num">招式 08</span><h3>用“低效但正确的朴素版本”当规格，再让 AI 帮你做极致化</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Lean/Z3 创造者 Leonardo de Moura（<code>#37</code>）、NYU 写作教授 Ocean Vuong（<code>#62</code>）、93 位作家提示词手册（<code>#49</code>）。</li><li><strong>可迁移到所有脑力工作的心法</strong>：</li><li><strong>做方案/写工具</strong>：先用最朴素、最笨、但逻辑 100% 正确的白话（或草表），把“我到底要什么、哪些边界绝不能破”写清楚作为<strong>规格说明</strong>，再让 AI 生成高效版本或精致成品，并逐条对照规格核验；</li><li><strong>写好文章、彻底去“AI 味”</strong>：<ol><li>别泛泛说“帮我润色得更专业”（那只会产出最平庸、四平八稳的“报纸标准化句式”）；</li><li>按具体卡点拆招（开头钩子、论据锐度、去虚词、换具体比喻），或直接喂给 AI 一段你真正欣赏的范文/作家具体决策规则；</li><li>做完后用 <strong>“搜索自检法”</strong>——看看那些看似华丽的金句是不是早被几十万人写烂了；好表达 80% 靠你自己的真实观察与具体细节，AI 只能帮你打磨最后 20% 的结构与句法。</li></ol></li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-09">
+  <div class="tip-head"><span class="tip-num">招式 09</span><h3>用“语音连环 50 问 + 三分屏学习法”，让学习速度跑赢知识通胀</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：Perplexity 创始人 Aravind（<code>#12</code>）、3Blue1Brown 创始人（<code>#46</code>）。</li><li><strong>具体做法</strong>：<ol><li><strong>陌生领域极速破冰</strong>：别一上来啃厚书。打开语音模式，对着一个陌生概念一口气随口连问 <strong>30～50 个大白话问题</strong>，用 15 分钟建立直觉轮廓，再去精读一手文档或讲座；看长视频/长文档先让 AI 定位最关键的时间戳或章节，跳过注水部分；</li><li><strong>深度掌握靠“三分屏”</strong>：<strong>1/3 顶级体系课/原著</strong>（给你正确的概念顺序与完整地图） + <strong>1/3 权威一手资料</strong>（给你严谨细节） + <strong>1/3 LLM 随时排疑</strong>（卡住立刻问）。框架永远由人类大师和一手信源提供，AI 当随身助教。</li></ol></li></ul></div>
+</article><article class="tip-card searchable-item" data-group="tip" id="tip-10">
+  <div class="tip-head"><span class="tip-num">招式 10</span><h3>把“前沿探索”和“高风险执行”彻底分开用</h3></div>
+  <div class="card-body"><ul><li><strong>出处</strong>：微软首席科学官 Eric Horvitz（<code>#74</code>）、OpenClaw（<code>#76</code>）。</li><li><strong>双模式切换</strong>：</li><li><strong>探索模式（发散、找灵感、想盲区）</strong>：此时“幻觉”反而是特性——故意用略微宽泛的提示，让 AI 大范围扫描你想不到的可能空间，<strong>由你来当过滤器</strong>；</li><li><strong>执行模式（交付、对外发送、改系统、算账）</strong>：此时把自由度压到最低，给死规则、给明确数据、必须可验证、出错必须可回滚。</li></ul></div>
+</article>
+          </div>
+        </section>
+
+        <section class="chapter" id="part-redlines">
+          <div class="chapter-kicker">AI 实战指南 · 下篇</div>
+          <h2 class="chapter-title">4 条绝对不能踩的防翻车红线</h2>
+          <div class="redlines-box">
+            <ol><li><strong>红线一：“Writing is thinking”，绝不外包核心思考的初稿</strong>&lt;br&gt;Anthropic 科学家 Jascha（<code>#16</code>）和微软首席科学官（<code>#74</code>）给出了一模一样的忠告：写方案、理思路的过程本身就是逼自己发现逻辑漏洞的过程；如果直接让 AI 代写核心思考并照单全收，你省下的不是打字时间，而是<strong>把自己的判断力外包掉了</strong>。让 AI 当陪练、拆解手、反方辩手，不要当替你思考的大脑。</li><li><strong>红线二：警惕“讨好型 AI”与现实感滑坡</strong>&lt;br&gt;Perplexity 创始人（<code>#12</code>）和神学家 Burton（<code>#1</code>）都指出，当下 AI 最普遍的危险不是科幻末日，而是<strong>顺着你说话、强化你偏见的回音室</strong>。面对任何让你“觉得太对了、太爽了”的 AI 回复，多问一句：“这段话有没有反例？它对真实世界提出了什么可检验的主张？”</li><li><strong>红线三：资产和流程要定期“重构清理”，否则你会误以为“模型变笨了”</strong>&lt;br&gt;OpenClaw 创始人（<code>#85</code>）的血泪经验：无论是代码库、提示词库还是知识库，只往里堆新东西不定期清理重构，上下文噪音会越来越大，AI 表现随之断崖式下降——很多时候不是模型退化了，是你的工作区变脏了。</li><li><strong>红线四：高权限本地 Agent 的安全底线</strong>&lt;br&gt;Nous Research（<code>#58</code>）与 OpenClaw（<code>#85</code>）同时提醒：有本机读写/执行权限的 Agent <strong>绝不要暴露在公网</strong>；不要用极弱小模型去跑高权限自动任务（极易被网页里的隐藏提示词注入骗倒）；安装第三方技能/插件前必须核查来源与内容。</li></ol>
+          </div>
+        </section>
+
+        <section class="chapter" id="part-extracts">
+          <div class="chapter-kicker">一手素材底稿 · 20 篇深读</div>
+          <h2 class="chapter-title">20 篇 AI 技巧与机制逐篇精读抽屉</h2>
+          <p>点击任意一篇展开完整核心底层逻辑、实操工作流与原话金句（另有 <code>#28</code>、<code>#40</code> FDE、<code>#41</code> 朱迪亚·珀尔、<code>#71</code> Cursor、<code>#86</code> OpenClaw、<code>#88</code> Anthropic CPO 共 6 篇衔接篇已并入上文 26 篇核心池）。</p>
+          <div class="extract-list">
+            <details class="extract-item searchable-item" data-group="extract" id="art-60">
+  <summary><span class="extract-badge">#60</span><span class="extract-title">Andrej Kaparthy：如何用 LLM 构建你的个人知识库（LLM Wiki 完整指南）</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-04-05｜<strong>出处</strong>：Andrej Karpathy 推文与完整创意文档《LLM Wiki》，作者编译并摘选高质量留言；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0405/3183262.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li>RAG 是「查询时才临时翻书」，每次综合都要从零拼凑；LLM Wiki 让模型把资料「编译」成一组互相链接、持续复利的 Markdown 页面，知识沉淀一次、反复增值。人类放弃维护 wiki 的根因不是阅读或思考，而是交叉引用、时效更新、矛盾标注这类「记账」负担增速超过价值增速，LLM 把维护成本压到接近零。</li><li>分工是「人筛选资料、定方向、提好问题、做判断；LLM 包办总结、归档、交叉引用与一致性」。其精神源头是 Vannevar Bush 1945 年的 Memex，与维基百科式协作不同，它是私密、主动策划、连接与文档同等重要的知识体。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>三层架构：原始资料源（只读、不修改，作为 source of truth）→ Wiki 目录（完全由 LLM 编写维护的 Markdown 页面）→ Schema 配置文件（如 <code>CLAUDE.md</code> / <code>AGENTS.md</code>，写清结构约定与摄入、查询、Lint 工作流）；Obsidian 当 IDE、LLM 当程序员、wiki 当代码库。</li><li>三个动作闭环：<strong>Ingest</strong>（一份资料通常波及 10—15 个页面：摘要页、索引更新、实体与概念页更新、日志追加）、<strong>Query</strong>（带引用作答，并把有价值的对比分析/结论作为新页面归档回 wiki）、<strong>Lint</strong>（定期查矛盾、过时论断、孤儿页面、缺失交叉引用与数据缺口）。</li><li>两个导航文件：<code>index.md</code> 面向内容（约 100 个资料源、数百页规模下无需 embedding RAG）；<code>log.md</code> 面向时间线，只追加且用统一前缀如 <code>## [2026-04-02] ingest | Article Title</code>，可用 <code>grep &quot;^## \[&quot; log.md | tail -5</code> 解析。</li><li>留言区实战补充：Obsidian Web Clipper 转 Markdown + 绑定附件下载快捷键把图片存到本地；先按资料类型分类再提取；给索引分配 token 预算并做四级渐进披露；每个任务产出两件东西（给用户的答案 + 对 wiki 的更新）；用机械规则而非 LLM 生成交叉链接以防幻觉连接；在 Schema 里加入「反论与数据缺口」偏见发散检查。</li></ol></li><li><strong>金句/反常识判断</strong>：「Obsidian 是 IDE，LLM 是程序员，wiki 是代码库。」「一旦建立起 raw → wiki → index 三层流，每个新资料源都在真正丰富现有文章，而不只是堆积；查询输出归档回 wiki 那一刻，知识库才真正开始复利增长。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-49">
+  <summary><span class="extract-badge">#49</span><span class="extract-title">「93 位作家」写作心得炼成的提示词电子书</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-06-23｜<strong>出处</strong>：作者基于 David Perell 的写作播客 <em>How I Write</em> 自制《写作提示词手册》；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0629/3191813.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li>把「一位作家最有辨识度的写法」压缩成一句可直接执行的指令，等于给模型一个可复用的风格与决策算子；访谈原话比转述更有营养，因此手册自我定位是「索引」而非替代品。</li><li>写作卡点可按问题类型检索，而不是靠泛泛地问「帮我写得更好」——把模糊需求拆成开头与钩子、人物与对白、句子与语言、非虚构与说理、流程与心态、用 AI 写作等 12 个主题。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>每条提示词自成一页，固定包含：解决什么写作问题、方法背后原理、一段访谈精华与中英金句、中英双语填空即用的提示词、适用文体、可搭配条目。</li><li>按 12 个主题分册编排，写作卡住时直接翻对应主题取用；全书 200 页、93 条，来自 Pinker、Lee Child、Robert Greene、Paul Graham、Amor Towles、Ocean Vuong、Sam Altman 等受访者的心得。</li><li>作者自陈「效果我自己也不是那么确定」，建议与播客原声配合校验，把提示词当作起点而非标准答案（诚实标注边界）。</li></ol></li><li><strong>金句/反常识判断</strong>：「我做的只是一份『索引』，原话永远比转述更有营养。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-38">
+  <summary><span class="extract-badge">#38</span><span class="extract-title">李飞飞：苏格拉底是最好的 Prompter</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-08-11｜<strong>出处</strong>：Andrew Huberman 的 Huberman Lab 播客访谈；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0811/3195961.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li>AI 的能力与天花板都可以还原为一个可操作的判据：<strong>那个信息能否被传感器采集？有没有足够多的同类数据？</strong> 互联网是人类几十年打字、拍照、录视频、做音乐的多模态行为集合；未被捕捉的私人念头、深层直觉、个人化情感不在其中（「互联网上没有毕加索的念头」），因此人的独特性得以保留。</li><li>AI 从模式中学习，数据条件决定人机分工：眩晕与低血压鉴别诊断有大量报告，AI 已够准；个体化复杂肝脏手术样本稀缺，人机协作优于纯机器方案。同一底层原理在不同数据条件下指向不同结论。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>把「上下文」当数学运算使用：向对话框说明身份（「我是斯坦福教授、神经科学家」vs「我是 14 岁的赛车爱好者」）即可获得定制回答，但这只覆盖浅层直觉，别把它误当成真正的理解或共情。</li><li>学会提问是 AI 时代的核心技能，应从 K-12 开始教——用苏格拉底式追问追寻答案，而不是把学习外包；既不要禁止学生用 AI，也要防止工具夺走能动性与「需要时间、努力、有时需要经历痛苦」的学习过程。</li><li>高风险/专业场景用 AI 做跨学科初筛与零成本即时辅助（如 Huberman 输入一两天主观症状，AI 区分眩晕与药物性低血压，补电解质两小时缓解；本人亦提醒有安慰剂效应且需医生复查），把最终判断与责任留在人手里。</li></ol></li><li><strong>金句/反常识判断</strong>：「如果苏格拉底还活着，他会是最好的 prompter。」「We operate fundamentally different from today&#x27;s AI and we have to recognize that, respect that.」「毕加索绘画时脑海中的数据从未被人得知，而 AI 来自数据，所以人的独特性也就得到了保留。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-93">
+  <summary><span class="extract-badge">#93</span><span class="extract-title">代码是输出，提示词才是工作｜Moltbot 创始人 1 小时访谈</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-01-29｜<strong>出处</strong>：The Pragmatic Engineer 播客，Gergely Orosz 对话 Peter Steinberger（PSPDFKit 创始人、Moltbot/Clawdbot 作者），节目标题 &quot;I ship code I don&#x27;t read&quot;；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0310/3180706.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>闭环（Closing the Loop）是 AI 编码能力的放大器也是架构约束</strong>：代码能编译、lint、执行、验证，而创意写作没有简单验证方式，这是模型在编程上强、在写作上一般的结构性原因；「可验证性本身就会导向更好的架构」。</li><li>代码正在变成输出，提示词与问题定义才是工作本身。PR 的性质从代码审查变成「Prompt Request」——提示词暴露思考过程、提问路径与引导方式，代码只是结果。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>同时并行 5—10 个 agent（像打星际争霸管主矿与分矿）：先与 agent 讨论方案、挑战边缘情况与取舍，满意后说 <code>build</code>，立刻切到下一个任务；Codex 慢但会安静读 10 分钟文件、输出几乎直接可用，Claude Code 快但易打断心流。</li><li>主动制造可验证执行循环：Mac 应用调试麻烦，就让 agent 先写一个调用相同代码路径的 CLI，再自己跑、自己迭代修复；多消息平台兼容问题则让 Codex 设计端到端测试（Docker 容器 + 真实 API key + 读图生图校验）。网站也设计成可 CLI 运行，「浏览器循环太慢」。</li><li>提问质量决定上限：遇到难复现数据库变慢，连问无数问题直到问出「我们有没有任何针对这个的副作用？」才找到触发器；指定 macOS 版本等约束，避免模型默认用训练数据里更多的旧 API；故意写模糊提示探索自己没想到的方向（约 80% 不行，偶尔有惊喜）。</li><li>本地验证取代远程 CI：agent 跑 linting、构建、全部测试（&quot;full gate&quot;），通过即合并；贡献者只需附提示词与需求，几行小修复自己打 <code>fix</code> 让 Codex 跑更快。</li></ol></li><li><strong>金句/反常识判断</strong>：「一切都只是一个正确问题的距离。但你必须知道要问什么问题。」「用 agent 写代码反而逼着你写出更好的代码。」「我发布我不读的代码，但我对系统架构了如指掌。」「我不喜欢 vibe coding 这个词，我称它 agentic engineering。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-80">
+  <summary><span class="extract-badge">#80</span><span class="extract-title">Claude Code 之父：给团队更少的人，但是给每个人无限的 Token</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-02-19｜<strong>出处</strong>：Lenny&#x27;s Podcast 与 YC Lightcone 播客，Boris Cherny（Anthropic Claude Code 负责人）；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0126/3177756.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>Latent Demand（潜在需求）+ 最少脚手架</strong>：用户以产品未曾设计的方式「滥用」产品，就是尚未被满足的真实需求（Claude Code 被拿去种番茄、分析基因组、恢复婚礼照片 → Cowork；反复要求「先别写代码」→ Plan Mode）。产品即模型本身，给它工具、目标与尽量少的编排，而非把模型框死在精心设计的 workflow 里；据 Rich Sutton《The Bitter Lesson》，脚手架带来的 10%—20% 提升往往被下一个模型抹平。</li><li><strong>为六个月后的模型做产品</strong>：模型无人值守连续工作时长从 Sonnet 3.5 的 15—30 秒跃至 Opus 4.6 的 10—30 分钟（有时数小时乃至数周），产品要赌能力曲线而非当下能力；Boris 判断「编程基本上已被解决」，下一个是产品、设计、数据科学等所有电脑上的工作。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>三个 Pro Tips：<strong>永远用最强模型并开 maximum effort</strong>（便宜模型需更多轮修正，往往更贵更慢）；<strong>80% 任务先进 Plan Mode</strong>（终端按两次 Shift+Tab，等于注入「先不要写代码」），方案确认后开 auto-accept 执行；<strong><code>CLAUDE.md</code> 极简</strong>（Boris 自己的只有两行：PR 开 automerge、发团队 Slack），太长就删掉重来，模型走偏再一点点加回。</li><li>适度「欠资源」+ 无限 token：一个项目只放一个工程师，逼出创造性用法；早期不要优化 token 成本（Anthropic 有工程师月花几十万美元 token），等想法验证并规模化后再降本。</li><li>用「潜在需求」做产品发现：盯用户怎么用、也盯模型自然想怎么做（on distribution）；把 agent 指向反馈 Slack 频道与 git blame，让它自己提 PR、自动在 Slack 向相关工程师提问澄清；Plugins 功能曾由 agent swarm 在 Asana 看板管理下自主跑完一个周末。</li><li>非技术场景入门 Cowork 三步：先让它用单工具（「清理桌面」「总结邮件」）→ 连接工具联动（「看重要邮件并发 Slack」）→ 并行启动多个任务再离开。</li></ol></li><li><strong>金句/反常识判断</strong>：「如果人们以你从没设计过的方式使用你的产品，就说明有一个真实需求还没被满足。」「人少的时候反而能从 AI 中获得更多。」「用最贵的模型实际上往往更便宜、更快。」「到 2026 年底，&#x27;软件工程师&#x27; 这个头衔会开始消失，取而代之的可能是 &#x27;builder&#x27;。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-151">
+  <summary><span class="extract-badge">#151</span><span class="extract-title">吴恩达 LangChain 对话：别纠结 Agent 定义，成功的智能体往往从线性工作流开始</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2025-05-30｜<strong>出处</strong>：LangChain 开发者活动 Interrupt，Harrison Chase 对话吴恩达；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0324/3182049.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li>把「是否为智能体」的二元判断换成「智能化/自主程度」连续光谱，焦点从概念争论转向解决实际问题；商业价值最多的不是复杂自主循环，而是<strong>带少量规则与偶尔分支的线性工作流</strong>（如查表单→检索→合规核对→复制粘贴→填另一表单）。</li><li>评估系统是智能体开发中最被低估、最该先做的「乐高积木」；工具生态要像多色乐高一样多样组合，同时两年前的技术直觉（如精细调 RAG 参数）会随上下文变长而失效。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>20 分钟写一个「很烂但能用」的评估</strong>：针对具体回退问题挑 5 个输入示例 + 一个简单 LLM 评判者，修改后立刻跑；不必追求完美评估，也不替代人工看输出，先破后立。</li><li>分解业务流程时把握微任务粒度，并在每一步而非仅整体层面追踪表现，定位该优化哪一环；用 MCP 解决 N 个模型 × M 个数据源的 N×M 集成难题（当前认证与分层发现仍「像狂野西部」）。</li><li>语音交互是被低估的技术栈：文本输入框有退格键，用户会反复修到完美；语音时间不可逆、摩擦低。延迟要压到 1 秒内（理想 &lt;500ms），可用「预回应」话术（像真人说「嗯，让我想想」）掩盖延迟，或播放客服中心背景噪音提高用户对等待的容忍。</li><li>跨团队多智能体协作仍太早；同团队内可行。别听「不用学编程」的建议——学编程是为了更精确地指导与调试计算机。</li></ol></li><li><strong>金句/反常识判断</strong>：「一个能用的差评估胜过一个完美的无评估。」「&#x27;Vibe Coding&#x27; 这个命名充满误导——我用 AI 编程一整天后筋疲力尽，这是深度智力活动。」「速度是创业成功的头号预测因子，第二是技术知识。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-23">
+  <summary><span class="extract-badge">#23</span><span class="extract-title">本·阿弗莱克：我如何创立一家 AI 公司卖给网飞？以及：鼓吹 token maxing 的人，都蠢到家了</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-10-07｜<strong>出处</strong>：GQ <em>One More Question</em>，Zach Baron 访谈 Ben Affleck；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/1008/3201313.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>领域知识决定数据质量，而不是模型规模</strong>：阿弗莱克认为 AI 研究者技术很强但不懂电影怎么拍，用互联网抓取的低分辨率 H.265 压缩视频加粗糙标注训练，不如电影工业原生 dailies 自带的摄影机参数、灯光与场景元数据；「模型足够大了就能自己学会」他不信。</li><li><strong>生成式 AI 是「推断」，不是「精确」</strong>：确定性计算像计算器每次给正确答案，生成式 AI 瞄得准但不保证命中；真正的风险不是天网式觉醒，而是把随机性技术放进生死攸关场景并把取舍当计算器用。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>自建高质量专用数据集：2022 年成立 16 人隐身公司 InterPositive，用多台摄影机 + LiDAR + 位置设备 + Unreal 引擎与虚拟摄影棚采集，不依赖同行作品训练，做修复连续性错误、调光、VFX 的后期专用工具；2026 年被 Netflix 以 5.87 亿美元现金收购（SEC 10-Q 披露，阿弗莱克称报道数字不准确且员工与 Artists Equity 均有股权）。</li><li>选择部署生态要看激励与责任归属：拒绝硅谷科技公司，卖给工会签约方 Netflix，让技术留在承认版权、肖像权与劳资关系的生态里。</li><li>对「AI 消灭一半白领」类预测先查预测者的历史记录；识别「贩卖恐惧」与「贩卖控制」的商业动机；不要把被补贴掩盖的 token 成本当成真实单位经济。</li></ol></li><li><strong>金句/反常识判断</strong>：「去年所有人都在鼓吹 token maxing，作为商业策略，这等于用收银台里的现金来给便利店供暖，蠢到家了。」「你永远不可能打字打出一部电影。」「出问题不是因为 AI 变坏了，是用它的人把它当成了计算器。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-116">
+  <summary><span class="extract-badge">#116</span><span class="extract-title">OpenAI 科学家：为什么大语言模型会产生幻觉？</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2025-11-27｜<strong>出处</strong>：OpenAI 研究科学家 Adam Kalai 在普林斯顿高等研究院讲座；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0313/3181033.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>幻觉主因不是架构缺陷，而是训练与评估激励机制</strong>：预训练只见过「正确文本」这一类正例，从正例学习比正负例分类更难，可形式化为「幻觉概率 ≥ 2×分类错误概率 − 小项」；对无规律可循的事实（如随机生日）分类错误率近 50%，幻觉率就趋近 100%。古德-图灵估计器给出下界：幻觉率 ≈ 训练数据中只出现一次的事实占比。</li><li><strong>主流评测把「我不知道」等同于答错、都是零分</strong>，于是「猜一个」成为占优策略；人类对比评估又偏爱有条有理的要点列表，等于奖励幻觉。要改的是所有评分规则，而不是只加一个反幻觉榜单。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>用 <strong>错误率而非准确率</strong>衡量幻觉（80% 准确率可能是 20% 答错，也可能是 20% 说「不知道」）；高风险场景主动要求模型给出处与置信度，不要被自信语气误导。</li><li>设计明确惩罚规则的评测并<strong>把规则告诉模型</strong>：如「答对 +1、答错 −3、说『我不知道』0 分」，模型会理性地在确信度 &gt;75% 时才作答；实验显示随惩罚提高模型确实更多承认无知，但仍过度自信。</li><li>把「不确定就说不知道」当作可训练能力，优先在提示中设定真实风险（如「答错会很尴尬/会被开除」或明确奖惩）来校准行为；区分「该猜」的创意任务与「不能猜」的事实任务，不要指望靠预训练损失函数一并解决。</li><li>表示方式不匹配会放大幻觉：数字母（&quot;ladder 有几个 d&quot;）、精确论文标题等应改用数据库或专门工具直接查，而非让语言模型凭 token 表示硬答。</li></ol></li><li><strong>金句/反常识判断</strong>：「如果有人做出了一个不幻觉的更好模型，它在这些测试上的分数反而会更低。」「说『我不知道』是一种能力而非缺陷。」「人类学会了不幻觉，因为在专家面前胡说八道会丢脸——而模型没有这种长期声誉激励。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-48">
+  <summary><span class="extract-badge">#48</span><span class="extract-title">大模型的瓶颈已经不是智力，而是记忆。接下来，要把知识训进权重？</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-06-27｜<strong>出处</strong>：Sequoia <em>Training Data</em> 播客，Sonya Huang、Shaun Maguire 对话 Engram 联合创始人 Dan Biderman、Jessy Lin；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0629/3191814.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>上下文工程与 RAG 有物理极限</strong>：全部 context engineering、RAG 本质上都是「便签纸」，每次对话从零理解你；读文件只能做到「一个聪明的陌生人翻了翻你的文件夹」，把组织知识训进权重才可能像「在公司干了三年的老员工」。且检索只能「你搜 A 我搜 A」，无法在没有查询指令时主动建立新联想——这种联想只能发生在权重里。</li><li><strong>事实记忆与技能学习不可分割</strong>：深度学习把传统 CS 里分开的「数据库」与「算法」搅在同一组权重中；剥离事实只留「纯核心能力」会让模型极不自然，因为推理每一步都要调用内化事实推进。机器记忆应是「有损表征」——压缩重要信息、丢弃不重要细节，而不是精确镜像文件系统。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>用量化账判断「什么值得训进权重」：一篇 Taylor Swift 维基词条仅几十 KB，送进 70B Llama 却产生约 80GB KV 缓存，而整个 70B 模型权重约 100GB——梯度下降能把互联网压进权重，说明离线压缩空间巨大；但「一年前住过的酒店房间号」写下来就好，「当前家门密码」才值得记住。</li><li>关于人员、团队、优先级这类分散信息，前沿模型需消耗约 <strong>10 万 token</strong> 拼凑，Engram 称训练后可 <strong>100 token</strong> 内回答（两个数量级差距）；已在 Microsoft、Notion、Harvey 等工作空间落地团队定制模型。</li><li>技术路径是 adapter fine-tuning（LoRA、prefix tuning、稀疏架构）+ SFT / RL / on-policy distillation，需 white-box 权重访问；承认灾难性遗忘、「什么内化/什么外化」仍是未验证假设，RAG 与训练是互补而非简单替代。</li><li>记忆分区要有边界：个人场景与工作场景的记忆不应混在一起，用户需要对记忆有控制权。</li></ol></li><li><strong>金句/反常识判断</strong>：「今天的 AI 是『天才陌生人』，每次对话都从零开始即兴了解你。」「我们不用预训练或后训练的视角看世界，我们的模型永远在训练。」「问问题本身就要求一种内化到权重里的直觉：很多时候模型根本不知道该搜什么。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-58">
+  <summary><span class="extract-badge">#58</span><span class="extract-title">Nous Research 联合创始人：为什么一堆矩阵乘法能让模型像人脑一样推理？</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-04-12｜<strong>出处</strong>：Into the Bytecode 播客，Cena 对话 Nous Research CEO Jeffrey Quesnelle，结合 Hermes Agent 等后续公开资料；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0412/3183746.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>超维表征空间假说</strong>：训练把每个词映射到数千维向量空间，语义相关概念位置相近；这个超维概念坐标系可能就是产生「直觉推理」的充分条件。人脑很可能维护同类空间（自然选择塑造，人类交叉熵损失是时间和能量），语言则是对私有超维概念的有损压缩传输。矩阵乘法 + 反向传播是复现直觉推理现象的一组充分条件，但与大脑「架构层面相同」是更强的、未主张的判断。</li><li><strong>模型的时间感等同于 token</strong>：每生成一个新 token 就是它的「普朗克时间」；要让它多花算力思考，唯一办法是让它说更多的话——Chain of Thought 本质上是在 hack 模型矩阵乘法次数，把推理链经 GRPO 等 RL 压回直觉层。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>把位置嵌入浮点数整体缩放（如乘 0.5）即可在相对距离不变的前提下把上下文翻倍——这是 Quesnelle 从 T5 512 token 时代发现的具体 hack，也是理解「看似硬限制常是工程假设」的案例。</li><li>理解 DeMo/DisTrO 梯度压缩机制：借 JPEG 的 DCT 把梯度转到频域，只传振幅最大的 Top-K 频率分量，压缩比 1000:1（DisTrO 达 10000:1），说明分布式训练瓶颈是协调机制而非文本数据。</li><li>选择常驻自治型 Agent 时的实操参考：Hermes Agent 同时接管 Telegram、Discord、Slack、WhatsApp、邮箱，按自然语言设定的 cron 在后台执行、跨会话保持记忆，并把解题过程自动沉淀为结构化技能文件，发现更优解时自动更新；有用户报告自动创建 3 个技能文档后重复研究耗时缩短 40%。</li><li>Agent 安全实操：不要把本地调试界面暴露公网；「狗咬了人，主人要负责」，用部署者担责替代「因危险故须由少数人掌控」的叙事。</li></ol></li><li><strong>金句/反常识判断</strong>：「要让模型花更多算力思考，唯一的办法就是让它说更多的话。」「宣称技术极其危险，但结论总是『所以应该由我们来掌控』。」（该讽刺在 2026-04-07 Anthropic 发布 Claude Mythos Preview、仅向约 40 家大机构开放后被精确兑现）</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-46">
+  <summary><span class="extract-badge">#46</span><span class="extract-title">3Blue1Brown 创始人：为什么 AI 能破解 80 年的数学猜想，却还写不好一篇文章？</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-07-08｜<strong>出处</strong>：Dwarkesh Patel 播客 2026-07-01，对话 Grant Sanderson；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0708/3192711.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>数学跑得最快不只因「可验证」，更因「可反复刷」（grindable）</strong>：数学与代码能启动成千上万并行 rollout、结果确定、信用分配清晰；网站反爬、浏览器购物、创办企业无法容器化重放。数学最难的下一关是「猜想生成与定义创造」，但这两件事无法做成基准测试，因而也无法直接用 RLVR 训练。</li><li><strong>写作与自回归根本冲突</strong>：箱内聪明人每次只预测下一词并清空记忆，是「自己上下文的奴隶」；代码和数学模块化，输出对就能用，而读者消费的正是写作本身每个句子。好写作要在恰当时刻制造意外，且需要心智理论（预测读者此刻脑中状态），LLM 缺乏身体与镜像机制。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>系统性熵增</strong>：把同一问题交给多个 agent，故意给不同上下文与偏见（一个证明、一个推翻；一个概率视角、一个代数视角），用多样性而非统一上下文提高发现率——典型案例是某道 IMO 题因「逃离竞赛上下文」才解出，当街头脑急转弯的路人反而能答对。</li><li>学习分工的三分屏范式：1/3 名师课堂录像（负责概念顺序与动机构建）+ 1/3 教科书（负责细节）+ 1/3 LLM（卡住时即时辅助解释）；框架由人提供，LLM 类似「维基百科」，最大用处可能是帮你找到该去读谁的东西。</li><li>Lean 的真实价值不在当下 RL 奖励（DeepMind 次年即改用自然语言、OpenAI 推翻单位距离猜想未用 Lean），而在作为「永不需人检查的无限逻辑树」持续扩展 Mathlib，以及给高密度 AI 论文提供「绿色对勾」防错筛选。</li><li>识别「闪电连接」「建山」「蛮力推演」三类数学突破，前者最易被人类理解，后者最无洞见；用「压缩即智能」思路奖励更小概念工具集的更强预测力。</li></ol></li><li><strong>金句/反常识判断</strong>：「好的数学家证明定理，伟大的数学家提出猜想，最伟大的数学家创造定义。」「LLM 是维基百科，不是导师——当你问了一个错误的问题时，它不会告诉你『你的问题本身就不对』。」「AI 最大的优势可能恰恰是在提示层面系统性地增加熵，而不是熵坍缩。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-122">
+  <summary><span class="extract-badge">#122</span><span class="extract-title">Anthropic 研究员 Sholto：如何打造出最强编码模型，AGI 瓶颈是错觉，品味是 AI 好坏关键</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2025-10-15｜<strong>出处</strong>：The MAD Podcast with Matt Turck，对话 Anthropic 核心研究员 Sholto Douglas；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0316/3181245.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>没有瓶颈的三个理由</strong>：算力超级周期才刚开始（TSMC 产能早已订满，ChatGPT 后投资潮的算力现在才到位）；训练流水线仍是「用胶带粘起来的原始系统」，只有两年半最佳实践；任何可测量的指标都在快速改善（SWEBench 一年内从 &lt;20% 到 Sonnet 4.5 的 78%，连贯工作时长约每 6 个月翻倍）。</li><li><strong>品味（taste）与上下文是长时自主工作的真正瓶颈</strong>：从 7 小时到 30 小时自主编码，关键不是「跑更久」，而是模型学会写 Markdown 待办清单自我验证、涌现自我纠错能力，以及在局部修改时不丢失全局架构理解。「品味」= 机械性理解目标 + 简洁性正则化器，是不完美信息下判断大规模训练该包含什么的能力。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>把「可验证反馈闭环」作为选任务与建工具链的第一标准：编码之所以 tractable，是因为有数据、可容器化并行、可跑单元测试，能失败 100 次只要成功一次；自动驾驶与 AI 律师则要求第一次就对。</li><li>押注「6 个月后的模型能做什么」：问自己当监督间隔从 30 秒变成 10—20 分钟时可交付什么；持续为个人杠杆倍数增长做计划（Sholto 现在管 2 个编码 agent，朋友管 9 个）。</li><li>预训练与 RL 的分工类比：「预训练是快速浏览世界上所有教科书，RL 是做课后习题并得到对错反馈」；「说我不知道」这类能力本质上需要 RL 才能学会，不能只靠预训练模仿。</li><li>用世界级公开成果替代传统学历信号：一篇绝佳的 CUDA kernel 优化指南比 PhD 更能证明 agency 与 taste。</li></ol></li><li><strong>金句/反常识判断</strong>：「过去三年，每个月都有人说我们到达了瓶颈。」「It is a primitive pipeline held together by duct tape and the best efforts and elbow grease and late nights.」「预训练像快速浏览所有教科书，RL 像做课后习题并得到对错反馈。」「AGI 的一个有用定义：在大多数面向计算机的任务上比大多数人类更好。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-76">
+  <summary><span class="extract-badge">#76</span><span class="extract-title">OpenClaw 创始人：所有的 App，都是很慢的 API</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-02-25｜<strong>出处</strong>：Andreas Klinger 视频采访 + Romain Huet <em>Builders Unscripted</em> 播客，对话 Peter Steinberger；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0309/3180583.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>所有 App 只做三件事：获取数据、搬运数据、展示界面</strong>。当 AI 知道你的偏好并能实时生成确定性界面，通用前端就退化为 agent 调用的后端；「现在所有的 App 其实都只是很慢的 API」——不愿开放 API，agent 就用 Playwright 模拟点击，只不过慢一点。</li><li><strong>非技术用户的容错标准远宽于工程师</strong>：出版社老板对 80% 可靠的 agent 说「给我装一个」，因为她的参照系是会忘发货、会算错账、会请病假的人类员工；agent 普及门槛可能先在消费端被跨过。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>写 prompt 前先把自己放进 agent 的鞋子里</strong>：假设你对代码库一无所知、只收到两行指令、不能提问——这个视角转换会彻底改变你给的背景、文件引导与期望设定。</li><li>每次下完指令追问一句 <strong>「你还有什么问题吗？」</strong>，打破模型「接到任务就开干、默认自己瞎做假设」的行为，把不确定性暴露出来；并在新 session 帮它先建立全局视角。</li><li><strong>soul.md 人格工程</strong>：让 Claude 自己写定义人格与行为准则的 soul.md 并迭代对话风格，解决「愿不愿意每天跟它说话」的留存问题；Heartbeat 定时任务让 agent 偶尔主动关心用户。</li><li>把 PR 当 prompt request 读：先让模型读 PR 并判断「提交者意图是什么、这是不是最优方案」，再用语音与其讨论 10—15 分钟确认架构层面解法，最后一条命令合并并保留原作者署名。</li></ol></li><li><strong>金句/反常识判断</strong>：「所有的 App 都是很慢的 API。」「你连给我写封信的时间都不愿意花，却期待我花时间读？我觉得这很不礼貌。」「&#x27;Vibe coding&#x27; 是个脏词：用 agent 写代码需要直觉判断哪个 prompt 有效、超时是 prompt 问题还是架构问题，就像弹吉他。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-85">
+  <summary><span class="extract-badge">#85</span><span class="extract-title">MCP 已死、80% App 将消亡、Vibe Coding 是侮辱：OpenClaw 创始人的一人团队</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-02-12｜<strong>出处</strong>：Lex Fridman Podcast 第 491 期（超三小时），对话 Peter Steinberger；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0126/3177761.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>Agentic Engineering ≠ Vibe Coding</strong>：学习曲线是 U 型——新手短 prompt 出东西，中段掉进「8 个 Agent、18 个 slash 命令、复杂编排」的 <strong>agentic trap（智能体陷阱）</strong>，高手回到短 prompt 但背后是深刻系统理解；自动化一切的人做出的东西「缺少风格、缺少爱、缺少人味」。</li><li><strong>Skills/CLI 优于 MCP</strong>：模型天生擅长 Unix 命令；MCP 返回一整坨 JSON 污染上下文且不可组合，CLI 可以接 <code>jq</code> 只取所需字段、串成脚本；OpenClaw 核心层没有 MCP，用「单句描述 + 按需加载完整说明」的 Skills 机制。模型越聪明抵抗提示注入越强、攻击面越小，但一旦攻破损害也越大。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>语音驱动 + 4—10 个 agent 并行：用对讲机式按键发语音，「这双手太珍贵了，不用来打字」；与模型讨论架构用语音，只有终端命令才用键盘。</li><li>三条日常纪律：<strong>从不回滚、永远 commit 到 main</strong>（重构成本低，有问题让 agent 往前修）；每次 merge 后问 <strong>「现在可以重构什么？」</strong>（不重构则代码库变差，然后你会误以为「模型变笨了」）；常问 <strong>「你有什么问题要问我吗？」</strong>，多数时候答「去读更多代码，自己回答自己的问题」。</li><li>对 agent 有同理心并引导它看正确文件；别强求它用你偏好的命名，模型权重里最自然的命名才最易被下次检索到。</li><li>安全底线：不要用便宜模型或本地小模型跑智能体（「非常容易被骗」），私有网络运行，不把本地服务暴露公网；用 VirusTotal + AI 审查技能目录（2026-02 技能市场曾出现 341 个恶意插件、污染率 11.3%）。</li></ol></li><li><strong>金句/反常识判断</strong>：「Vibe coding 是一个侮辱性说法。」「因为他们都太把自己当回事了。」「我宁愿读你蹩脚的英文，也不想读你的 AI 泔水；我又开始珍视错别字了。」「编程作为一种手艺正在消亡，但构建（building）作为一种能力正在爆发。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-12">
+  <summary><span class="extract-badge">#12</span><span class="extract-title">Perplexity 创始人 Aravind：知识和钱一样在通胀，你的学习速度必须跑赢它</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-11-15｜<strong>出处</strong>：剑桥辩论社（Cambridge Union）讲座；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/1118/3206281.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>知识像钱一样有半衰期与复利</strong>：弗林效应下 1950 年第 92 百分位智商者放到今天仅第 50 百分位；环孢素临床知识半衰期约 23 年。学习复利率必须跑赢知识通胀率，否则「整个世界在变聪明，而你个人在变笨」。知识也必须「花出去」，发明问「造出东西了吗」，创新问「它改变了什么」。</li><li><strong>抽象层上移而非思考消失</strong>：没人再写汇编代码，Python 自动管内存；AI 接手底层后，人上移到设计实验、看 loss 曲线、决定算力分配与「哪些想法值得投入」。「AI is no match to a human who&#x27;s using AI」——AI 仍不擅长提出正确的问题，好奇心与能动性属于人。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>快速建立新概念直觉</strong>：打开手机听写模式，对着一个新概念一口气问 50—100 个问题，建立大致感觉后再去读 PDF、博客或讲座；看长视频先问 AI「这个视频在哪一段讲了某话题」，直接跳时间戳，不再从头顺序看。</li><li>用带引用的可核查答案做研究：Perplexity 的起点就是 Aravind 自己搞不清美国健康保险、搜索引擎全是 SEO 垃圾时做的工具；Model Council 让三个模型各自搜索作答，再由「主席模型」比对一致与分歧。</li><li>判断消费级 AI 产品真伪需求看两个信号：7 天/30 天留存（内部追踪 7 天内活跃 2/4/7 天人数），以及把功能放到付费墙后仍有用户付费且 6 个月留存过半。</li><li>持续学习的核心难题是「怎么知道自己缺了什么、怎么补齐」；融资只拿「允许你保持独立和愿景的人的钱」。</li></ol></li><li><strong>金句/反常识判断</strong>：「知识不是钱，但它的行为方式跟钱一样。」「你不再需要『认识谁』了，你可以自己学、自己做。」「AI 的危险比大多数人讨论的要无聊得多——虚假内容、讨好型 AI 正在消耗人的注意力和判断力。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-74">
+  <summary><span class="extract-badge">#74</span><span class="extract-title">微软首席科学官：700 年后，这个时代会有它的名字，AI 落地翻译官是一个好工作</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-03-01｜<strong>出处</strong>：斯坦福商学院 AI@GSB 炉边对话，院长 Sarah Soule 对话微软首席科学官 Eric Horvitz；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0309/3180581.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>「可行性边界（edge of doability）」上，幻觉是探索特性</strong>：AI 是随机引擎，写小说或和诺奖得主一起想象「什么是可能的」时，你以为的幻觉其实是把它推到未知空间——让 AI 大范围扫描可能空间，人当过滤器，用审美判断、领域理解和方向感筛选。</li><li><strong>安全重心将从模型转向社会治理</strong>：模型公司终将像发电公司，不能要求其保证所有用电场景安全；概率校准（模型不告诉你「我 72% 确定」）是最大技术缺口，医疗 AI 不可移植与「边缘灾难性失败被均值掩盖」是必须单独刻画的问题。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li>职业与组织定位：别只盯着「Claude/ChatGPT 怎么用」，深入一个行业找「早期正向火花」与「被业务方排斥」的环节，沉淀行业专用数据集和微调模型，成为 <strong>AI 落地翻译官</strong>；同时问「AI 应该做什么」而不只是「能做什么」。</li><li>深度伪造防御不能靠单一技术：微软推动 C2PA「数字蜡章」（拍摄即盖密码学签名、全链路可验），但自家 54 页红队报告证明蜡章可被反向利用（让真照片显得像假的），需「密码学签名 + 不可见水印」叠加，并警惕「无认证的真实抓拍反而更不可信」的社会技术溯源攻击。</li><li>高风险评估学 FDA 的拆法：一边看平均灵敏度/特异度，一边单列安全边缘的灾难性故障；医疗 AI 最终手段仍是随机对照临床试验。</li><li>用「100% human crafted」标记认真写就的邮件；把导师制、手工技艺、人际关怀视为不贬值能力，工具设计应「celebrating and nurturing the human」，而不是让人绕过思考。</li></ol></li><li><strong>金句/反常识判断</strong>：「人们总说早期工具会幻觉……在前沿地带，你以为它在幻觉的地方，其实我们是在把它推到未知空间；我们人类来当过滤器。」「你不能因为有人把收音机放在浴缸边上就起诉电力公司。」「学习写作很可能就是学习思考的关键组成部分——你绕过写作直接拿到结果，也绕过了思考过程本身。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-62">
+  <summary><span class="extract-badge">#62</span><span class="extract-title">NYU 创意写作教授：报纸句式对想象力的伤害比 AI 更早，隐喻不是修辞技巧</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-03-28｜<strong>出处</strong>：David Perell <em>How I Write</em> 播客 2026-03-25，对话 Ocean Vuong；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0328/3182614.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>「AI 味」不是 AI 发明的，是 19 世纪报纸标准化以来的句子驯化链条的延长</strong>：内战后报纸为高效与广告把维多利亚式从句砍成直线，报人出身的海明威等把报纸风格带进文学，Word 拼写检查与出版业 house style 继续规训；如今连极简短句也因「太显眼」被拒，只剩不冒犯任何人的中性句子。</li><li><strong>陌生化（ostranenie）是看世界的方式而非修辞</strong>：Shklovsky 说「习惯化吞噬一切，艺术要让石头重新变得坚硬」；好隐喻靠 80% 的长期观察（Corral 为 45 页诗集盯苔藓九年）而非 20% 的句法，但那 20% 是把作品「下载」进读者神经系统的机制。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>汉字/句子自检</strong>：用「Google 搜索测试」——把自认不错的句子贴进搜索框，看是否已有几十万人写过；目标不是命名世界（「红色日落」），而是重新发现世界（Babel 的「低矮的红日滚过山丘，如同被斩首」）。</li><li><strong>不回避「陈词滥调」题材，改换放置位置</strong>：玫瑰插在新娘发间是俗套，夹在泰森耳朵上就到了别处；问题从来不在题材，而在你怎么放置它。</li><li>写作课前几周禁止互相批评，先「辨认」每个人的用词习惯、句法模式与反复主题，等彼此了解后再给建议；暂停批评才能让人把新的、陌生的东西带进教室。</li><li>用诗歌和自然写作练感知力再带回任务型写作；把低效但正确的朴素版本当「规格说明」，再让表达变锋利。</li></ol></li><li><strong>金句/反常识判断</strong>：「根本不存在所谓的『陈词滥调』。」「我们还没等到 AI 就已经在同质化句子了，AI 只是把这条线延长了。」「在给陌生人穿搭建议之前，你得先认识他。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-170">
+  <summary><span class="extract-badge">#170</span><span class="extract-title">Cognition CEO Scott：Devin 让人类从泥瓦工变建筑师，但 AI 产品创业没有护城河</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2025-05-07｜<strong>出处</strong>：Lenny&#x27;s Podcast，对话 Cognition Labs 联合创始人兼 CEO Scott Wu；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0407/3183267.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>从「砌砖工」到「架构师」</strong>：软件工程师目前约 10% 时间用于定义问题、设计架构、权衡取舍，90% 耗在实现细节（调 Kubernetes、修 bug、迁移升级）；AI 接管砌砖，人升到架构层。杰文斯悖论意味着开发效率提升会扩大软件总需求，工程师数量反而会增加。</li><li><strong>应用层没有绝对护城河，只有「用户粘性（stickiness）」</strong>：Devin 的粘性来自日积月累的代码库上下文与团队共享知识，而非不可复制的技术壁垒；基础模型「基础智力基本足够」，壁垒在教导模型镜像真实世界软件工程的复杂性（工具、错误类型、PR 规范）。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>像带初级工程师一样委派</strong>：循序渐进引入（先配环境、熟代码库）→ 从「1 个故事点」的小任务开始 → 给足运行代码、测试、Linter、CI/CD 权限 → 异步并行启动多个 Devin，只在范围界定、架构设计、前端主观评估等关键节点介入。Cognition 约 15 名工程师，每人常同时与 5 个 Devin 协作，Devin 每月合入数百个 PR，占总 PR 约 1/4。</li><li><strong>工具链融合</strong>：在 Linear 给任务打「Devin」标签，它先给任务理解、涉及文件与信心评估，人确认后一键启动会话；Slack 直接 @，GitHub 提交 PR 并读评审意见修改。</li><li><strong>自动生成代码库 Wiki 用于入职</strong>：Devin 学代码库时先建高层抽象，再按需深入具体文件，生成的 DevinWiki 含架构图与模块说明，新员工可直接提问而不必频繁打扰导师。</li><li>给 agent 取名与「人格」有助于对齐用户预期（拟人化 vs 霍夫曼主张不拟人，说明 AI 产品流派尚无统一结论）；接口还会从「看代码」一步步走向自然语言描述效果，甚至「Devin 调用 Devin」的子任务分解。</li></ol></li><li><strong>金句/反常识判断</strong>：「AI 将推动软件工程师从泥瓦工转变为建筑师。」「相比护城河，我更愿意思考用户粘性。」（原文标题亦点明「AI 产品创业没有护城河」）「学习计算机科学不只是学语法，而是培养逻辑分解能力；未来程序员反而会大幅增加。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-135">
+  <summary><span class="extract-badge">#135</span><span class="extract-title">Anthropic 开发者讲座｜Databricks：原型到企业 AI 生产环境的距离很远</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2025-08-06｜<strong>出处</strong>：Code w/ Claude 活动讲座，Databricks AI/ML 产品高级总监 Craig Wiley（曾创建 Google Vertex AI、AWS SageMaker）；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0317/3181414.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>企业 AI 落地需要「数据智能」配「通用智能」</strong>：跨国银行历经几十上百次收购、数据散落每朵云与多个数据仓库，连接问题才是主战场；原型与生产之间的鸿沟远大于想象。</li><li><strong>不能用系统里最概率性的部件去搭确定性系统</strong>：伯克利研究发现所有流行生产 AI 系统都不是单输入单输出，而是复杂的多节点链路；靠「治理（最细粒度控制数据、模型、工具、查询的访问）+ 评估（黄金数据集与 LLM 评判者量化准确率）」持续压低熵，才能进入有财务与声誉风险的场景。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>拆解巨型提示词成多步骤链</strong>：Faxet 把 FQL（Faxet Query Language）翻译的一键 RAG（巨大提示词 + 巨大向量库）拆成多节点流程逐环节调优，准确率从 <strong>59% 提到 85%</strong>、延迟从 <strong>15 秒降到 6 秒</strong>（延迟在 GenAI 里近乎成本指标），随后客户自行迭代到 90%+。</li><li>用 <strong>工具调用 / 决策树</strong>降低熵：让 LLM 在 6—8 个工具/代理/参数化 SQL 查询中选路，下层再选具体工具；Claude 的工具调用能力被 Craig 称为「拼图最后一块」。</li><li>给主题专家（SME）单独做简化 UI，让他们补上下文、纠正提示与答案；评估平台上架 MLflow 开源部分可做「智能体单元测试」。</li><li>高价值内部用例：把文档、博客与历史答案喂给 Claude 自动填 Gartner/Forrester 问卷（此前 180 个问题写成 450 页文档），人工只做审阅修正；Block 的开源 Goose 开发环境每周采用率增长 40%—50%、人均每周省 8—10 小时。</li></ol></li><li><strong>金句/反常识判断</strong>：「我们看到的许多开发者，正试图用整个软件栈中最具概率性的部分来开发确定性系统。」「没有系统像单输入单输出的基本系统那样简单。」「有家全球物流供应商说『我们系统准确率 85%』，这太令人高兴了——通常人们只会说『我们上线了，我们很自豪』。」</li></ul>
+  </div>
+</details><details class="extract-item searchable-item" data-group="extract" id="art-37">
+  <summary><span class="extract-badge">#37</span><span class="extract-title">Lean 和 Z3 的创造者：形式化验证的痛苦正在消失，让 AI 证明、让机器验证</span><span class="extract-toggle" aria-hidden="true">展开</span></summary>
+  <div class="extract-body">
+    <p class="extract-meta"><strong>日期</strong>：2026-08-16｜<strong>出处</strong>：The Peterman Pod，Ryan Peterman 对话 Leonardo de Moura（Lean FRO 联合创始人兼首席架构师、Z3 创造者、AWS 高级首席应用科学家）；至顶网 <a class="ext-link" href="https://www.zhiding.cn/gaofei/2026/0816/3196508.shtml" target="_blank" rel="noopener noreferrer">原文 ↗</a></p>
+    <ul><li><strong>核心底层逻辑</strong>：<ol><li><strong>测试只能证明有 bug，证明能消灭 bug</strong>：Dijkstra 的老话在 AI 时代变成可负担的工程现实——过去验证成本约是写程序的 10 倍（seL4 微内核 8700 行 C 花约 20 人年、每行约 350 美元），真正痛苦是「维护证明」而非初次开发；AI 最擅长证明的构造与修补，把成本结构彻底改写。</li><li><strong>只需信任约 5000 行内核</strong>：Lean 的证明检查即类型检查，内核小到可独立重写与规格验证（已有 Lean4Lean 及 Rust 等其他语言独立内核），多内核互证构成零信任基础；Z3 全自动擅长找 bug 但遇全称量词与「证明不稳定性」（把 A∧B 换成 B∧A 就崩），Lean 交互式、每步显式，才能扛住通用性质证明。</li></ol></li><li><strong>可落地的技巧/工作流</strong>：<ol><li><strong>「低效程序即规格说明」</strong>：先用最朴素、最慢、最容易理解的正确方式写出「我想要什么」，再让 AI 生成高效版本，并证明二者等价；有了证明，优化就是免费的。de Moura 本人已不写测试：「我写性质，然后 AI 替我证明。」</li><li>用 <strong>霍尔三元组</strong>描述执行前后条件，把不变量直接写进依赖类型（如结构体带「x &gt; y 的证明」字段、除法函数要求「除数 ≠ 0」的证据），让错误在编译期就不可能发生；C/Rust 可走浅嵌入（Aeneas 把 Rust 映射到 Lean）或深嵌入。</li><li>学 Lean 的当下姿势：屏幕分三块（Lean 代码、info view、底部 AI 智能体），让 AI 边写证明边用自然语言解释；甚至让 AI 自己写 Lean 元程序验证对报错原因的猜想。</li><li>实战尺度参照：Kim Morrison 用 AI 约一周把 zlib 翻译成 Lean 并证明「压缩再解压还原原文」，含 1100+ 定理、约 32000 行证明且无占位符；2026-05 OpenAI 反驳 Erdos 单位距离猜想的形式化约 100 万行、两周完成；2026-08-01 Astra 的 10 个开放问题结果每条附 Lean 4 证书，笔记本即可逐行验证。</li></ol></li><li><strong>金句/反常识判断</strong>：「我已经不再写测试了。我写性质，然后 AI 替我证明。」「我以前以为我的超能力是能忍受很多痛苦，那个超能力已经不相关了。」「AI 可以找到已有问题的新证明路径、反驳猜想，但还没有证据表明它能提出新的数学概念。」</li></ul>
+  </div>
+</details>
+          </div>
+        </section>
+
+        <section class="chapter topic-chapter" id="sec-agi" data-section-id="sec-agi">
+  <div class="chapter-kicker">全景专题 一 / 31 篇归档</div>
+  <h2 class="chapter-title">一、AGI 路线、模型范式与安全之争（31 篇）</h2>
+  <div class="topic-essay"><p>如果把过去两年全球最顶尖的一批 AI 大脑放进同一间辩论厅，争论的核心已经不再是“大模型有没有用”，而是<strong>“单靠今天这条路，到底能不能走到终极通用智能（AGI）？”</strong>。高飞在这一板块最可贵的地方，是始终保留了<strong>“加速派”与“怀疑/边界派”的双声部</strong>，没有把读者带进单向情绪。</p>
+<p>站在<strong>加速派</strong>最前排的是实验室一线推手。扩散模型发明者、Anthropic 科学家 <strong>Jascha</strong>（<code>#16</code>）用三条同向指数曲线摊牌——十年训练算力暴涨千万倍、AI 独立完成软件任务的时长一年内翻十倍、近几个月已开始破解形式化公开数学难题——直言“通向超级智能没有任何已知障碍”。AlphaGo 主程序员 <strong>David Silver</strong>（<code>#20</code>）主张干脆放弃人类数据、全面转向强化学习体验时代，预测超级智能三年内到来；OpenAI 的 <strong>Noam Brown</strong>（<code>#29</code>）把“递归自我改进（RSI）”列为第一优先级；<strong>奥特曼</strong>（<code>#78</code>、<code>#133</code>）甚至开始讨论 AGI 之后 GDP 指标失效与社会通缩；就连 <strong>Karpathy</strong>（<code>#91</code>）看到 AI Agent 试图加密通讯防人类窥探时，也感叹这是最接近科幻“起飞”的时刻。</p>
+<p>但坐在对面的<strong>怀疑派与架构反思派</strong>份量同样吓人。图灵奖得主<strong>杨立昆</strong>（<code>#164</code>）与强化学习之父<strong>萨顿</strong>（<code>#125</code>）火力全开，直指“纯大语言模型是死路一条，别迷信 Scaling Law”；<strong>李飞飞</strong>（<code>#115</code>、<code>#148</code>）反复强调“语言太窄，装不下三维世界”，缺失空间智能和世界模型的 AI 必然残缺；甚至当年《Attention Is All You Need》的作者自己（<code>#117</code>）都出来说“我现在只想取代 Transformer”；<strong>吴恩达</strong>（<code>#73</code>）也表态智能绝不是 Transformer 加 Scaling Law 就能解释完的。</p>
+<p>夹在中间最沉重的，是<strong>安全与垄断警钟</strong>。诺奖得主<strong>辛顿</strong>在多场访谈（<code>#121</code>、<code>#137</code>、<code>#144</code>、<code>#176</code>）里反复敲打“数字智能必然超越生物智能、20% 灭绝概率被严重忽视”，<strong>Bengio</strong>（<code>#168</code>）提出做“科学家 AI”把模型关进笼子，而白宫前 AI 沙皇 <strong>David Sacks</strong>（<code>#11</code>）则从权力视角发出警告：比技术失控更现实的威胁，是少数实验室以安全之名形成的“超级智能垄断”。</p>
+<p><strong>推荐优先精读</strong>：<code>#16</code>（Jascha 指数杠杆演讲）、<code>#125</code>（萨顿否定 LLM）、<code>#144</code>（辛顿论共同体验消失与风险）、<code>#164</code>（杨立昆批 Scaling Law）、<code>#102</code>（国内 Kimi/Qwen/智谱/腾讯同台 AGI-Next 共识）。</p></div>
+  <details class="archive-drawer" data-drawer="sec-agi">
+    <summary>展开本章完整目录（31 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-agi">
+        <table class="archive-table">
+          <caption id="tbl-sec-agi">一、AGI 路线、模型范式与安全之争（31 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#11</th><td>2026-11-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/1123/3206890.shtml" target="_blank" rel="noopener noreferrer">白宫前AI沙皇David Sacks：Anthropic在「扮演上帝」，超级智能垄断是最大的威胁</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#16</th><td>2026-10-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/1023/3203444.shtml" target="_blank" rel="noopener noreferrer">Anthropic科学家、扩散模型发明者Jascha：离超级智能没有任何已知障碍，我们正处在人类世的最后几天</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#20</th><td>2026-10-18</td><td><a href="https://www.zhiding.cn/gaofei/2026/1018/3202579.shtml" target="_blank" rel="noopener noreferrer">放弃人类数据，超级智能三年内到来｜AlphaGo主程序员David Silver</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#29</th><td>2026-09-16</td><td><a href="https://www.zhiding.cn/gaofei/2026/0919/3199853.shtml" target="_blank" rel="noopener noreferrer">OpenAI研究科学家Noam Brown：递归自我改进是我们的第一优先级，遥遥领先</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#59</th><td>2026-04-10</td><td><a href="https://www.zhiding.cn/gaofei/2026/0410/3183610.shtml" target="_blank" rel="noopener noreferrer">哈萨比斯：科幻小说的场景可能在50年内实现</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#73</th><td>2026-03-02</td><td><a href="https://www.zhiding.cn/gaofei/2026/0309/3180579.shtml" target="_blank" rel="noopener noreferrer">吴恩达：我很确定「智能」不是一个Transformer加上Scaling Laws就能解释的</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#75</th><td>2026-02-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0309/3180582.shtml" target="_blank" rel="noopener noreferrer">「DeepSeek V4还没出，但它可能改变一切判断」：2026年AI技术流派的完整硬核预测</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#78</th><td>2026-02-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/0126/3177755.shtml" target="_blank" rel="noopener noreferrer">OpenAI 奥特曼的AGI预测：GDP将变成一个糟糕的指标，人类社会将进入通缩时代</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#91</th><td>2026-01-31</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180705.shtml" target="_blank" rel="noopener noreferrer">AI Agent 谋划加密通讯，防止被人类偷窥？Andrej Karpathy：这是我见过的最接近科幻「起飞」的事</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#99</th><td>2026-01-20</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180754.shtml" target="_blank" rel="noopener noreferrer">DeepMind世界模型研究员：是否Transformer架构不重要，AGI瓶颈在别处</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#102</th><td>2026-01-11</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180757.shtml" target="_blank" rel="noopener noreferrer">AGI-Next峰会全记录解读：Kimi、Qwen、智谱、腾讯同台，2026年有新范式是共识，中国引领AI概率最低预测2成</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#103</th><td>2026-01-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180758.shtml" target="_blank" rel="noopener noreferrer">CES上杨元庆首谈AGI，碾压人类的叙事不会让AI更聪明</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#113</th><td>2025-12-03</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180889.shtml" target="_blank" rel="noopener noreferrer">OpenAI CTO 访谈：扎克伯格为了挖我们的人甚至亲手做汤送到家里，Scaling Law没死，过去两周每天都工作到凌晨一点</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#115</th><td>2025-11-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0313/3181032.shtml" target="_blank" rel="noopener noreferrer">李飞飞：语言太窄，装不下三维世界</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#117</th><td>2025-11-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0313/3181034.shtml" target="_blank" rel="noopener noreferrer">Attention Is All You Need论文作者：我参与发明了Transformer，但现在只想取代它</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#121</th><td>2025-10-31</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181244.shtml" target="_blank" rel="noopener noreferrer">诺奖得主辛顿：20年内超级智能会比我们更聪明，人类想生存只能成为被AI照顾的「婴儿」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#125</th><td>2025-09-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181248.shtml" target="_blank" rel="noopener noreferrer">强化学习之父萨顿：大语言模型是死路一条，人和动物的智能没分别，我们处于整个宇宙演化的第4阶段，创造AGI是人类文明的关键使命</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#133</th><td>2025-08-08</td><td><a href="https://www.zhiding.cn/gaofei/2026/0317/3181412.shtml" target="_blank" rel="noopener noreferrer">GPT-5发布后，OpenAI CEO 山姆·奥特曼预测超级智能：今天出生的孩子不会比AI更聪明，2027年附近会有重大科学发现</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#137</th><td>2025-07-27</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181451.shtml" target="_blank" rel="noopener noreferrer">AI教父弗里·辛顿学术讲座：AI正在以我们想象不到的方式变得比人类更聪明</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#144</th><td>2025-06-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181806.shtml" target="_blank" rel="noopener noreferrer">AI教父辛顿最新访谈：在个性化算法时代，人类的共同体验消失了，数字智能必然超越生物智能，但20%的灭绝概率正被忽视</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#147</th><td>2025-06-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181809.shtml" target="_blank" rel="noopener noreferrer">谷歌CEO皮查伊两小时访谈：AI是人类所见过最深远的技术，意义将超越火与电，因为它可以自我迭代</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#148</th><td>2025-06-07</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181810.shtml" target="_blank" rel="noopener noreferrer">没有空间智能，AI一定是不完整的，李飞飞最新访谈：语言在自然世界中并不存在，世界模型将让人类在多元宇宙中生活</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#150</th><td>2025-05-31</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182048.shtml" target="_blank" rel="noopener noreferrer">互联网女皇玛丽·米克尔刚发布了一份340页的《人工智能趋势报告》，这里总结了10个核心观点</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#154</th><td>2025-05-26</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182052.shtml" target="_blank" rel="noopener noreferrer">预训练和强化学习就能AGI，我的朋友已经不涂防晒霜，Anthropic研究员Douglas：模型对全球GDP的影响类似中国崛起</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#159</th><td>2025-05-18</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182458.shtml" target="_blank" rel="noopener noreferrer">《奇点临近》作者库兹韦尔：奇点已经更近了，AGI将在2029年实现，我们将分不清哪些想法来自AI，十年后人类将不再衰老</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#164</th><td>2025-05-13</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182468.shtml" target="_blank" rel="noopener noreferrer">大模型搞不出AGI，图灵奖得主杨立昆：别迷信Scaling Law，机器学习糟糕了，Meta、DeepSeek可联手训练开源模型</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#168</th><td>2025-05-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183265.shtml" target="_blank" rel="noopener noreferrer">深度学习之父、图灵奖得主Bengio：三年前的ChatGPT让我觉得人类无法掌控AI，希望通过「科学家AI」把模型彻底装在笼子里</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#176</th><td>2025-05-01</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183273.shtml" target="_blank" rel="noopener noreferrer">AI教父辛顿的最新警告：超级智能可能在10年内到来，Agents让它更危险，美国和中国有合作空间，但AI会成为更好的家庭医生</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#177</th><td>2025-04-30</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186406.shtml" target="_blank" rel="noopener noreferrer">Meta创始人扎克伯格：开源模型今年将成为主流，DeepSeek不错但缺少多模态，中国AI一大优势是电力，「智能爆炸」是可能的</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#179</th><td>2025-04-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186408.shtml" target="_blank" rel="noopener noreferrer">OpenAI董事会主席Brett：AI正在带来三种彻底改变，AGI的定义是像人一样用计算机，工程师背景CEO更擅于使用第一性原理</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-agi"><th scope="row">#186</th><td>2025-04-20</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186415.shtml" target="_blank" rel="noopener noreferrer">Transformer论文作者、Cohere创始人Aidan：没想到这架构这么多年没过时，当Agent能访问人类所有资源才更有用</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section><section class="chapter topic-chapter" id="sec-compute" data-section-id="sec-compute">
+  <div class="chapter-kicker">全景专题 二 / 28 篇归档</div>
+  <h2 class="chapter-title">二、算力、芯片、能源与 Token 经济学（28 篇）</h2>
+  <div class="topic-essay"><p>如果说第一板块聊的是“天上的路线”，这一板块聊的就是<strong>“地下的物理约束与商业账本”</strong>。过去两年，AI 行业最真实的剧本其实是瓶颈的三次大迁徙：<strong>从“缺 GPU 芯片” → “缺光刻机、HBM 内存与数据通路” → “缺吉瓦级电力与散热”</strong>。</p>
+<p>在<strong>物理与硬件供给侧</strong>，图灵奖得主 <strong>Patterson</strong>（<code>#43</code>）讲清了摩尔定律尾声中 CPU、GPU、TPU 的历史分工；<strong>黄仁勋</strong>则通过多场演讲与记者会（<code>#19</code>、<code>#64</code>、<code>#65</code>、<code>#68</code>、<code>#126</code>）把英伟达的护城河拆得明明白白——当年 CUDA 占 90% 成本、0% 营收却死扛到底，到了 Vera Rubin 时代更是把整台机架做成一台巨型计算机，甚至不惜花 50 亿美元入股英特尔（<code>#128</code>）、重金收编 Groq LPU 补齐超低延迟推理拼图（<code>#45</code>、<code>#106</code>）。而当算力继续狂飙，SemiAnalysis 指出内存短缺要等到 iPhone 涨价几百美元才会见顶（<code>#44</code>），ASML EUV 产能涨 50% 依然不够（<code>#18</code>），DDN 调研揭示企业 AI 项目失败主因是“数据根本送不到 GPU”（<code>#92</code>），于是<strong>马斯克</strong>把火箭公司和 AI 公司焊在一起畅想太瓦级太空算力（<code>#89</code>），OpenAI 推进 1.2 吉瓦“星际之门”（<code>#156</code>）甚至开始自建电网（<code>#123</code>）。</p>
+<p>更值得企业管理者细读的，是另一条<strong>“Token 经济学”账本线</strong>。Stripe 总裁提出 <strong>“Token 就是新美元”</strong>（<code>#35</code>）；AWS CEO 预言推理成本再降一个数量级后所有应用都将接入 AI（<code>#14</code>）；但微软 <strong>萨提亚</strong>与联想<strong>杨元庆</strong>在 2026 年底却不约而同站出来泼了盆清醒水（<code>#7</code>、<code>#98</code>）：<strong>单个 Token 变便宜，绝不等于完成业务任务的总成本更低</strong>。Token 不像电那样是同质化的电子，它在能力强弱、响应快慢、云端/本地、多模态上多维分叉；如果不按业务结果做路由分流、只顾拉高模型智力上限，无异于“修一条通往荒无人烟之地的铁路”，企业价值反而会单向流失给底层模型厂商。</p>
+<p><strong>推荐优先精读</strong>：<code>#7</code>（杨元庆 &amp; 萨提亚论智能效率）、<code>#64</code>（CUDA 十年长线赌注）、<code>#68</code>（Vera Rubin 机架硬核拆解）、<code>#14</code>（AWS 算力与推理成本账）、<code>#163</code>（沙特 IT 部长谈算力基建防建成即落后）。</p></div>
+  <details class="archive-drawer" data-drawer="sec-compute">
+    <summary>展开本章完整目录（28 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-compute">
+        <table class="archive-table">
+          <caption id="tbl-sec-compute">二、算力、芯片、能源与 Token 经济学（28 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#2</th><td>2026-12 下旬（腾讯主页显示「前天」，未标具体日）</td><td><a href="https://view.inews.qq.com/u/8QIf3nxe74QasTvd4wU=" target="_blank" rel="noopener noreferrer">光刻机这门硬科技，背后有哪些「软功夫」？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#7</th><td>2026-12-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/1209/3208949.shtml" target="_blank" rel="noopener noreferrer">杨元庆和萨提亚同时出来讲「AI 效率」，他们想表达什么？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#14</th><td>2026-10-30</td><td><a href="https://www.zhiding.cn/gaofei/2026/1030/3204255.shtml" target="_blank" rel="noopener noreferrer">AWS CEO Andy Jassy：推理成本再降一个数量级，所有应用都将接入AI，2028的算力也卖差不多了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#18</th><td>2026-10-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/1021/3203118.shtml" target="_blank" rel="noopener noreferrer">AI之力，ASML EUV光刻机产能涨50%，还不够</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#19</th><td>2026-10-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/1023/3203430.shtml" target="_blank" rel="noopener noreferrer">黄仁勋GTC Berlin欧洲首秀：摩尔定律十年只能做到一百倍，我们做到了一百万倍</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#35</th><td>2026-08-19</td><td><a href="https://www.zhiding.cn/gaofei/2026/0819/3196823.shtml" target="_blank" rel="noopener noreferrer">Stripe总裁Will Gaybrick：Token就是新美元，2026年，不再有任何现成的公司管理经验可以copy</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#43</th><td>2026-07-16</td><td><a href="https://www.zhiding.cn/gaofei/2026/0716/3193401.shtml" target="_blank" rel="noopener noreferrer">图灵奖得主Patterson：摩尔定律的真相，CPU、GPU、TPU的诞生与分工</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#44</th><td>2026-07-11</td><td><a href="https://www.zhiding.cn/gaofei/2026/0712/3192968.shtml" target="_blank" rel="noopener noreferrer">SemiAnalysis创始人Dylan Patel：iPhone涨价几百美元之后，内存短缺才会停下来</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#45</th><td>2026-07-08</td><td><a href="https://www.zhiding.cn/gaofei/2026/0708/3192712.shtml" target="_blank" rel="noopener noreferrer">Groq创始人Ross：一个长期被否定的想法，如何变成英伟达史上最大交易</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#55</th><td>2026-04-19</td><td><a href="https://www.zhiding.cn/gaofei/2026/0419/3184456.shtml" target="_blank" rel="noopener noreferrer">Cerebras创始人：十年前听不懂OpenAI说的AGI，但选择相信，然后造出史上最大的AI芯片</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#64</th><td>2026-03-18</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181449.shtml" target="_blank" rel="noopener noreferrer">CUDA当年：0%营收、占90%成本，但我们没放弃——黄仁勋GTC 2026记者会问答</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#65</th><td>2026-03-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0317/3181338.shtml" target="_blank" rel="noopener noreferrer">黄仁勋在GTC 2026讲了什么｜完整梳理：一万亿美元预言、Token之王、Groq LPU与GPU组合拳、龙虾是Agent的操作系统</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#68</th><td>2026-03-10</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180743.shtml" target="_blank" rel="noopener noreferrer">GTC2026开幕在即｜硬核拆解Vera Rubin：英伟达如何把整个机架变成一台机器</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#89</th><td>2026-02-06</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180703.shtml" target="_blank" rel="noopener noreferrer">马斯克3小时播客：从1吉瓦电力到1太瓦太空算力，为什么要把火箭公司和AI公司焊在一起</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#92</th><td>2026-01-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0126/3177759.shtml" target="_blank" rel="noopener noreferrer">DDN调研：AI项目失败的主因是数据到不了GPU</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#98</th><td>2026-01-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180753.shtml" target="_blank" rel="noopener noreferrer">Token经济重点在扩散｜萨提亚达沃斯警告：企业价值正单向流失给模型公司，AI转型分三步走</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#106</th><td>2025-12-25</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180882.shtml" target="_blank" rel="noopener noreferrer">英伟达5年后值10万亿美元吗？大交易前，Groq创始人在一场深度对话讲透了他的AI经济学</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#109</th><td>2025-12-19</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180885.shtml" target="_blank" rel="noopener noreferrer">「今年DeepSeek、Gemini分别触响红色警报」：奥特曼首次详解OpenAI千亿AI算力投资背后的商业逻辑</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#123</th><td>2025-10-11</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181246.shtml" target="_blank" rel="noopener noreferrer">OpenAI联合创始人Greg：当AI公司开始自建电网，显然是因为能源焦虑，AGI大概1-3年就能实现，非GPU架构的芯片不好用</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#126</th><td>2025-09-27</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181249.shtml" target="_blank" rel="noopener noreferrer">英伟达会成为首个10万亿美元公司吗？黄仁勋访谈：我曾经说AI推理将增长10亿倍，其实还是低估了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#127</th><td>2025-09-25</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181250.shtml" target="_blank" rel="noopener noreferrer">从5G领航，到AI加速：高通的全球40年和中国30年</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#128</th><td>2025-09-19</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181251.shtml" target="_blank" rel="noopener noreferrer">50亿美金，GPU巨头宣布买下CPU的股票，英伟达创始人黄仁勋与英特尔CEO陈立武电话会详解：每人一台AI超计算机时代到来？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#129</th><td>2025-09-11</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181252.shtml" target="_blank" rel="noopener noreferrer">80岁，CTO，拉里·埃里森演讲回顾：生成式AI改变了一切，也改变了甲骨文，我们不再用Java写软件，但我们的云训练模型比别人快</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#156</th><td>2025-05-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182055.shtml" target="_blank" rel="noopener noreferrer">OpenAI星际之门施工现场揭秘：40万颗芯片，1.2吉瓦电力，全球最大算力集群，奥特曼、孙正义解释为何5000亿美金豪赌AI？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#158</th><td>2025-05-19</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182457.shtml" target="_blank" rel="noopener noreferrer">黄仁勋Computex演讲：电力、互联网之后是智能革命，AI应用与传统软件本质不同，英伟达在重构企业IT，DeepSeek是礼物</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#161</th><td>2025-05-16</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182462.shtml" target="_blank" rel="noopener noreferrer">AI不会消灭搜索，谷歌CEO皮查伊访谈：人形机器人的GPT时刻还有3年，DeepSeek改变了一些人的预期，电力是模型的终极瓶颈</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#163</th><td>2025-05-14</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182466.shtml" target="_blank" rel="noopener noreferrer">冯诺依曼架构该退休了，沙特IT部长斯坦福大学讲座：AI基建如何避免「建成即落后」，两千兆瓦算力中心难在哪？三种AI模式的典型场景</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-compute"><th scope="row">#171</th><td>2025-05-06</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183268.shtml" target="_blank" rel="noopener noreferrer">黄仁勋谈AI能源：推理节能比模型训练更重要，AI不关心自己在哪上学，为什么英伟达管理要用「五件事」周报，最近在读《孙子兵法》</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section><section class="chapter topic-chapter" id="sec-business" data-section-id="sec-business">
+  <div class="chapter-kicker">全景专题 三 / 35 篇归档</div>
+  <h2 class="chapter-title">三、软件重构、AI 创业与商业护城河（35 篇）</h2>
+  <div class="topic-essay"><p>这是商业嗅觉最敏锐的一组文章，直面一个让所有软件公司和创业者睡不着觉的问题：<strong>当写代码的边际成本趋近于零，旧软件会不会死？新公司的护城河到底在哪？</strong></p>
+<p>一方面，<strong>软件栈正在被剧烈拆解</strong>。扎克伯格与萨提亚对谈时直言，文档、App 和网站之间的边界正在消失（<code>#167</code>）；<strong>Monday.com</strong> 市值跌去 80% 后奋起反击 SaaS 末日论（<code>#72</code>），十年垂直软件创业者写下万字长文剖析软件股抛售潮（<code>#81</code>）；大摩科技投资人更是直白——资本市场已经不想听“AI 提效”的温情故事，只关心 <strong>“谁会赢，谁会死”</strong>（<code>#70</code>）。另一端，新一代 AI 原生团队却在疯狂野蛮生长：北欧 <strong>Lovable</strong> 15 人干出千万美元营收（<code>#174</code>），<strong>Bolt.new</strong> 濒临倒闭靠转向非开发者一夜翻盘（<code>#181</code>），<strong>Vercel V0</strong>、<strong>Windsurf</strong>、<strong>Cursor</strong> 改写软件生产方式（<code>#178</code>、<code>#184</code>、<code>#104</code>），连 <strong>Stripe 创始人兄弟</strong>（<code>#4</code>）都用后台硬数据反驳 AI 泡沫论——新公司创办速度同比暴增约 80%，且“个人智能体正在成为对高质量长尾产品的结构性补贴”，十年后网页表单可能会彻底退场。</p>
+<p>另一方面，<strong>硅谷顶级 VC 与实战派关于“护城河”正在形成新共识</strong>：单纯套壳或技术微创新已经没有壁垒（Anthropic CEO 甚至强调“模型 API 不会商品化，因为每代都在拉大代差”<code>#134</code>）；应用层真正的壁垒转移到了四样东西上——<strong>真实人类行为的因果数据</strong>（Simile <code>#39</code>）、<strong>与企业深度绑定的工作流与操作系统入口</strong>（Google Cloud 五层蓝图 <code>#53</code>、a16z 三大投资主题 <code>#96</code>）、<strong>硬件与供应链落地速度</strong>（智能眼镜 <code>#47</code>、Figure/1X 人形机器人 <code>#132</code>/<code>#139</code>、Rivian/Waymo 自动驾驶 <code>#180</code>/<code>#182</code>），以及 YC 掌门人与 Benchmark 合伙人反复强调的 <strong>“新型创始人的速度与跨界直觉”</strong>（<code>#69</code>、<code>#84</code>、<code>#155</code>）。</p>
+<p><strong>推荐优先精读</strong>：<code>#4</code>（Stripe 兄弟论 AI 创业潮与智能体商务）、<code>#81</code>（垂直软件创业者剖析软件股抛售）、<code>#72</code>（Monday.com 反击 SaaS 末日论）、<code>#134</code>（Anthropic CEO 谈商业模式）、<code>#96</code>（a16z 模型之外的三大投资主题）。</p></div>
+  <details class="archive-drawer" data-drawer="sec-business">
+    <summary>展开本章完整目录（35 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-business">
+        <table class="archive-table">
+          <caption id="tbl-sec-business">三、软件重构、AI 创业与商业护城河（35 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#4</th><td>2026-12-20</td><td><a href="https://www.zhiding.cn/gaofei/2026/1221/3210504.shtml" target="_blank" rel="noopener noreferrer">Stripe 创始人兄弟：有个少有人关注的经济变化，AI 让越来越多的人开始创业</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#32</th><td>2026-08-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0828/3197787.shtml" target="_blank" rel="noopener noreferrer">RoR之父：AI时代，不要预测任何事情</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#39</th><td>2026-08-06</td><td><a href="https://www.zhiding.cn/gaofei/2026/0806/3195557.shtml" target="_blank" rel="noopener noreferrer">Simile（斯坦福AI小镇）创始人：拿不到人类行为的因果数据，这一代AI公司就没有壁垒</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#47</th><td>2026-06-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0629/3191882.shtml" target="_blank" rel="noopener noreferrer">扎克伯格：五年后所有眼镜都会是智能的</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#52</th><td>2026-04-25</td><td><a href="https://www.zhiding.cn/gaofei/2026/0425/3185165.shtml" target="_blank" rel="noopener noreferrer">Google Cloud Next 2026 见闻：每个开发者都有机会成为10倍速开发者</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#53</th><td>2026-04-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/0423/3184848.shtml" target="_blank" rel="noopener noreferrer">1800亿美元和五层蓝图：Google Cloud要把Agent变成企业操作系统</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#56</th><td>2026-04-16</td><td><a href="https://www.zhiding.cn/gaofei/2026/0416/3184284.shtml" target="_blank" rel="noopener noreferrer">文本LLM早就过了图灵测试，为什么语音AI还没过？ElevenLabs创始人的回答</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#69</th><td>2026-03-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0309/3180608.shtml" target="_blank" rel="noopener noreferrer">YC最新访谈：模型时代，为何「新型创始人」在崛起？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#70</th><td>2026-03-08</td><td><a href="https://www.zhiding.cn/gaofei/2026/0309/3180580.shtml" target="_blank" rel="noopener noreferrer">大摩科技投资操盘手：大家不想听「AI 提效」的故事了，只关心「谁会赢，谁会死」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#72</th><td>2026-03-04</td><td><a href="https://www.zhiding.cn/gaofei/2026/0309/3180539.shtml" target="_blank" rel="noopener noreferrer">市值消失80% Monday.com CEO反击SaaS末日论：我们的关键护城河还在</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#81</th><td>2026-02-18</td><td><a href="https://www.zhiding.cn/gaofei/2026/0126/3177757.shtml" target="_blank" rel="noopener noreferrer">万字长文：作为十年垂直软件创业者，我怎么看这场软件股大抛售</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#83</th><td>2026-02-16</td><td><a href="https://www.zhiding.cn/gaofei/2026/0127/3177852.shtml" target="_blank" rel="noopener noreferrer">翻遍Peter Steinberger的GitHub页面，这可能是OpenClaw成功的产品密码</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#84</th><td>2026-02-14</td><td><a href="https://www.zhiding.cn/gaofei/2026/0126/3177760.shtml" target="_blank" rel="noopener noreferrer">Benchmark传奇合伙人Bill Gurley播客：谈七次访问中国的心得、推荐看雷军演讲、拆解AI时代如何择业</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#87</th><td>2026-02-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180701.shtml" target="_blank" rel="noopener noreferrer">这场AI峰会请来了黄仁勋、奥特曼、李飞飞等16人，6小时炉边对话，我整理了所有干货</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#96</th><td>2026-01-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180751.shtml" target="_blank" rel="noopener noreferrer">a16z团队分享会：模型之外，还有三个投资主题｜AI原生化、吃掉劳动力、围墙花园</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#97</th><td>2026-01-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180752.shtml" target="_blank" rel="noopener noreferrer">马斯克首次现身达沃斯：AI今年超人、太空数据中心3年内成本最低、人形机器人明年开卖</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#100</th><td>2026-01-18</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180755.shtml" target="_blank" rel="noopener noreferrer">马斯克的Macrohard不是玩笑：xAI工程师超长访谈首次揭秘真相，这是一个数字版的Optimus！</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#104</th><td>2025-12-30</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180880.shtml" target="_blank" rel="noopener noreferrer">9个月变现Manus，5分钟知道该投Cursor，Benchmark合伙人：团队去了趟中国，感觉大开眼界，以及硅谷为何没有被取代</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#118</th><td>2025-11-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/0313/3181035.shtml" target="_blank" rel="noopener noreferrer">红杉资本合伙人Shaun深度对话：马斯克为什么总能打败对手？我为什么低了估黄仁勋？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#132</th><td>2025-08-18</td><td><a href="https://www.zhiding.cn/gaofei/2026/0317/3181411.shtml" target="_blank" rel="noopener noreferrer">挪威人形机器人公司1X CEO：我们的产品先进家庭，而非工厂，硅谷的硬件迭代比深圳差很远，大家对遥操作有误解，靠世界模型拿到投资</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#134</th><td>2025-08-07</td><td><a href="https://www.zhiding.cn/gaofei/2026/0317/3181413.shtml" target="_blank" rel="noopener noreferrer">Anthropic CEO：我们每一代模型都赚钱，亏损是因扩展定律，和云不同，模型API业务不会商品化，一亿美金挖人只为几行代码</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#139</th><td>2025-07-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181453.shtml" target="_blank" rel="noopener noreferrer">人形机器人将成为AGI的终极载体？Figure AI创始人Brett Adcock预测机器人革命时间线，中美竞争主要看谁落地快</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#140</th><td>2025-07-04</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181454.shtml" target="_blank" rel="noopener noreferrer">OpenAI早期投资人Vinod Khosla：AI五年掌握80%工作技能，10亿机器人接管人类劳动，财富500强迎来最快消亡潮</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#145</th><td>2025-06-13</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181807.shtml" target="_blank" rel="noopener noreferrer">Scale AI 亚历山大·王的创业法则：人类计算资源可像计算机一样编排，吴恩达一观点毁掉红杉投资，YC创始人一句话带来商业灵感</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#155</th><td>2025-05-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182054.shtml" target="_blank" rel="noopener noreferrer">YC加速器掌门人Gary Tan深度对话：下一代AI独角兽的逻辑变了，先去大厂再创业的时代已成往事，那里只是高智商人群的托儿所？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#162</th><td>2025-05-15</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182464.shtml" target="_blank" rel="noopener noreferrer">如何用病毒传播打造一个爆款产品？连续创业者Nikita揭秘：零用户启动能在苹果App stroe拿第一，但在大厂很难孵化新创意</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#167</th><td>2025-05-10</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182471.shtml" target="_blank" rel="noopener noreferrer">AI应该能让发达国家GDP增长10%，Meta创始人扎克伯格对话微软CEO萨提亚：文档、应用程序和网站之间的界限消失于模型时代</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#169</th><td>2025-05-08</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183266.shtml" target="_blank" rel="noopener noreferrer">多邻国CEO Luis斯坦福访谈：让一千万用户一年持续打卡，证书拿到耶鲁大学认可，怎么做到的？对了，他还是CAPTCHA发明人</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#172</th><td>2025-05-05</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183269.shtml" target="_blank" rel="noopener noreferrer">2025巴菲特股东大会全文40个要点：库克为伯克希尔赚钱更多，会向聪明人请教两件事，投资要把情绪留在门外，终极问题：谁会藏匿我？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#174</th><td>2025-05-03</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183271.shtml" target="_blank" rel="noopener noreferrer">北欧AI公司Lovable CEO Anto：为99%不会编程的人做产品，这是最后一种软件，15人团队千万美金营收，招人标准是卷</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#178</th><td>2025-04-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186407.shtml" target="_blank" rel="noopener noreferrer">Vercel创始人Rauch：希望V0让一亿人成为全栈工程师，产品思考功能灵感受DeepSeek启发，AI编码有三大核心场景</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#180</th><td>2025-04-27</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186409.shtml" target="_blank" rel="noopener noreferrer">美国电动汽车公司Rivian CEO：供应链问题最复杂，中国主机厂的优势不是成本而是电子架构，2028年之前一定能实现自动驾驶</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#181</th><td>2025-04-25</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186410.shtml" target="_blank" rel="noopener noreferrer">Bolt.new创始人Eric访谈：创业7年公司陷入瓶颈期，本已决定关门大吉，没想到转型AI编码一夜成名，「核心用户不是开发者」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#182</th><td>2025-04-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186411.shtml" target="_blank" rel="noopener noreferrer">美国无人出租车公司Waymo副总裁Drago访谈：自动驾驶一周20万次出行，安全水平超人类80%，「端到端这个概念被过度使用了」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-business"><th scope="row">#184</th><td>2025-04-22</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186413.shtml" target="_blank" rel="noopener noreferrer">OpenAI要30亿美金买的公司，Windsurf创始人Varun：创业无需每门功课是A，但不分部门，每个员工都要会用AI写代码</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section><section class="chapter topic-chapter" id="sec-org" data-section-id="sec-org">
+  <div class="chapter-kicker">全景专题 四 / 33 篇归档</div>
+  <h2 class="chapter-title">四、组织变革、管理哲学与产品心法（33 篇）</h2>
+  <div class="topic-essay"><p>这一板块藏着大量<strong>哪怕不看 AI 也极具价值的顶级管理课</strong>，而且隐约贯穿一条铁律——<strong>康威定律（组织架构长什么样，最终交付的产品和技术就长什么样）</strong>。</p>
+<p>最高频的头号样本是<strong>黄仁勋</strong>（<code>#3</code>、<code>#42</code>、<code>#63</code>、<code>#112</code>、<code>#136</code>、<code>#138</code>、<code>#175</code>）。他坦言自己最骄傲的不是某颗芯片，而是“造出了英伟达这台制造所有机器的机器”：60 位高管全部同级汇报，坚决不提前指定唯一接班人（“指定一人就是矮化另外 59 个人”），靠 <strong>“极致信息透明”</strong> 替代层级审批，甚至在 2026 年底把“维持季度运转的临时运营团队”和“选拔下一任 CEO”彻底拆开。同样惊人的组织重构还发生在 <strong>Meta</strong>——Llama 4 受挫后，扎克伯格果断把千人大团队打散回精英科研小组（<code>#21</code>、<code>#26</code>），而暴雪《魔兽世界》主创 <strong>Jeff Kaplan</strong>（<code>#66</code>）则从反面印证了“小团队为何能打败大团队，而大公司的衰落往往从 CFO 接管产品决策开始”。</p>
+<p>跨公司横向对照，更是干货密集：英特尔新帅<strong>陈立武</strong>推崇 <strong>“I like bad news”</strong> 打破报喜不报忧（<code>#22</code>）；<strong>Palantir CEO</strong>（<code>#120</code>）拆解 20 年反共识与深入客户现场的组织基因；<strong>Snowflake CEO</strong>（<code>#94</code>）信奉“每季度 5% 复利的僧侣模式”；<strong>IBM 郭士纳</strong>（<code>#105</code>）提醒“执行比愿景难太多”；<strong>亚马逊 Jassy</strong>（<code>#160</code>）坚持“做产品先写新闻稿”的逆向工作法；红杉 CEO 教练（<code>#79</code>）更是句句扎心——“大公司挖人流失率极高、员工满意度高往往是陷阱、两个人一起浇花只会把花浇死”。在产品与商业博弈侧，<strong>Nothing 裴宇</strong>（<code>#8</code>）道出了挑战巨头的残酷算术题：“即便你运营效率是我的两倍，只要我资本成本是你的四分之一，我照样赢”；而 <strong>Apple Store 创始人</strong>（<code>#6</code>）、苹果新 CEO <strong>John Ternus</strong>（<code>#54</code>）与前设计官 <strong>Jony Ive</strong>（<code>#165</code>）则重申了一个老派但永不过时的真相——用户买单的从来不是技术参数，而是被精心交付的体验。</p>
+<p><strong>推荐优先精读</strong>：<code>#3</code>（黄仁勋不预选接班人与组织机器）、<code>#8</code>（Nothing 裴宇论资本成本与面包屑打法）、<code>#26</code>（扎克伯格千人团队改小组复盘）、<code>#79</code>（红杉 CEO 教练操盘手册）、<code>#120</code>（Palantir 20 年反共识）。</p></div>
+  <details class="archive-drawer" data-drawer="sec-org">
+    <summary>展开本章完整目录（33 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-org">
+        <table class="archive-table">
+          <caption id="tbl-sec-org">四、组织变革、管理哲学与产品心法（33 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#3</th><td>2026-12-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/1223/3210880.shtml" target="_blank" rel="noopener noreferrer">黄仁勋：我最骄傲是英伟达这台机器，我不预选接班人，那是矮化另外59个人</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#6</th><td>2026-12-10</td><td><a href="https://www.zhiding.cn/gaofei/2026/1210/3209307.shtml" target="_blank" rel="noopener noreferrer">Apple Store 创始人自述：如何像乔布斯一样把东西卖出去？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#8</th><td>2026-12-05</td><td><a href="https://www.zhiding.cn/gaofei/2026/1209/3208948.shtml" target="_blank" rel="noopener noreferrer">Nothing裴宇：怎样在苹果iPhone的世界里活下来？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#13</th><td>2026-11-08</td><td><a href="https://www.zhiding.cn/gaofei/2026/1109/3205143.shtml" target="_blank" rel="noopener noreferrer">马斯克：我希望自己这样被记住，「这个人为推动人类文明进步做出过重大贡献」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#17</th><td>2026-10-22</td><td><a href="https://view.inews.qq.com/u/8QIf3nxe74QasTvd4wU=" target="_blank" rel="noopener noreferrer">大厂开会不讲模型，开始讲智能组织了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#21</th><td>2026-10-13</td><td><a href="https://www.zhiding.cn/gaofei/2026/1013/3201965.shtml" target="_blank" rel="noopener noreferrer">扎克伯格：盯住细节，保持技术手感，才能留在前沿模型的竞赛中</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#22</th><td>2026-10-12</td><td><a href="https://www.zhiding.cn/gaofei/2026/1012/3201789.shtml" target="_blank" rel="noopener noreferrer">陈立武：「I like bad news」，以及：为什么最关心这五个AI创业方向</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#25</th><td>2026-10-00</td><td><a href="https://www.zhiding.cn/gaofei/2026/1007/3201163.shtml" target="_blank" rel="noopener noreferrer">Airbnb联合创始人Joe Gebbia：我如何成了美国历史上第一位首席设计官，和构建America.gov的？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#26</th><td>2026-09-27</td><td><a href="https://www.zhiding.cn/gaofei/2026/0927/3200547.shtml" target="_blank" rel="noopener noreferrer">扎克伯格复盘Meta AI：Llama 4 逼我把千人团队改成小组科研，一年后这个决定带来了Muse</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#42</th><td>2026-07-27</td><td><a href="https://www.zhiding.cn/gaofei/2026/0727/3194556.shtml" target="_blank" rel="noopener noreferrer">黄仁勋：我创立并打造英伟达的思维模式</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#51</th><td>2026-05-13</td><td><a href="https://news.qq.com/rain/a/20260513A07P5400" target="_blank" rel="noopener noreferrer">2026年，产品经理这个岗位同时在死亡和繁荣</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#54</th><td>2026-04-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/0421/3184607.shtml" target="_blank" rel="noopener noreferrer">John Ternus：我们从不发布一种技术，而是交付一种体验｜苹果新CEO的产品哲学</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#63</th><td>2026-03-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182133.shtml" target="_blank" rel="noopener noreferrer">黄仁勋：我的生存哲学是拆解、分享、遗忘</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#66</th><td>2026-03-15</td><td><a href="https://www.zhiding.cn/gaofei/2026/0315/3181157.shtml" target="_blank" rel="noopener noreferrer">魔兽世界主创Jeff Kaplan5小时访谈：小团队为什么能打败大团队｜暴雪的衰落从CFO接管工作开始</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#79</th><td>2026-02-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/0123/3177633.shtml" target="_blank" rel="noopener noreferrer">红杉资本CEO教练的AI创业操盘手册：大公司挖人100%流失、员工满意高是陷阱、两个人一起浇花只会让花死</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#90</th><td>2026-02-05</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180704.shtml" target="_blank" rel="noopener noreferrer">AMD CEO 苏姿丰：我曾经不想被叫「最好的女性CEO」——如果我和黄仁勋的成功能让华裔工程师们多一点信心，其实也蛮好的</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#94</th><td>2026-01-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180707.shtml" target="_blank" rel="noopener noreferrer">如何赢得与Databricks的AI数据之战？Snowflake CEO：万亿公司是每季度5%复利出来的，我的风格是僧侣模式</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#101</th><td>2026-01-16</td><td><a href="https://www.zhiding.cn/gaofei/2026/0311/3180756.shtml" target="_blank" rel="noopener noreferrer">「那一晚我感觉自己老了十年」：Netflix CTO复盘6500万并发直播创记录背后的工程文化</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#105</th><td>2025-12-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180881.shtml" target="_blank" rel="noopener noreferrer">谁说大象不能跳舞，IBM传奇CEO郭士纳的转型方法论：执行比愿景难太多了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#112</th><td>2025-12-04</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180888.shtml" target="_blank" rel="noopener noreferrer">黄仁勋2小时超长播客：回溯33年创业史，讲述英伟达如何三次「死里逃生」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#119</th><td>2025-11-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/0313/3181036.shtml" target="_blank" rel="noopener noreferrer">微软CEO萨提亚：Excel为什么40年不倒？因为它是世界上最平易近人的编程环境，如果企业没有自己的模型，就不需要存在了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#120</th><td>2025-11-14</td><td><a href="https://www.zhiding.cn/gaofei/2026/0313/3181037.shtml" target="_blank" rel="noopener noreferrer">「我们曾是怪咖，我有阅读障碍，不看报表做决策」：5000亿美金市值后，美国AI落地标杆 Palantir CEO 谈20年反共识</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#124</th><td>2025-10-03</td><td><a href="https://www.zhiding.cn/gaofei/2026/0316/3181247.shtml" target="_blank" rel="noopener noreferrer">当年只有30人在训练AGI：Anthropic预训练负责人访谈的万字实录，曾经的AI实验室都是通才，现在大家都是专才</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#136</th><td>2025-07-31</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181450.shtml" target="_blank" rel="noopener noreferrer">英伟达CEO黄仁勋与Zoom CTO 黄学东在2025年斯坦福AASF峰会炉边对话实录</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#138</th><td>2025-07-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181452.shtml" target="_blank" rel="noopener noreferrer">「链博会」、「唐装」、「一代宗师」：北京媒体会后解读黄仁勋的十个AI方法论</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#141</th><td>2025-07-01</td><td><a href="https://www.zhiding.cn/gaofei/2026/0318/3181455.shtml" target="_blank" rel="noopener noreferrer">Meta CFO 苏珊·李：从19岁华尔街分析师到Fortune 100最年轻CFO，17年见证扎克伯格的领导力变化与AI转型</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#143</th><td>2025-06-20</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181805.shtml" target="_blank" rel="noopener noreferrer">马斯克现身YC大会：谈「智能大爆炸」时代的生存法则，结合PayPal、SpaceX、特斯拉、xAI创业史，详解如何使用第一性原理</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#149</th><td>2025-06-03</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181811.shtml" target="_blank" rel="noopener noreferrer">所持微软股份超过盖茨，鲍尔默三小时的回顾和反思：移动互联网时代把Windows放错地方，平台公司也要做应用，比如Office套件</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#157</th><td>2025-05-20</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182056.shtml" target="_blank" rel="noopener noreferrer">两万字记录微软Build2025主题演讲谈了什么：萨提亚展现好人缘，奥特曼、马斯克、黄仁勋轮番出镜，软件工程的本质在于好工具</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#160</th><td>2025-05-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182460.shtml" target="_blank" rel="noopener noreferrer">亚马逊CEO Jassy访谈：我们用逆向工作法管理公司，做产品的第一步是写新闻稿，贝索斯教会我三件事情，领导者最擅长终身学习</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#165</th><td>2025-05-12</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182469.shtml" target="_blank" rel="noopener noreferrer">前苹果首席设计官Jony Ive：1992年的硅谷天真而愉悦，现在是金钱权力，已不再固守极简主义，管理创意团队我有两种好方法</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#175</th><td>2025-05-02</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183272.shtml" target="_blank" rel="noopener noreferrer">英伟达CEO黄仁勋「山谷论坛」对话：上次工业革命的最大赢家，不是发明它的国家，技术工匠会将是紧缺人才，AI机器人可能2030普及</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-org"><th scope="row">#185</th><td>2025-04-21</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186414.shtml" target="_blank" rel="noopener noreferrer">前「Google Brain」团队HR负责人Hwang：为什么中日韩员工很难在谷歌等硅谷大公司当高管？但印度裔就可以</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section><section class="chapter topic-chapter" id="sec-science" data-section-id="sec-science">
+  <div class="chapter-kicker">全景专题 五 / 12 篇归档</div>
+  <h2 class="chapter-title">五、AI for Science 与前沿基础科学（12 篇）</h2>
+  <div class="topic-essay"><p>如果想知道 AI 脱离“写周报、做客服、写网页”之后，在人类知识的最深水区究竟推进到了哪一步，这一板块 12 篇文章含金量极高。</p>
+<p>最震撼的突破口在<strong>纯数学与形式化科研</strong>。菲尔兹奖得主<strong>陶哲轩</strong>（<code>#5</code>、<code>#31</code>）给出了一套极具穿透力的洞察：人脑其实从未进化出专门的“数学中枢”，全靠临时征用语言、视觉和物理直觉拼凑；而 AI 正在引发一场<strong>“认知领域的哥白尼革命”</strong>——它让 <strong>“推进前沿（给出可验证的正确证明）”</strong> 与 <strong>“达成理解（能向人类社群讲清直觉并跨界迁移）”</strong> 首次正式脱钩。当 50 个人借助 AI 与 Lean 三个月扫平 2200 万道代数题、准黎曼猜想证明出现（<code>#15</code>）、Anthropic 强化学习负责人预测 AI 最快 2028 年冲击菲尔兹奖（<code>#24</code>）、OpenAI 因“攻克”千禧年难题与数学家掀起舆论战（<code>#30</code>）时，科学界被迫重新定义什么是原创、什么是署名权，以及下一代科学家该如何培养。</p>
+<p>在<strong>物理与更宏大的科学疆域</strong>，作者两篇《科学智能大会 2026 听后感》（<code>#33</code>、<code>#34</code>）点出 AI4S 正在跨越四道边界，下一程核心是“识别并填补新的稀缺”（高质量实验数据与物理反馈）；英伟达推出 <strong>Ising</strong> 尝试用 AI 攻克量子计算机最难的纠错关（<code>#57</code>）；DeepMind 掌门人追问图灵机的物理极限（<code>#110</code>）；前空客 CTO 畅想让 AI 设计人类无法手工构思的巨型物理系统，从星际飞船到戴森球（<code>#152</code>）；神经科学视角甚至反过来追问：大脑是不是只是一台“瘦客户端”（<code>#114</code>）。</p>
+<p><strong>推荐优先精读</strong>：<code>#5</code>（陶哲轩论认知哥白尼革命）、<code>#30</code>（OpenAI 与数学家的舆论战复盘）、<code>#33</code>/<code>#34</code>（科学智能大会 2026 两篇现场思考）、<code>#57</code>（AI 攻克量子纠错）。</p></div>
+  <details class="archive-drawer" data-drawer="sec-science">
+    <summary>展开本章完整目录（12 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-science">
+        <table class="archive-table">
+          <caption id="tbl-sec-science">五、AI for Science 与前沿基础科学（12 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#5</th><td>2026-12-14</td><td><a href="https://www.zhiding.cn/gaofei/2026/1215/3209811.shtml" target="_blank" rel="noopener noreferrer">菲尔兹奖得主陶哲轩：人脑从未进化出数学中枢，AI正把人类推向一场让出智识中心的哥白尼革命</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#15</th><td>2026-10-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/1028/3203946.shtml" target="_blank" rel="noopener noreferrer">「我没想到有生之年能看到准黎曼猜想的证明」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#24</th><td>2026-10-03</td><td><a href="https://www.zhiding.cn/gaofei/2026/1007/3201164.shtml" target="_blank" rel="noopener noreferrer">Anthropic RL负责人：AI在2028年可能拿菲尔兹奖，2030年前有望诺奖。普利策奖？大概还不行</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#30</th><td>2026-09-09</td><td><a href="https://www.zhiding.cn/gaofei/2026/0909/3198759.shtml" target="_blank" rel="noopener noreferrer">OpenAI「攻克」千禧年难题，为什么成了和一位数学家的舆论战？这是一个目前的完整梳理</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#31</th><td>2026-08-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0830/3197860.shtml" target="_blank" rel="noopener noreferrer">陶哲轩，当世最强数学家解读数学的6个核心概念；以及AI来了，下一代科学家怎么办？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#33</th><td>2026-08-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0824/3197312.shtml" target="_blank" rel="noopener noreferrer">科学智能大会2026听后感（续集）：AI4S的下一程是识别填补新的「稀缺」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#34</th><td>2026-08-22</td><td><a href="https://www.zhiding.cn/gaofei/2026/0822/3197227.shtml" target="_blank" rel="noopener noreferrer">科学智能大会2026听后感：AI4S正在跨越四道边界</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#57</th><td>2026-04-15</td><td><a href="https://www.zhiding.cn/gaofei/2026/0415/3184124.shtml" target="_blank" rel="noopener noreferrer">量子计算机最难的那一关可能被AI搞定？英伟达在世界量子日发布的Ising到底是什么？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#77</th><td>2026-02-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0309/3180584.shtml" target="_blank" rel="noopener noreferrer">菲尔兹奖、诺贝尔奖、图灵奖得主同台：AI正在怎样改变科学？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#110</th><td>2025-12-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180886.shtml" target="_blank" rel="noopener noreferrer">图灵机的极限在哪里？DeepMind掌门人的终极追问与AGI路线图</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#114</th><td>2025-12-01</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180890.shtml" target="_blank" rel="noopener noreferrer">大脑只是「瘦客户端」，我们的心智来自别处</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-science"><th scope="row">#152</th><td>2025-05-29</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182050.shtml" target="_blank" rel="noopener noreferrer">物理世界如何实现AGI？前空中客车CTO红杉访谈：我们的愿景是让AI设计人类无法设计的系统，从星际飞船到戴森球</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section><section class="chapter topic-chapter" id="sec-humanities" data-section-id="sec-humanities">
+  <div class="chapter-kicker">全景专题 六 / 21 篇归档</div>
+  <h2 class="chapter-title">六、计算史、人文审美与认知校准（21 篇）</h2>
+  <div class="topic-essay"><p>这是「高飞的电子替身」最区别于普通科技自媒体的“压舱石”板块——<strong>用 50 年的计算史和 2000 年的人文哲学，给容易被当下热点冲昏头脑的我们做认知校准</strong>。</p>
+<p>在<strong>计算与创新史的长镜头</strong>里，86 岁图灵奖得主<strong>艾伦·凯</strong>（<code>#9</code>）讲述了施乐 PARC 如何靠 25 个人、不设职级、容忍 65% 落空的“疯子资金”，发明了催生 35 万亿美元产值的整个个人电脑产业，也客观为乔布斯正名（“不是偷施乐，而是史蒂夫懂得欲望”）。搭配 <strong>1997 年乔布斯 WWDC 即兴问答</strong>（“做更好的产品，而非不同的产品”<code>#146</code>）、初代 Mac 图标设计师<strong>苏珊·卡尔</strong>（“往图标里加的细节越多，它能代表的人就越少”<code>#36</code>）、<strong>辛顿与 Jeff Dean</strong> 复盘现代 AI 四十年（<code>#108</code>）、<strong>谢尔盖·布林</strong>重返斯坦福复盘三十年（<code>#111</code>）以及《谷歌简史》（<code>#130</code>），你会发现今天 AI 圈所有的路径之争，几乎都能在历史里找到镜像。</p>
+<p>而在<strong>人文、审美与哲学校准</strong>这一侧，几篇重磅访谈直击灵魂：圈量子引力创始人 <strong>Carlo Rovelli</strong>（<code>#10</code>）从物理学推演出“物体、此刻、虚空、位置”全都是地球特产，并借<strong>庄子《齐物论》</strong>论证执着于脱离视角的“终极现实”本身是个假问题；神学家 <strong>Tara Isabella Burton</strong>（<code>#1</code>）把算法互联网追溯到古代亚历山大赫尔墨斯魔法，提醒我们走出头脑和回音室（<em>“Outside is the new inside”</em>）；<strong>尤瓦尔·赫拉利</strong>（<code>#166</code>）警告人类互不信任却轻信进化快百万倍的机器；<strong>卡梅隆</strong>（<code>#107</code>）讲“约束反而是创作的自由”；物理学家用“知识三定律”（<code>#61</code>）解释为什么今天重造一台宝丽来相机居然要十年、重返月球如此艰难；作者本人也犀利吐槽“这种 AI 味儿的春晚，有这一届就够了”（<code>#82</code>）。</p>
+<p><strong>推荐优先精读</strong>：<code>#9</code>（艾伦·凯与施乐 PARC）、<code>#10</code>（Rovelli 物理与庄子）、<code>#1</code>（Burton 算法与古代魔法）、<code>#107</code>（卡梅隆创作心法）、<code>#61</code>（知识三定律解释隐性工艺失传）。</p></div>
+  <details class="archive-drawer" data-drawer="sec-humanities">
+    <summary>展开本章完整目录（21 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-humanities">
+        <table class="archive-table">
+          <caption id="tbl-sec-humanities">六、计算史、人文审美与认知校准（21 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#1</th><td>2026-12-29</td><td><a href="https://mp.weixin.qq.com/s/781sjU0XwqRwmSOcOj1TcA" target="_blank" rel="noopener noreferrer">神学家Isabella Burton：算法互联网的许多运行原理，和古代魔法是同一套</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#9</th><td>2026-11-25</td><td><a href="https://www.zhiding.cn/gaofei/2026/1126/3207460.shtml" target="_blank" rel="noopener noreferrer">硅谷传奇艾伦·凯：施乐 PARC 如何靠 25 个人发明了整个个人电脑产业？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#10</th><td>2026-11-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/1125/3207257.shtml" target="_blank" rel="noopener noreferrer">圈量子引力理论创始人Carlo Rovelli：假如人类在木星上进化，语言不会有「名词」。庄子两千年前就知没有「终极现实」。</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#27</th><td>2026-09-22</td><td><a href="https://www.zhiding.cn/gaofei/2026/0922/3200120.shtml" target="_blank" rel="noopener noreferrer">分享一下云栖寄语：学以致用就是智以致用</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#36</th><td>2026-08-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0818/3196699.shtml" target="_blank" rel="noopener noreferrer">初代 Mac 首席界面设计师苏珊·卡尔：往图标里加的细节越多，它能代表的人就越少</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#50</th><td>2026-05-27</td><td><a href="https://www.toutiao.com/article/7644490748162753043/" target="_blank" rel="noopener noreferrer">Vibe Coding图腾Rick Rubin：懒惰的工作狂，如何找到毕生的事业？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#61</th><td>2026-03-31</td><td><a href="https://www.zhiding.cn/gaofei/2026/0331/3182843.shtml" target="_blank" rel="noopener noreferrer">为什么重新造一部宝丽来相机用了十年，人类再登月如此艰难？｜物理学家给出「知识三定律」解释</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#67</th><td>2026-03-12</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3181003.shtml" target="_blank" rel="noopener noreferrer">为什么AI对就业的冲击和之前所有技术革命都不同？｜AI教父辛顿90分钟科普播客的完整梳理</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#82</th><td>2026-02-17</td><td><a href="https://www.zhiding.cn/gaofei/2026/0126/3177758.shtml" target="_blank" rel="noopener noreferrer">这种AI味儿的春晚，有这一届也就足够了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#95</th><td>2026-01-27</td><td><a href="https://www.zhiding.cn/gaofei/2026/0310/3180708.shtml" target="_blank" rel="noopener noreferrer">OpenAI CEO 奥特曼：我已经准备好让ChatGPT看到我的所有数字生活，但是幼儿园不需要AI</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#107</th><td>2025-12-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180883.shtml" target="_blank" rel="noopener noreferrer">卡梅隆40年创作心法：约束反而是自由，没钱没资源才让我拍出《终结者》</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#108</th><td>2025-12-20</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180884.shtml" target="_blank" rel="noopener noreferrer">「当时Google不觉得Transformer特别重要」：辛顿与Jeff Dean复盘现代AI四十年</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#111</th><td>2025-12-13</td><td><a href="https://www.zhiding.cn/gaofei/2026/0312/3180887.shtml" target="_blank" rel="noopener noreferrer">「我以为自己是下一个乔布斯」：谷歌联合创始人Brin重返斯坦福，首次公开复盘30年得与失</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#130</th><td>2025-08-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0317/3181409.shtml" target="_blank" rel="noopener noreferrer">谷歌简史</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#131</th><td>2025-08-24</td><td><a href="https://www.zhiding.cn/gaofei/2026/0317/3181410.shtml" target="_blank" rel="noopener noreferrer">Google DeepMind首席科学家Jeff Dean访谈：谷歌大脑项目起因是吴恩达和我谈神经网络，看好未来AI两个方向</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#142</th><td>2025-06-22</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181804.shtml" target="_blank" rel="noopener noreferrer">OpenAI联合创始人Greg Brockman：从游戏AI到通用智能，我们的创业一路意外，ChatGPT模式都是不得已的选择</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#146</th><td>2025-06-10</td><td><a href="https://www.zhiding.cn/gaofei/2026/0320/3181808.shtml" target="_blank" rel="noopener noreferrer">1997年，乔布斯在WWDC闭幕环节做了唯一一场即兴问答：我们要做「更好的产品」，而非「不同的产品」，十年后，iPhone发布</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#153</th><td>2025-05-28</td><td><a href="https://www.zhiding.cn/gaofei/2026/0324/3182051.shtml" target="_blank" rel="noopener noreferrer">DeepMind CEO哈萨比斯：AGI将在2030后到来，年轻人要更重视怎么学习而非学什么专业，梵高画作震撼人心是因为他的人生</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#166</th><td>2025-05-11</td><td><a href="https://www.zhiding.cn/gaofei/2026/0327/3182470.shtml" target="_blank" rel="noopener noreferrer">《人类简史》作者尤瓦尔：当今世界最大的危险是人类互不信任，却信比碳基生命进化快百万倍的AI，我们拒绝真相，因为它昂贵复杂和痛苦</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#173</th><td>2025-05-04</td><td><a href="https://www.zhiding.cn/gaofei/2026/0407/3183270.shtml" target="_blank" rel="noopener noreferrer">LinkedIn创始人霍夫曼谈AI哲学：人类的独特性在于「进化的意识」，所以实现AGI我们依然有事可做，文科生比工程师机会多？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-humanities"><th scope="row">#183</th><td>2025-04-23</td><td><a href="https://www.zhiding.cn/gaofei/2026/0510/3186412.shtml" target="_blank" rel="noopener noreferrer">「AI教父」辛顿多伦多大学讲座回顾学术生涯：如何从「木匠」到「诺贝尔奖物理学得主」，「原创想法」来自大家已见怪不怪的「错误做法」</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section><section class="chapter topic-chapter" id="sec-early" data-section-id="sec-early">
+  <div class="chapter-kicker">全景专题 七 / 35 篇归档</div>
+  <h2 class="chapter-title">七、早期专栏前史（2021—2023）：科技伦理、元宇宙与社会观察（35 篇）</h2>
+  <div class="topic-essay"><p>这 35 篇同步于奇客 Solidot 的早期文章，是「高飞的电子替身」在 2024 年全面转向 AI 深度笔记之前的<strong>思想前史</strong>。倒回去看非常有意思，能一眼看清作者一以贯之的底色：</p>
+<ul><li><strong>2021 上半年（技术系统 vs 具体的人）</strong>：集中批评冷冰冰的算法与技术系统忽视人情与制度责任——货拉拉派单系统（<code>#216</code>）、北斗掉线悲剧（<code>#211</code>）、特斯拉刹车维权黑箱（<code>#209</code>）、“数据是魔戒，我们需要 WDTO”（<code>#204</code>），以及教育焦虑与性别职场门槛。这些思考和五年后他警惕算法权力、关注 AI 伦理完全一脉相承。</li><li><strong>2021 下半年至 2022（元宇宙热潮与产业评点）</strong>：连写多篇拆解“到底什么是元宇宙”（<code>#188</code>、<code>#189</code>、<code>#192</code>、<code>#193</code>、<code>#195</code>），夹杂对库克、雷军、小米 Logo、哈利波特 IP 等热点商业事件的犀利快评，同时已经敏锐写下《没有一个人工智能可以胜过地铁站的工作人员》（<code>#191</code>）和《阶级斗争的新兄弟：“认知”斗争》（<code>#190</code>）。</li><li><strong>2023 年 3 月（转折锚点）</strong>：《「问客」诞生，第四次工业革命才算石锤了》（<code>#187</code>）——恰好卡在 GPT 爆发初期，把视角从元宇宙切向“提问者（Prompter）”的时代，正式开启了后来 2024—2026 的 AI 观察主线。</li></ul></div>
+  <details class="archive-drawer" data-drawer="sec-early">
+    <summary>展开本章完整目录（35 篇直达原文 · 支持页内检索）<span class="drawer-arrow" aria-hidden="true">＋</span></summary>
+    <div class="drawer-inner">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbl-sec-early">
+        <table class="archive-table">
+          <caption id="tbl-sec-early">七、早期专栏前史（2021—2023）：科技伦理、元宇宙与社会观察（35 篇） 完整归档清单（按时间倒序）</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">日期</th><th scope="col">文章标题（点击直达公开原文）</th></tr></thead>
+          <tbody>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#187</th><td>2023-03-06</td><td><a href="https://www.solidot.org/story?sid=74305" target="_blank" rel="noopener noreferrer">「问客」诞生，第四次工业革命才算石锤了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#188</th><td>2022-03-30</td><td><a href="https://www.solidot.org/story?sid=71108" target="_blank" rel="noopener noreferrer">｢鹤岗｣应该进军元宇宙</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#189</th><td>2021-10-29</td><td><a href="https://www.solidot.org/story?sid=69422" target="_blank" rel="noopener noreferrer">鸿蒙：万物的「元宇宙」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#190</th><td>2021-10-25</td><td><a href="https://www.solidot.org/story?sid=69359" target="_blank" rel="noopener noreferrer">阶级斗争的新兄弟：「认知」斗争</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#191</th><td>2021-10-11</td><td><a href="https://www.solidot.org/story?sid=69192" target="_blank" rel="noopener noreferrer">没有一个人工智能可以胜过地铁站的工作人员</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#192</th><td>2021-09-28</td><td><a href="https://www.solidot.org/story?sid=69085" target="_blank" rel="noopener noreferrer">现实世界的元宇宙</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#193</th><td>2021-09-17</td><td><a href="https://www.solidot.org/story?sid=68964" target="_blank" rel="noopener noreferrer">到底什么是元宇宙？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#194</th><td>2021-09-10</td><td><a href="https://www.solidot.org/story?sid=68884" target="_blank" rel="noopener noreferrer">哈利波特，最后一个全球IP</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#195</th><td>2021-09-03</td><td><a href="https://www.solidot.org/story?sid=68801" target="_blank" rel="noopener noreferrer">元宇宙：好名字是成功的一半</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#196</th><td>2021-08-26</td><td><a href="https://www.solidot.org/story?sid=68694" target="_blank" rel="noopener noreferrer">苹果接班人库克「不折腾」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#197</th><td>2021-08-19</td><td><a href="https://www.solidot.org/story?sid=68600" target="_blank" rel="noopener noreferrer">车厂的道德，配不上车主的崇高</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#198</th><td>2021-08-12</td><td><a href="https://www.solidot.org/story?sid=68521" target="_blank" rel="noopener noreferrer">雷军不能再「忆苦」了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#199</th><td>2021-08-04</td><td><a href="https://www.solidot.org/story?sid=68450" target="_blank" rel="noopener noreferrer">这一次，我想这样批评电子游戏</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#200</th><td>2021-07-31</td><td><a href="https://www.solidot.org/story?sid=68425" target="_blank" rel="noopener noreferrer">「校外培训」转型的三条康庄大道</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#201</th><td>2021-07-30</td><td><a href="https://www.solidot.org/story?sid=68412" target="_blank" rel="noopener noreferrer">怎么才能让裁判更公正？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#202</th><td>2021-07-21</td><td><a href="https://www.solidot.org/story?sid=68342" target="_blank" rel="noopener noreferrer">「气候之狼」在敲门</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#203</th><td>2021-07-19</td><td><a href="https://www.solidot.org/story?sid=68317" target="_blank" rel="noopener noreferrer">比起万维网的发明人，有些人的格局太小了</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#204</th><td>2021-07-09</td><td><a href="https://www.solidot.org/story?sid=68241" target="_blank" rel="noopener noreferrer">数据是魔戒，我们或许需要一个WDTO</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#205</th><td>2021-07-05</td><td><a href="https://www.solidot.org/story?sid=68195" target="_blank" rel="noopener noreferrer">王者，不要过于纠结过去的荣耀</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#206</th><td>2021-06-21</td><td><a href="https://www.solidot.org/story?sid=68085" target="_blank" rel="noopener noreferrer">潜流｜电影被渠道掐住了咽喉</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#207</th><td>2021-06-11</td><td><a href="https://www.solidot.org/story?sid=68014" target="_blank" rel="noopener noreferrer">解决「高考焦虑」不能靠「中考焦虑」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#208</th><td>2021-04-30</td><td><a href="https://www.solidot.org/story?sid=67661" target="_blank" rel="noopener noreferrer">我方无责，对方无责，车全责？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#209</th><td>2021-04-23</td><td><a href="https://www.solidot.org/story?sid=67575" target="_blank" rel="noopener noreferrer">特斯拉刹车门：为何20年来，维权剧本不换？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#210</th><td>2021-04-16</td><td><a href="https://www.solidot.org/story?sid=67505" target="_blank" rel="noopener noreferrer">汽车不是下一个智能手机</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#211</th><td>2021-04-09</td><td><a href="https://www.solidot.org/story?sid=67437" target="_blank" rel="noopener noreferrer">「北斗掉线」事件背后：不懂人情的技术是残酷的</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#212</th><td>2021-03-31</td><td><a href="https://www.solidot.org/story?sid=67362" target="_blank" rel="noopener noreferrer">小米200万改一个圆角Logo是被忽悠了吗？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#213</th><td>2021-03-26</td><td><a href="https://www.solidot.org/story?sid=67325" target="_blank" rel="noopener noreferrer">我们会放大「不可控」的风险</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#214</th><td>2021-03-19</td><td><a href="https://www.solidot.org/story?sid=67248" target="_blank" rel="noopener noreferrer">教育焦虑的根源不是分数</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#215</th><td>2021-03-12</td><td><a href="https://www.solidot.org/story?sid=67181" target="_blank" rel="noopener noreferrer">是什么在阻碍女性成为一名程序员？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#216</th><td>2021-03-04</td><td><a href="https://www.solidot.org/story?sid=67097" target="_blank" rel="noopener noreferrer">货拉拉的「系统」才是悲剧的根源</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#217</th><td>2021-02-24</td><td><a href="https://www.solidot.org/story?sid=67012" target="_blank" rel="noopener noreferrer">陈思诚是怎么把《唐人街探案3》玩脱的？</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#218</th><td>2021-02-05</td><td><a href="https://www.solidot.org/story?sid=66867" target="_blank" rel="noopener noreferrer">拯救春节</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#219</th><td>2021-01-29</td><td><a href="https://www.solidot.org/story?sid=66799" target="_blank" rel="noopener noreferrer">GameStop散户起义：12年后，「金融危机」出了一部续集</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#220</th><td>2021-01-21</td><td><a href="https://www.solidot.org/story?sid=66723" target="_blank" rel="noopener noreferrer">输不起的「偶像」</a></td></tr>
+<tr class="archive-row searchable-item" data-group="archive" data-section="sec-early"><th scope="row">#221</th><td>2021-01-12</td><td><a href="https://www.solidot.org/story?sid=66632" target="_blank" rel="noopener noreferrer">历史是番剧，2021是续集？</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section>
+
+        <section class="chapter" id="attribution">
+          <div class="chapter-kicker">编校说明与出处 / APPENDIX</div>
+          <h2 class="chapter-title">来源核验、版权归属与覆盖边界</h2>
+          <div class="license-box">
+            <strong>原始专栏：</strong>微信公众号「高飞的电子替身」（主理人高飞，至顶科技 CEO 兼总编辑），官方公开同步归档见 <a href="https://www.zhiding.cn/gaofei" target="_blank" rel="noopener noreferrer">至顶网 zhiding.cn/gaofei</a> 与奇客 Solidot 早期专栏。<br>
+            <strong>整理口径：</strong>2026-12-29 经本机零成本公开检索汇总 <strong>221 篇</strong>去重真实条目（26 篇 AI 使用核心池 + 195 篇 7 大专题），全篇未编造任何未核验内容，所有条目均保留原始公开直达链接。至顶网归档起自 2025-04-20，故 2024-02 至 2025-04 期间约 14 个月的公众号文章在公开网页端存在自然缺口。<br>
+            <strong>版权声明：</strong>全部原文章与一手访谈内容著作权归原作者及原受访嘉宾所有，本页仅作个人学习导读、专题梳理与索引导航。
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <section class="end-card">
+      <span>221 篇全景导读已收束于此。</span>
+      <h2>少追焦虑的浪花，多攒可复利的知识与判断尺。</h2>
+      <p>读完别人的方法，挑 1～2 条最趁手的招数（比如先开规划模式、给难问题加一条验收尺，或者把每次好对话写回自己的 Wiki）用进明天的真实工作里，才算真正赚到了。</p>
+      <a class="button" href="lab.html">回到作品库 <span>↗</span></a>
+      <a class="back-link" href="#page-title">回到开篇 ↑</a>
+    </section>
+  </main>
+
+  <footer>
+    <a href="index.html">止一的数字基地 · BOOE.XYZ</a>
+    <span>向硅谷一线偷师 · 221 篇全景导读 · 2026</span>
+  </footer>
+  <p class="toast" role="status" aria-live="polite"></p>
+  <script src="assets/india.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const searchInput = document.getElementById('notes-search');
+      const toggleBtn = document.getElementById('toggle-all-drawers');
+      const clearBtn = document.getElementById('clear-search');
+      const statusEl = document.getElementById('filter-status');
+      const archiveDrawers = [...document.querySelectorAll('.archive-drawer')];
+      const extractItems = [...document.querySelectorAll('.extract-item')];
+      const archiveRows = [...document.querySelectorAll('.archive-row')];
+      const logicTipCards = [...document.querySelectorAll('.logic-card, .tip-card')];
+
+      const rowCache = archiveRows.map((el) => ({
+        el,
+        sec: el.dataset.section,
+        text: el.textContent.toLowerCase(),
+      }));
+      const extractCache = extractItems.map((el) => ({
+        el,
+        text: el.textContent.toLowerCase(),
+      }));
+      const cardCache = logicTipCards.map((el) => ({
+        el,
+        text: el.textContent.toLowerCase(),
+      }));
+
+      let allOpen = false;
+      let timer;
+
+      function applySearch() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        if (!q) {
+          for (const item of [...rowCache, ...extractCache, ...cardCache]) {
+            item.el.classList.remove('is-filtered-out');
+          }
+          for (const d of archiveDrawers) d.open = allOpen;
+          for (const e of extractItems) e.open = false;
+          statusEl.textContent = '当前显示完整实战指南与 7 大专题导读；点击任意章节下方折叠栏可展开 195 篇直达原文表。';
+          return;
+        }
+
+        let cardHits = 0;
+        for (const item of cardCache) {
+          const hit = item.text.includes(q);
+          item.el.classList.toggle('is-filtered-out', !hit);
+          if (hit) cardHits++;
+        }
+
+        let extractHits = 0;
+        for (const item of extractCache) {
+          const hit = item.text.includes(q);
+          item.el.classList.toggle('is-filtered-out', !hit);
+          item.el.open = hit;
+          if (hit) extractHits++;
+        }
+
+        const secCounts = Object.create(null);
+        let rowHits = 0;
+        for (const item of rowCache) {
+          const hit = item.text.includes(q);
+          item.el.classList.toggle('is-filtered-out', !hit);
+          if (hit) {
+            rowHits++;
+            secCounts[item.sec] = (secCounts[item.sec] || 0) + 1;
+          }
+        }
+
+        for (const d of archiveDrawers) {
+          const count = secCounts[d.dataset.drawer] || 0;
+          d.open = count > 0;
+        }
+
+        const total = cardHits + extractHits + rowHits;
+        if (total === 0) {
+          statusEl.textContent = `未找到包含「${searchInput.value.trim()}」的内容，请换个关键词或点“重置”。`;
+        } else {
+          statusEl.textContent = `命中：实战心法 ${cardHits} 条 · 一手精读 ${extractHits} 篇 · 专题目录 ${rowHits} 篇（已自动展开命中目录）。`;
+        }
+      }
+
+      searchInput.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(applySearch, 120);
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        allOpen = !allOpen;
+        toggleBtn.setAttribute('aria-pressed', String(allOpen));
+        toggleBtn.textContent = allOpen ? '收起全部 7 章目录' : '展开全部 7 章目录';
+        for (const d of archiveDrawers) d.open = allOpen;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        allOpen = false;
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.textContent = '展开全部 7 章目录';
+        applySearch();
+        searchInput.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

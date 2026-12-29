@@ -108,6 +108,29 @@
       }
     },
     {
+      "id": "gaofei-ai-notes",
+      "title": "向硅谷一线偷师",
+      "type": 2,
+      "meta": "221 篇全景导读",
+      "sub": "先拿能立刻用上的 AI 实战技巧与底层逻辑，再把其余 195 篇拆成七个专题。",
+      "image": "assets/v2/media/gaofei-ai-notes.svg",
+      "note": "从「高飞的电子替身」221 篇公开长文里挑出 26 篇浓缩成 5 条底层逻辑与 10 个实战招数，其余 195 篇归成 7 大专题并保留全部原文直达链。",
+      "related": "axioms",
+      "credit": "整理导读 · 来源 微信公众号「高飞的电子替身」",
+      "publishedAt": "2026-12-29",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · AI 实战导读",
+        "tone": "red",
+        "title": "向硅谷一线偷师 · 221 篇导读",
+        "desc": "提炼 5 条 AI 底层逻辑、10 套实战工作流与 4 条防翻车红线，附 20 篇一手精读抽屉与 195 篇七大专题全量检索目录。"
+      },
+      "resumeTitle": "向硅谷一线偷师 · 221 篇"
+    },
+    {
       "id": "ink-field",
       "title": "浑天",
       "type": 1,

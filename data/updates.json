@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-29",
+    "summary": "整理《向硅谷一线偷师》，收录 AI 实战技巧与 221 篇全景导读。",
+    "workId": "gaofei-ai-notes"
+  },
+  {
+    "date": "2026-12-29",
     "summary": "简历工程工作台上线，给每个数字备好追问。",
     "workId": "resume-studio"
   },
