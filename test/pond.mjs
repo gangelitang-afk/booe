@@ -1,6 +1,7 @@
 // node test/pond.mjs — same local setup as site.mjs
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { preview } from './preview.mjs';
 import { shoal, swim } from '../public/assets/pond/koi.js';
@@ -139,6 +140,8 @@ async function checkPond(width, height) {
 }
 
 async function checkDesk() {
+  const { works, sections } = JSON.parse(await readFile(new URL('../data/catalog.json', import.meta.url)));
+  const tour = [...works,...sections].filter(w=>w.inRandomTour);
   const page = await open('/index.html?mode=paper', 1160, 780);
   await page.waitForFunction(() => Boolean(window.__booeDesk));
   await page.dblclick('[data-dock-zone=lab]');
@@ -155,13 +158,13 @@ async function checkDesk() {
   await page.waitForSelector('#fortune-again');
   const desk = await page.evaluate(() => {
     const titles = [];
-    for (let i = 0; i < 19; i++) {
+    for (let i = 0; i < booeTourStops.length; i++) {
       if (i) document.querySelector('#fortune-again').click();
       titles.push(document.querySelector('#fortune-title').textContent);
     }
     return titles;
   });
-  assert.equal(new Set(desk).size, 19);
+  assert.deepEqual(desk.sort(),tour.map(w=>w.tour?.title || w.title).sort());
   assert.ok(desk.includes('resume-studio 简历工程工作台'));
   assert.ok(desk.includes('一池游鱼'));
   assert.ok(desk.includes('云阙 · 指尖金山水'));
@@ -169,19 +172,19 @@ async function checkDesk() {
   await page.click('#random-tour-btn');
   const stops = await page.evaluate(() => {
     const links = [];
-    for (let i = 0; i < 19; i++) {
+    for (let i = 0; i < booeTourStops.length; i++) {
       if (i) document.querySelector('#tour-next').click();
       links.push(document.querySelector('#tour-go').getAttribute('href'));
     }
     return links;
   });
-  assert.equal(new Set(stops).size, 19);
+  assert.deepEqual(stops.sort(),tour.map(w=>w.id+".html").sort());
   assert.ok(stops.includes('resume-studio.html'));
   assert.ok(stops.includes('pond.html'));
   assert.ok(stops.includes('yunque.html'));
   for (const stop of stops) assert.equal((await fetch(base + '/' + stop, { method: 'HEAD' })).status, 200);
   await page.close();
-  console.log('Desk reader and both 19-stop tours passed');
+  console.log('Desk reader and both tours passed');
 }
 
 try {

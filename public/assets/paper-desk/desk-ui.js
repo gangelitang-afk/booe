@@ -3,7 +3,7 @@
    - 方向二：点击地标时镜头推近左 64% 特写，右侧滑出轻薄折页抽屉（绝不遮死 3D）
    - 底部快捷直达坞（全景 / 01-04 / 随便逛逛），支持在 3D 建筑间丝滑飞转
    - 抽屉内玩具直连 3D 机关：掷 3D 红骰、放飞纸飞机、摇动竹签筒
-   - 保留实验室 3 分类 Tab、火漆暗号解锁、19 站无重复抽签与铺纸阅览画框
+   - 保留实验室 3 分类 Tab、火漆暗号解锁、无重复抽签与铺纸阅览画框
    ============================================================ */
 (() => {
   let audioCtx = null;
@@ -290,28 +290,8 @@
   gateBtn?.addEventListener('click', verifyDeskGate);
   gateInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyDeskGate(); });
 
-  // ---- 竹林签亭：19 站 Fisher-Yates 洗牌袋无重复抽签 ----
-  const FORTUNE_ITEMS = [
-    { href: 'yunque.html', tag: '实验室 · 互动山水', title: '云阙 · 指尖金山水', desc: '移步看群山，指尖拨起金色云浪。任选曦光、绛霞或月白，收一幅高清长卷。' },
-    { href: 'pond.html', tag: '实验室 · 互动水墨', title: '一池游鱼', desc: '撒一把鱼食，等鱼从荷叶底下游来。挑一季风景，给画笺盖上自己的印。' },
-    { href: 'office-survivor.html', tag: '一起玩 · 办公室肉鸽', title: '撑到周五 18:00', desc: '三赛道工位防线肉鸽。善用带薪如厕、冰美式与抛物线甩锅熬过周五老板查岗。' },
-    { href: 'ink-field.html', tag: '实验室 · 3D 机械声学', title: '浑天 · 精密天文机芯', desc: '30+ 枚真渐开线啮合黄铜齿轮、飞行陀飞轮、二十四节气浑天仪与生成式室内乐。' },
-    { href: 'agent-memory.html', tag: '实验室 · 深度长读', title: 'Agent Memory 体系与原理', desc: '上下完结篇与 42 张本地手绘图解：从认知科学四类记忆到智能体五大实现。' },
-    { href: 'ai-death-stranding.html', tag: '实验室 · 年度随笔', title: '或许正身处死亡搁浅 · AI 使用史', desc: '收录 2025–2026 年度 AI 工具演进与“机甲驾驶员”长引文。' },
-    { href: 'resume-studio.html', tag: '实验室 · 开源工具', title: 'resume-studio 简历工程工作台', desc: '五国简历样张和一页面试防卫卡。' },
-    { href: 'job-radar.html', tag: '实验室 · 开源 Skill', title: 'job-radar 求职机会雷达', desc: '简历解构、意愿×胜率四象限建模与 15+ 官网只读 ATS 增量巡检。' },
-    { href: 'ludo.html', tag: '一起玩 · 实时联机', title: '飞行棋', desc: '4 位数字房间号跨屏联机：掷骰起飞、踩人回巢、叠机护航。' },
-    { href: 'gomoku.html', tag: '一起玩 · 联机 / 人机', title: '五子棋', desc: '15 路棋盘落子如飞，支持朋友建房对弈或单挑会堵活四的本机 AI。' },
-    { href: 'twenty-four.html', tag: '一起玩 · 算术合牌', title: '24 点', desc: '选两张数字牌四则合并直至 24，提供纯整数初版与含分数进阶版。' },
-    { href: 'reflex.html', tag: '一起玩 · 反应测试', title: '眼明手快', desc: '屏幕变红瞬间点下测毫秒反应力，看看今天神经过不过关。' },
-    { href: 'axioms.html', tag: '实验室 · 决策公理', title: '鸭哥 43 条决策公理全集', desc: '13.8 万字系统与 AI 决策公理原文，附 5 根骨架导览与全文检索。' },
-    { href: 'antigravity.html', tag: '实验室 · AI 观察', title: 'Google Antigravity 30 天观察', desc: '跨 10 大海外社区与小红书 60 条一线笔记，还原真实边界与踩坑。' },
-    { href: 'india.html', tag: '实验室 · 社会观察', title: '印度社会观察', desc: '从普通人的真实声音看当代印度切面，附 24 页完整图文 PDF。' },
-    { href: 'zishen.html', tag: '实验室 · 传统文化', title: '紫神 · 天纪全息命理工作台', desc: '紫微斗数十二宫排盘、真太阳时校准与六十四卦合参工作台。' },
-    { href: 'procurement.html', tag: '实验室 · 行业看板', title: '采购机会看板', desc: '国内头部企业采购与供应链岗位双轴结构化比较工具。' },
-    { href: 'talk.html', tag: '来信 · 私密信箱', title: '桌边来信', desc: '折信、盖朱砂印、纸飞机直达站长飞书的私密信箱。' },
-    { href: 'booe.html', tag: '实验室 · 营造编年', title: '数字基地 · 建造日志', desc: '从一张白纸到立体纸艺书斋庭院的每一次迭代脚印。' },
-  ];
+  // ---- 竹林签亭： Fisher-Yates 洗牌袋无重复抽签 ----
+  const FORTUNE_ITEMS = booeTourStops;
 
   const F_KEY = 'booe:desk-fortune-v1';
   let lastFortuneIdx = -1;

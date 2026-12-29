@@ -1,3 +1,161 @@
+/* catalog:tour */
+const booeTourStops = Object.freeze([
+  {
+    "href": "pond.html",
+    "tag": "实验室 · 互动水墨",
+    "tone": "green",
+    "title": "一池游鱼",
+    "desc": "撒一把鱼食，等鱼从荷叶底下游来。挑一季风景，给画笺盖上自己的印。"
+  },
+  {
+    "href": "axioms.html",
+    "tag": "实验室 · 决策方法论",
+    "tone": "red",
+    "title": "鸭哥 43 条决策公理全集",
+    "desc": "13.8 万字无删节汇编，配 5 根底层骨架导览、全文检索与 130 处页内公理互跳。"
+  },
+  {
+    "href": "ink-field.html",
+    "tag": "实验室 · 3D 机械声学",
+    "tone": "red",
+    "title": "浑天 · 精密天文机芯",
+    "desc": "30+ 枚真渐开线啮合黄铜齿轮、外露飞行陀飞轮、二十四节气浑天仪与工程爆炸拆解视图，配四声部生成式室内乐。"
+  },
+  {
+    "href": "lantern.html",
+    "tag": "游戏 · 原创 · 人机 · 联机",
+    "tone": "red",
+    "title": "七盏灯",
+    "desc": "七盏灯，七张签。你敢把 7 留到最后吗？"
+  },
+  {
+    "href": "office-survivor.html",
+    "tag": "一起玩 · 办公室肉鸽",
+    "tone": "green",
+    "title": "撑到周五 18:00",
+    "desc": "三赛道工位防线肉鸽。善用带薪如厕、冰美式与抛物线甩锅，从专员一路晋升总监熬过周五老板查岗。"
+  },
+  {
+    "href": "agent-memory.html",
+    "tag": "实验室 · 深度长读",
+    "tone": "red",
+    "title": "Agent Memory 体系与原理",
+    "desc": "上下完结篇与 42 张本地高清手绘图解：从认知科学四类记忆到智能体三条数据流与五大工程实现。"
+  },
+  {
+    "href": "job-radar.html",
+    "tag": "实验室 · 开源 Skill",
+    "tone": "green",
+    "title": "job-radar 求职机会雷达",
+    "desc": "从简历解构、意愿×胜率四象限建模到 15+ 官网只读 ATS 增量巡检，MIT 开源的零依赖求职工程流。"
+  },
+  {
+    "href": "resume-studio.html",
+    "tag": "实验室 · 开源工具",
+    "tone": "green",
+    "title": "resume-studio 简历工程工作台",
+    "desc": "从 YAML 事实母版到一页面试防卫卡，翻看五国简历样张。"
+  },
+  {
+    "href": "india.html",
+    "tag": "实验室 · 社会观察",
+    "tone": "red",
+    "title": "印度社会观察",
+    "desc": "越过刻板印象，从普通人的日常声音看当代印度社会切面，附 24 页排版 PDF 下载。"
+  },
+  {
+    "href": "gomoku.html",
+    "tag": "一起玩 · 联机 / 人机",
+    "tone": "red",
+    "title": "五子棋",
+    "desc": "15 路棋盘落子如飞。既能建房和朋友远程对弈，也能跟会堵活四的本机 AI 单挑一盘。"
+  },
+  {
+    "href": "yunque.html",
+    "tag": "实验室 · 互动山水",
+    "tone": "red",
+    "title": "云阙 · 指尖金山水",
+    "desc": "移步看群山，指尖拨起金色云浪。任选曦光、绛霞或月白，收一幅高清长卷。"
+  },
+  {
+    "href": "ai-death-stranding.html",
+    "tag": "实验室 · 年度随笔",
+    "tone": "red",
+    "title": "或许正身处死亡搁浅 · AI 使用史",
+    "desc": "收录 2025–2026 年度 AI 工具演进与“机甲驾驶员”长引文，在算力狂飙年代保留一点清醒与手作温度。"
+  },
+  {
+    "href": "antigravity.html",
+    "tag": "实验室 · 社区观察",
+    "tone": "red",
+    "title": "Google Antigravity 30 天观察",
+    "desc": "跨 10 大海外社区与小红书 60 条一线实测笔记：多智能体集群、Gemini 4 矩阵与真实避坑记录。"
+  },
+  {
+    "href": "procurement.html",
+    "tag": "实验室 · 行业看板",
+    "tone": "green",
+    "title": "采购机会看板",
+    "desc": "聚焦国内头部企业采购与供应链机会，用意愿与匹配度双轴做结构化横向比较。"
+  },
+  {
+    "href": "zishen.html",
+    "tag": "实验室 · 传统文化",
+    "tone": "red",
+    "title": "紫神 · 天纪全息命理工作台",
+    "desc": "紫微斗数十二宫排盘、真太阳时经度校准与六十四卦合参工作台，仅供传统文化研习娱乐。"
+  },
+  {
+    "href": "hermes.html",
+    "tag": "工具 · 使用快照",
+    "tone": "red",
+    "title": "Hermes Agent",
+    "desc": "用模型分布与会话统计回看 AI 助手的使用情况。"
+  },
+  {
+    "href": "reddit.html",
+    "tag": "工具 · 情报档案",
+    "tone": "red",
+    "title": "Reddit 每日情报",
+    "desc": "按时间浏览收录的社区情报摘要。"
+  },
+  {
+    "href": "twenty-four.html",
+    "tag": "一起玩 · 算术合牌",
+    "tone": "green",
+    "title": "24 点",
+    "desc": "每次挑两张数字牌四则合并，直到最后一张恰好等于 24。支持纯整数初版与含分数进阶版随时切换。"
+  },
+  {
+    "href": "reflex.html",
+    "tag": "一起玩 · 毫秒反应",
+    "tone": "neutral",
+    "title": "眼明手快",
+    "desc": "等纸面变朱红的一瞬立即点下，测出你的毫秒级神经反应速度，还附带趣味年龄段参照。"
+  },
+  {
+    "href": "ludo.html",
+    "tag": "一起玩 · 2–4 人联机",
+    "tone": "red",
+    "title": "飞行棋",
+    "desc": "发个 6 位数字口令就能跨手机与电脑开局：掷骰起飞、踩人回巢、叠机护航。"
+  },
+  {
+    "href": "talk.html",
+    "tag": "来信 · 私密信箱",
+    "tone": "green",
+    "title": "桌边来信",
+    "desc": "折信、盖朱砂印、纸飞机直达站长飞书的私密信箱。路过或久坐，都可以留一句话。"
+  },
+  {
+    "href": "booe.html",
+    "tag": "实验室 · 营造编年",
+    "tone": "green",
+    "title": "数字基地 · 建造日志",
+    "desc": "记录从 2026 年夏末一张空白网页开始，每一次视觉打磨、小游戏上架与踩坑重构的脚印。"
+  }
+]);
+/* /catalog:tour */
 /* ============================================================
    数字基地 · 「随便逛逛」无重复折纸书签抽签器
    - Fisher-Yates 洗牌袋（sessionStorage 记忆，连续点击绝不重复）
@@ -9,141 +167,7 @@
     import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
   }
 
-  const STOPS = Object.freeze([
-    {
-      href: 'yunque.html',
-      tag: '实验室 · 互动山水',
-      tone: 'red',
-      title: '云阙 · 指尖金山水',
-      desc: '移步看群山，指尖拨起金色云浪。任选曦光、绛霞或月白，收一幅高清长卷。'
-    },
-    {
-      href: 'pond.html',
-      tag: '实验室 · 互动水墨',
-      tone: 'green',
-      title: '一池游鱼',
-      desc: '撒一把鱼食，等鱼从荷叶底下游来。挑一季风景，给画笺盖上自己的印。'
-    },
-    {
-      href: 'office-survivor.html',
-      tag: '一起玩 · 办公室肉鸽',
-      tone: 'green',
-      title: '撑到周五 18:00',
-      desc: '三赛道工位防线肉鸽。善用带薪如厕、冰美式与抛物线甩锅，从专员一路晋升总监熬过周五老板查岗。'
-    },
-    {
-      href: 'ink-field.html',
-      tag: '实验室 · 3D 机械声学',
-      tone: 'red',
-      title: '浑天 · 精密天文机芯',
-      desc: '30+ 枚真渐开线啮合黄铜齿轮、外露飞行陀飞轮、二十四节气浑天仪与工程爆炸拆解视图，配四声部生成式室内乐。'
-    },
-    {
-      href: 'agent-memory.html',
-      tag: '实验室 · 深度长读',
-      tone: 'red',
-      title: 'Agent Memory 体系与原理',
-      desc: '上下完结篇与 42 张本地高清手绘图解：从认知科学四类记忆到智能体三条数据流与五大工程实现。'
-    },
-    {
-      href: 'ai-death-stranding.html',
-      tag: '实验室 · 年度随笔',
-      tone: 'red',
-      title: '或许正身处死亡搁浅 · AI 使用史',
-      desc: '收录 2025–2026 年度 AI 工具演进与“机甲驾驶员”长引文，在算力狂飙年代保留一点清醒与手作温度。'
-    },
-    {
-      href: 'resume-studio.html',
-      tag: '实验室 · 开源工具',
-      tone: 'green',
-      title: 'resume-studio 简历工程工作台',
-      desc: '从 YAML 事实母版到一页面试防卫卡，翻看五国简历样张。'
-    },
-    {
-      href: 'job-radar.html',
-      tag: '实验室 · 开源 Skill',
-      tone: 'green',
-      title: 'job-radar 求职机会雷达',
-      desc: '从简历解构、意愿×胜率四象限建模到 15+ 官网只读 ATS 增量巡检，MIT 开源的零依赖求职工程流。'
-    },
-    {
-      href: 'ludo.html',
-      tag: '一起玩 · 2–4 人联机',
-      tone: 'red',
-      title: '飞行棋',
-      desc: '发个 4 位数字口令就能跨手机与电脑开局：掷骰起飞、踩人回巢、叠机护航，无需注册账号。'
-    },
-    {
-      href: 'gomoku.html',
-      tag: '一起玩 · 联机 / 人机',
-      tone: 'red',
-      title: '五子棋',
-      desc: '15 路棋盘落子如飞。既能建房和朋友远程对弈，也能跟会堵活四的本机 AI 单挑一盘。'
-    },
-    {
-      href: 'twenty-four.html',
-      tag: '一起玩 · 算术合牌',
-      tone: 'green',
-      title: '24 点',
-      desc: '每次挑两张数字牌四则合并，直到最后一张恰好等于 24。支持纯整数初版与含分数进阶版随时切换。'
-    },
-    {
-      href: 'reflex.html',
-      tag: '一起玩 · 毫秒反应',
-      tone: 'neutral',
-      title: '眼明手快',
-      desc: '等纸面变朱红的一瞬立即点下，测出你的毫秒级神经反应速度，还附带趣味年龄段参照。'
-    },
-    {
-      href: 'zishen.html',
-      tag: '实验室 · 传统文化',
-      tone: 'red',
-      title: '紫神 · 天纪全息命理工作台',
-      desc: '紫微斗数十二宫排盘、真太阳时经度校准与六十四卦合参工作台，仅供传统文化研习娱乐。'
-    },
-    {
-      href: 'axioms.html',
-      tag: '实验室 · 决策方法论',
-      tone: 'red',
-      title: '鸭哥 43 条决策公理全集',
-      desc: '13.8 万字无删节汇编，配 5 根底层骨架导览、全文检索与 130 处页内公理互跳。'
-    },
-    {
-      href: 'antigravity.html',
-      tag: '实验室 · 社区观察',
-      tone: 'red',
-      title: 'Google Antigravity 30 天观察',
-      desc: '跨 10 大海外社区与小红书 60 条一线实测笔记：多智能体集群、Gemini 4 矩阵与真实避坑记录。'
-    },
-    {
-      href: 'india.html',
-      tag: '实验室 · 社会观察',
-      tone: 'red',
-      title: '印度社会观察',
-      desc: '越过刻板印象，从普通人的日常声音看当代印度社会切面，附 24 页排版 PDF 下载。'
-    },
-    {
-      href: 'procurement.html',
-      tag: '实验室 · 行业看板',
-      tone: 'green',
-      title: '采购机会看板',
-      desc: '聚焦国内头部企业采购与供应链机会，用意愿与匹配度双轴做结构化横向比较。'
-    },
-    {
-      href: 'talk.html',
-      tag: '来信 · 私密信箱',
-      tone: 'green',
-      title: '桌边来信',
-      desc: '折信、盖朱砂印、纸飞机直达站长飞书的私密信箱。路过或久坐，都可以留一句话。'
-    },
-    {
-      href: 'booe.html',
-      tag: '实验室 · 营造编年',
-      tone: 'green',
-      title: '数字基地 · 建造日志',
-      desc: '记录从 2026 年夏末一张空白网页开始，每一次视觉打磨、小游戏上架与踩坑重构的脚印。'
-    }
-  ]);
+  const STOPS = booeTourStops;
 
   const DECK_KEY = 'booe:tour-deck-v2';
   const SOUND_KEY = 'booe:paper-sound';

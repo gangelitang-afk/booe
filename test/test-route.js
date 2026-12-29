@@ -1,4 +1,4 @@
-// The dual-mode home replaced the old touch redirect to m.html.
+// V2 opens the gallery by default and forwards legacy mode links to the courtyard.
 const assert = require('node:assert/strict');
 require('./browser.cjs')(async (open) => {
   for (const [width, height, touch] of [
@@ -8,13 +8,17 @@ require('./browser.cjs')(async (open) => {
     const page = await open(width, height, touch);
     await page.goto('/index.html');
     assert.equal(new URL(page.url()).pathname, '/index.html');
+    assert(await page.locator('.hero').isVisible());
+    await page.goto('/courtyard.html');
     assert.equal(await page.locator('html').getAttribute('data-view-mode'), 'paper');
     assert(await page.locator('#paper-world-shell').isVisible());
     await page.locator('#paper-world-shell [data-set-mode=editorial]').click();
-    await page.reload();
+    await page.waitForSelector('#editorial-shell');
+    await page.goto('/courtyard.html');
     assert(await page.locator('#editorial-shell').isVisible());
     assert(await page.locator('#editorial-shell a[href="yunque.html"]').isVisible());
     await page.goto('/index.html?mode=paper');
+    await page.waitForURL('**/courtyard.html?mode=paper');
     assert(await page.locator('#paper-world-shell').isVisible());
     await page.goto('/play.html');
     assert.equal(new URL(page.url()).pathname, '/play.html');

@@ -14,31 +14,36 @@
     }
   }
 
+  /* catalog:pages */
   const pages = Object.freeze({
+    "pond": "一池游鱼",
+    "axioms": "43 条决策公理",
+    "ink-field": "浑天 · 精密天文机芯",
+    "lantern": "七盏灯",
+    "office-survivor": "撑到周五 18:00",
+    "agent-memory": "Agent Memory 体系与原理",
+    "job-radar": "job-radar 求职雷达",
+    "resume-studio": "resume-studio 简历工程工作台",
+    "india": "印度社会观察",
+    "gomoku": "五子棋",
+    "yunque": "云阙 · 指尖金山水",
+    "ai-death-stranding": "AI 使用史 · 死亡搁浅",
+    "antigravity": "Antigravity 观察",
+    "procurement": "采购机会看板",
+    "zishen": "紫神 · 天纪命理",
+    "hermes": "Hermes Agent",
+    "reddit": "Reddit 每日情报",
+    "twenty-four": "24 点",
+    "reflex": "眼明手快",
+    "ludo": "飞行棋",
     "gate": "认识止一",
     "about": "认识止一",
     "lab": "实验室",
     "play": "一起玩",
     "talk": "来信",
-    "booe": "建造日志",
-    "india": "印度社会观察",
-    "antigravity": "Antigravity 观察",
-    "axioms": "43 条决策公理",
-    "procurement": "采购机会看板",
-    "ludo": "飞行棋",
-    "gomoku": "五子棋",
-    "twenty-four": "24 点",
-    "reflex": "眼明手快",
-    "office-survivor": "撑到周五 18:00",
-    "yunque": "云阙 · 指尖金山水",
-    "pond": "一池游鱼",
-    "ink-field": "浑天 · 精密天文机芯",
-    "resume-studio": "resume-studio 简历工程工作台",
-    "job-radar": "job-radar 求职雷达",
-    "zishen": "紫神 · 天纪命理",
-    "agent-memory": "Agent Memory 体系与原理",
-    "ai-death-stranding": "AI 使用史 · 死亡搁浅"
+    "booe": "建造日志"
   });
+  /* /catalog:pages */
   const currentPage = location.pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, '');
   const isKnownPage = (page) => Object.hasOwn(pages, page);
   const resume = document.getElementById('resume-browsing');

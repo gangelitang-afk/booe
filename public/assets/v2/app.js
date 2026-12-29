@@ -43,26 +43,20 @@ function setCaption(el,w){
  el.append(end)
 }
 function change(step){
- featuredIndex=(featuredIndex+step+4)%4
+ featuredIndex=(featuredIndex+step+featured.length)%featured.length
  const w=featured[featuredIndex],img=$('#still')
  img.className=w.id;img.src=w.image;img.alt=w.title+' · '+w.meta
  $('h1').textContent=w.title;$('h1').className=w.title.length>5?'long':''
- $('#medium').textContent=w.category;const subtitle=$('#subtitle')
- subtitle.textContent=w.sub
- if(w.breakAfter){
-   const end=document.createElement('span')
-   const split=w.sub.indexOf(w.breakAfter)+w.breakAfter.length
-   end.textContent=w.sub.slice(split)
-   subtitle.textContent=w.sub.slice(0,split)
-   subtitle.append(end)
- }
+ $('#medium').textContent=w.category
+ setCaption($('#subtitle'),w)
  $('#enter').href=w.link
  $('#enter').innerHTML=['','进入作品','阅读长文','查看工具','开始游戏'][w.type]+icon('arrow')
- $('.counter b').textContent='0'+(featuredIndex+1)
- $('.meter').style.setProperty('--progress',(featuredIndex+1)*25+'%')
+ $('.counter b').textContent=String(featuredIndex+1).padStart(2,'0')
+ $('.meter').style.setProperty('--progress',(featuredIndex+1)*100/featured.length+'%')
  mark()
 }
 if(home){
+if($('#total'))$('#total').textContent=String(featured.length).padStart(2,'0')
 $('#next').onclick=()=>change(1);$('#prev').onclick=()=>change(-1)
 $('#save').onclick=()=>toggle(featured[featuredIndex])
 }
@@ -81,7 +75,7 @@ if($('#cards'))$('.filters').innerHTML=categories.map((c,i)=>'<button data-filte
 function render(){
  if(!$("#cards"))return
  const matches=works.filter(w=>(!filter||w.type==filter)&&(!savedOnly||ids.includes(w.id)))
- const shown=matches.slice(0,catalog||expanded||list||filter||savedOnly?100:8)
+ const shown=matches.slice(0,catalog||expanded||list||filter||savedOnly?matches.length:8)
  $('.library sup').textContent=matches.length
  all('[data-filter]').forEach((e,i)=>press(e,filter===i))
  press($('#list'),list);press($('#grid'),!list);press($('#saved'),savedOnly)
@@ -100,9 +94,12 @@ if($('#cards')){
 $('#more').onclick=()=>{expanded=!expanded;render();if(!expanded)$('#works').scrollIntoView()}
 $('#list').onclick=()=>{list=true;render()};$('#grid').onclick=()=>{list=false;render()};$('#saved').onclick=()=>{savedOnly=!savedOnly;render()}
 }
-if(home)$('#dates').innerHTML=log.slice(0,3).map(([date,line,id])=>
- '<a href="'+id+'.html"><time>2026.'+date+'</time><span>'+line+'</span>'+icon('right')+'</a>'
-).join('')
+function renderUpdates(items){
+ return items.slice(0,3).map(([date,line,id])=>
+ '<a href="'+id+'.html"><time datetime="'+date+'">'+date.replaceAll('-','.')+'</time><span>'+line+'</span>'+icon('right')+'</a>'
+ ).join('')
+}
+if(home)$('#dates').innerHTML=renderUpdates(log)
 const panel=$('#panel')
 function show(cls,html,label){
  panel.className=cls;panel.innerHTML=escBtn+html;panel.setAttribute('aria-label',label)

@@ -1,0 +1,516 @@
+{
+  "categories": [
+    "全部",
+    "交互艺术",
+    "长读",
+    "工具",
+    "游戏"
+  ],
+  "sections": [
+    {
+      "id": "index",
+      "title": "首页",
+      "inRandomTour": false,
+      "inResumeBrowsing": false
+    },
+    {
+      "id": "gate",
+      "title": "认识止一",
+      "inRandomTour": false,
+      "inResumeBrowsing": true
+    },
+    {
+      "id": "about",
+      "title": "认识止一",
+      "inRandomTour": false,
+      "inResumeBrowsing": true
+    },
+    {
+      "id": "lab",
+      "title": "实验室",
+      "inRandomTour": false,
+      "inResumeBrowsing": true
+    },
+    {
+      "id": "play",
+      "title": "一起玩",
+      "inRandomTour": false,
+      "inResumeBrowsing": true
+    },
+    {
+      "id": "talk",
+      "title": "来信",
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "tour": {
+        "tag": "来信 · 私密信箱",
+        "tone": "green",
+        "title": "桌边来信",
+        "desc": "折信、盖朱砂印、纸飞机直达站长飞书的私密信箱。路过或久坐，都可以留一句话。"
+      }
+    },
+    {
+      "id": "booe",
+      "title": "建造日志",
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "tour": {
+        "tag": "实验室 · 营造编年",
+        "tone": "green",
+        "title": "数字基地 · 建造日志",
+        "desc": "记录从 2026 年夏末一张空白网页开始，每一次视觉打磨、小游戏上架与踩坑重构的脚印。"
+      }
+    }
+  ],
+  "works": [
+    {
+      "id": "pond",
+      "title": "一池游鱼",
+      "type": 1,
+      "meta": "水墨互动",
+      "sub": "轻点水面投食，牵着鱼群游一程，落一方自己的印。",
+      "image": "assets/v2/media/pond.webp",
+      "note": "春桃、夏荷、秋枫、冬雪。鱼群追随指尖移动，停在喜欢的一刻，就能把画笺带走。",
+      "related": "yunque",
+      "credit": null,
+      "publishedAt": "2026-12-26",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 互动水墨",
+        "tone": "green",
+        "desc": "撒一把鱼食，等鱼从荷叶底下游来。挑一季风景，给画笺盖上自己的印。"
+      }
+    },
+    {
+      "id": "axioms",
+      "title": "43 条决策公理",
+      "type": 2,
+      "meta": "鸭哥 · 14 万字",
+      "sub": "从管理 AI 到管理自己，给日常判断找一把标尺。",
+      "image": "assets/v2/media/axioms.svg",
+      "note": "将一段合作中反复说过的话写成文档，下次就有了共同的起点。沿着这个例子，可以从第五条公理进入这部汇编。",
+      "related": "agent-memory",
+      "credit": "收录汇编 · 原作 鸭哥（grapeot / yage.ai）",
+      "publishedAt": "2026-11-27",
+      "featuredRank": 2,
+      "breakAfter": "自己，",
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 决策方法论",
+        "tone": "red",
+        "title": "鸭哥 43 条决策公理全集",
+        "desc": "13.8 万字无删节汇编，配 5 根底层骨架导览、全文检索与 130 处页内公理互跳。"
+      }
+    },
+    {
+      "id": "ink-field",
+      "title": "浑天",
+      "type": 1,
+      "meta": "精密天文机芯",
+      "sub": "在蓝宝石玻璃罩下，看齿轮如何驱动日月星辰。",
+      "image": "assets/v2/media/clock.webp",
+      "note": "把视线从飞行陀飞轮移到天球。放大轮系，观察每一对齿的啮合，再退远去看二十四节气与二十八宿。",
+      "related": "pond",
+      "credit": null,
+      "publishedAt": "2026-12-12",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 3D 机械声学",
+        "tone": "red",
+        "title": "浑天 · 精密天文机芯",
+        "desc": "30+ 枚真渐开线啮合黄铜齿轮、外露飞行陀飞轮、二十四节气浑天仪与工程爆炸拆解视图，配四声部生成式室内乐。"
+      },
+      "resumeTitle": "浑天 · 精密天文机芯"
+    },
+    {
+      "id": "lantern",
+      "title": "七盏灯",
+      "type": 4,
+      "meta": "原创 · 人机 · 联机",
+      "sub": "七盏灯，七张签。你敢把 7 留到最后吗？",
+      "image": "assets/v2/media/lantern.svg",
+      "note": "每轮各封一签，大的得灯，唯独 1 能赢 7。同签时灯分滚入下一轮。",
+      "related": "gomoku",
+      "credit": null,
+      "publishedAt": "2026-12-28",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "playRank": 1
+    },
+    {
+      "id": "office-survivor",
+      "title": "撑到周五 18:00",
+      "type": 4,
+      "meta": "职场肉鸽 · 本周工单",
+      "sub": "群消息、加急单、返工大表。今晚能准点下班吗？",
+      "image": "assets/v2/media/friday.svg",
+      "note": "早上九点，三条赛道同时来活。左右切换，躲过老板查岗。冰美式续命，“非我负责”挡刀，带薪如厕留到最忙的时候。",
+      "related": "reflex",
+      "credit": null,
+      "publishedAt": "2026-12-13",
+      "featuredRank": 4,
+      "breakAfter": "大表。",
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "一起玩 · 办公室肉鸽",
+        "tone": "green",
+        "desc": "三赛道工位防线肉鸽。善用带薪如厕、冰美式与抛物线甩锅，从专员一路晋升总监熬过周五老板查岗。"
+      },
+      "playRank": 2
+    },
+    {
+      "id": "agent-memory",
+      "title": "Agent Memory 体系与原理",
+      "type": 2,
+      "meta": "Maki · 上下合集",
+      "sub": "从认知科学到工程实践，AI 如何拥有记忆？",
+      "image": "assets/v2/media/memory.svg",
+      "note": "上篇从记忆的定义和分类出发，下篇进入工程实现。读图时可以带着一个问题：哪些信息需要留到下一次对话？",
+      "related": "job-radar",
+      "credit": "收录 · 原作 Maki（@pinkman1893）",
+      "publishedAt": "2026-12-13",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 深度长读",
+        "tone": "red",
+        "desc": "上下完结篇与 42 张本地高清手绘图解：从认知科学四类记忆到智能体三条数据流与五大工程实现。"
+      }
+    },
+    {
+      "id": "job-radar",
+      "title": "job-radar",
+      "type": 3,
+      "meta": "开源 · Agent Skill",
+      "sub": "从一份简历出发，让 AI 持续追踪适合你的岗位。",
+      "image": "assets/v2/media/radar.svg",
+      "note": "拆解履历，把求职意愿和胜率摆进四象限，再按目标公司逐一检查官网职位变化。支持 Agent Skill 和零依赖 Python CLI。",
+      "related": "resume-studio",
+      "credit": null,
+      "publishedAt": "2026-11-30",
+      "featuredRank": 3,
+      "breakAfter": "出发，",
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 开源 Skill",
+        "tone": "green",
+        "title": "job-radar 求职机会雷达",
+        "desc": "从简历解构、意愿×胜率四象限建模到 15+ 官网只读 ATS 增量巡检，MIT 开源的零依赖求职工程流。"
+      },
+      "resumeTitle": "job-radar 求职雷达"
+    },
+    {
+      "id": "resume-studio",
+      "title": "resume-studio",
+      "type": 3,
+      "meta": "开源 · 简历工程工作台",
+      "sub": "一份事实母版，五种简历版式，外加一页面试防卫卡。",
+      "image": "assets/v2/media/resume-studio.svg",
+      "note": "按岗位挑选证据，核对 PDF 的阅读顺序，再用防卫卡演练简历里每个数字的来历。含五国虚构样张和本地 Python 命令。",
+      "related": "job-radar",
+      "credit": null,
+      "publishedAt": "2026-12-29",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 开源工具",
+        "tone": "green",
+        "title": "resume-studio 简历工程工作台",
+        "desc": "从 YAML 事实母版到一页面试防卫卡，翻看五国简历样张。"
+      },
+      "resumeTitle": "resume-studio 简历工程工作台",
+      "staticTitle": "resume-studio · 简历工程工作台"
+    },
+    {
+      "id": "india",
+      "title": "印度社会观察",
+      "type": 2,
+      "meta": "社会田野 · 24 页",
+      "sub": "从普通人的讨论出发，理解生活、经济与年轻一代。",
+      "image": "assets/v2/media/india.webp",
+      "note": "一份从讨论中整理出的社会切片。读到关于青年人、就业与国家抱负的判断时，也请一起看文末的来源与样本边界。",
+      "related": "antigravity",
+      "credit": null,
+      "publishedAt": "2026-11-05",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 社会观察",
+        "tone": "red",
+        "desc": "越过刻板印象，从普通人的日常声音看当代印度社会切面，附 24 页排版 PDF 下载。"
+      }
+    },
+    {
+      "id": "gomoku",
+      "title": "五子棋",
+      "type": 4,
+      "meta": "同屏 · 人机 · 联机",
+      "sub": "发房间号给朋友，一黑一白，看谁先连成五子。",
+      "image": "assets/v2/media/gomoku.svg",
+      "note": "两个人，轮流落子。约朋友开一局，把房间号发给对方。",
+      "related": "ludo",
+      "credit": null,
+      "publishedAt": "2026-11-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "一起玩 · 联机 / 人机",
+        "tone": "red",
+        "desc": "15 路棋盘落子如飞。既能建房和朋友远程对弈，也能跟会堵活四的本机 AI 单挑一盘。"
+      },
+      "playRank": 5
+    },
+    {
+      "id": "yunque",
+      "title": "云阙",
+      "type": 1,
+      "meta": "WebGL 2 · 4K",
+      "sub": "拖动群山，轻点云海，留下一幅自己的金色山水。",
+      "image": "assets/v2/media/yunque-gallery.webp",
+      "note": "轻点楼阁，逐层点亮灯火，惊起白鹭。停在曦光、绛霞或月白之间，给画卷落印，导出 4K 壁纸。",
+      "related": "pond",
+      "credit": null,
+      "publishedAt": "2026-12-27",
+      "featuredRank": 1,
+      "breakAfter": "云海，",
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 互动山水",
+        "tone": "red",
+        "title": "云阙 · 指尖金山水",
+        "desc": "移步看群山，指尖拨起金色云浪。任选曦光、绛霞或月白，收一幅高清长卷。"
+      },
+      "resumeTitle": "云阙 · 指尖金山水",
+      "alt": "青绿群山、云海与楼阁，金色日光落在起伏的山脊上"
+    },
+    {
+      "id": "ai-death-stranding",
+      "title": "或许正身处死亡搁浅",
+      "type": 2,
+      "meta": "sallyn · AI 使用史",
+      "sub": "从 2025 到 2026，一个人和 AI 相处的经历。",
+      "image": "assets/v2/media/history.svg",
+      "note": "从亲身体验回看一年里的工具变迁。原帖、追更和社区讨论一起保留，方便对照时间与语境。",
+      "related": "agent-memory",
+      "credit": "收录 · 原作 sallyn（LINUX DO）",
+      "publishedAt": "2026-12-13",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 年度随笔",
+        "tone": "red",
+        "title": "或许正身处死亡搁浅 · AI 使用史",
+        "desc": "收录 2025–2026 年度 AI 工具演进与“机甲驾驶员”长引文，在算力狂飙年代保留一点清醒与手作温度。"
+      },
+      "resumeTitle": "AI 使用史 · 死亡搁浅"
+    },
+    {
+      "id": "antigravity",
+      "title": "Google Antigravity 30 天观察",
+      "type": 2,
+      "meta": "产品观察",
+      "sub": "从海外社区和小红书的讨论里看产品变化。",
+      "image": "assets/v2/media/antigravity.webp",
+      "note": "产品的承诺与日常体验之间有多远？从模型、配额到实际使用边界，回看这三十天。",
+      "related": "hermes",
+      "credit": null,
+      "publishedAt": "2026-11-26",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 社区观察",
+        "tone": "red",
+        "desc": "跨 10 大海外社区与小红书 60 条一线实测笔记：多智能体集群、Gemini 4 矩阵与真实避坑记录。"
+      },
+      "resumeTitle": "Antigravity 观察"
+    },
+    {
+      "id": "procurement",
+      "title": "采购机会看板",
+      "type": 3,
+      "meta": "数据看板",
+      "sub": "按岗位方向、公司分布和双指标比较采购与供应链机会。",
+      "image": "assets/v2/media/procurement.svg",
+      "note": "先选择关心的岗位，再看哪些公司和方向值得进一步研究。快照只反映采集时的情况。",
+      "related": "job-radar",
+      "credit": null,
+      "publishedAt": "2026-11-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 行业看板",
+        "tone": "green",
+        "desc": "聚焦国内头部企业采购与供应链机会，用意愿与匹配度双轴做结构化横向比较。"
+      }
+    },
+    {
+      "id": "zishen",
+      "title": "紫神",
+      "type": 3,
+      "meta": "命理工作台",
+      "sub": "从《天纪》出发，在十二宫中查看紫微斗数排盘。",
+      "image": "assets/v2/media/zishen.svg",
+      "note": "十二宫是阅读的坐标。先看全盘，再进入单宫细读。仅供文化兴趣与娱乐。",
+      "related": "ink-field",
+      "credit": null,
+      "publishedAt": "2026-11-30",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "实验室 · 传统文化",
+        "tone": "red",
+        "title": "紫神 · 天纪全息命理工作台",
+        "desc": "紫微斗数十二宫排盘、真太阳时经度校准与六十四卦合参工作台，仅供传统文化研习娱乐。"
+      },
+      "resumeTitle": "紫神 · 天纪命理"
+    },
+    {
+      "id": "hermes",
+      "title": "Hermes Agent",
+      "type": 3,
+      "meta": "使用快照",
+      "sub": "用模型分布与会话统计回看 AI 助手的使用情况。",
+      "image": "assets/v2/media/hermes.svg",
+      "note": "这是一个使用记录档案。数据以原页标注的更新时间为准。",
+      "related": "reddit",
+      "credit": null,
+      "publishedAt": "2026-08-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false
+    },
+    {
+      "id": "reddit",
+      "title": "Reddit 每日情报",
+      "type": 3,
+      "meta": "情报档案",
+      "sub": "按时间浏览收录的社区情报摘要。",
+      "image": "assets/v2/media/reddit.svg",
+      "note": "按归档日期回溯讨论焦点。这里保留的是快照，未连接实时信息流。",
+      "related": "antigravity",
+      "credit": null,
+      "publishedAt": "2026-08-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false
+    },
+    {
+      "id": "twenty-four",
+      "title": "24 点",
+      "type": 4,
+      "meta": "算术 · 五题战书",
+      "sub": "四张牌，用加减乘除凑出 24。",
+      "image": "assets/v2/media/twenty.svg",
+      "note": "先从整除模式开始，逐次选牌合并。也可以选进阶版，发出五题竞速战书。",
+      "related": "reflex",
+      "credit": null,
+      "publishedAt": "2026-11-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "一起玩 · 算术合牌",
+        "tone": "green",
+        "desc": "每次挑两张数字牌四则合并，直到最后一张恰好等于 24。支持纯整数初版与含分数进阶版随时切换。"
+      },
+      "playRank": 3,
+      "playMeta": "练习 · 五题战书"
+    },
+    {
+      "id": "reflex",
+      "title": "眼明手快",
+      "type": 4,
+      "meta": "同屏 · 五轮战书",
+      "sub": "趁手比脑子更快，来一局反应力挑战。",
+      "image": "assets/v2/media/reflex.svg",
+      "note": "面对面同屏抢点，或发一封五轮中位数战书。",
+      "related": "twenty-four",
+      "credit": null,
+      "publishedAt": "2026-11-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "一起玩 · 毫秒反应",
+        "tone": "neutral",
+        "desc": "等纸面变朱红的一瞬立即点下，测出你的毫秒级神经反应速度，还附带趣味年龄段参照。"
+      },
+      "playRank": 4,
+      "playMeta": "单人 · 同屏 · 战书"
+    },
+    {
+      "id": "ludo",
+      "title": "飞行棋",
+      "type": 4,
+      "meta": "单人 · 2–4 人联机",
+      "sub": "掷一颗骰子，叫上朋友一起起飞。",
+      "image": "assets/v2/media/ludo.svg",
+      "note": "开好房间，把房间号发到群里，等好友入座。",
+      "related": "gomoku",
+      "credit": null,
+      "publishedAt": "2026-11-22",
+      "featuredRank": null,
+      "inRandomTour": true,
+      "inResumeBrowsing": true,
+      "offlineReady": false,
+      "tour": {
+        "tag": "一起玩 · 2–4 人联机",
+        "tone": "red",
+        "desc": "发个 6 位数字口令就能跨手机与电脑开局：掷骰起飞、踩人回巢、叠机护航。"
+      },
+      "playRank": 6
+    },
+    {
+      "id": "courtyard",
+      "title": "剪纸庭院",
+      "type": 1,
+      "meta": "旧版首页 · 2026",
+      "sub": "走进曾经的首页，看看一张书桌怎样长成一座庭院。",
+      "image": "assets/v2/media/court.webp",
+      "note": "这座纸雕庭院曾经是数字基地的门厅。沿着旧路牌再走一次，听听庭院里的毛毡钢琴。",
+      "related": "ink-field",
+      "credit": null,
+      "publishedAt": "2026-12-19",
+      "featuredRank": null,
+      "inRandomTour": false,
+      "inResumeBrowsing": false,
+      "offlineReady": false
+    }
+  ]
+}

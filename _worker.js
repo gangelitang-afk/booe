@@ -17,7 +17,11 @@ export default {
     const url = new URL(request.url);
 
     // ---- 留言板 / 私密来信 API ----
+    if (url.pathname === '/api/guestbook/retry-notify') return notificationAdmin(request, env, true);
     if (url.pathname === '/api/guestbook') {
+      if (request.method === 'GET' && url.searchParams.get('status') === 'pending_notify') {
+        return notificationAdmin(request, env, false);
+      }
       return handleGuestbook(request, env, ctx);
     }
 
@@ -148,6 +152,8 @@ async function signFeishuWebhook(timestamp, secret) {
   return btoa(binary);
 }
 
+class DeliveryError extends Error {}
+
 async function sendFeishuWebhook(env, card) {
   const webhookUrl = String(env.FEISHU_WEBHOOK_URL || '').trim();
   if (!webhookUrl) return false;
@@ -166,12 +172,13 @@ async function sendFeishuWebhook(env, card) {
 
   const res = await fetch(webhookUrl, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || (typeof data.code === 'number' && data.code !== 0) || (typeof data.StatusCode === 'number' && data.StatusCode !== 0)) {
-    throw new Error(`Feishu webhook failed: status=${res.status} body=${JSON.stringify(data)}`);
+  if (!res.ok || (data?.code ?? data?.StatusCode) !== 0 || (data?.StatusCode ?? 0) !== 0) {
+    throw new DeliveryError('webhook_rejected');
   }
   return true;
 }
@@ -188,18 +195,20 @@ async function sendFeishuAppMessage(env, card) {
 
   const tokenRes = await fetch('https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal', {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({ app_id: appId, app_secret: appSecret }),
   });
   const tokenData = await tokenRes.json().catch(() => ({}));
-  if (!tokenRes.ok || tokenData.code !== 0 || !tokenData.tenant_access_token) {
-    throw new Error(`Feishu token failed: status=${tokenRes.status} body=${JSON.stringify(tokenData)}`);
+  if (!tokenRes.ok || tokenData?.code !== 0 || !tokenData.tenant_access_token) {
+    throw new DeliveryError('token_rejected');
   }
 
   const msgRes = await fetch(
     `https://open.feishu.cn/open-apis/im/v1/messages?receive_id_type=${receiveIdType}`,
     {
       method: 'POST',
+      signal: AbortSignal.timeout(8000),
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         Authorization: `Bearer ${tokenData.tenant_access_token}`,
@@ -212,28 +221,78 @@ async function sendFeishuAppMessage(env, card) {
     }
   );
   const msgData = await msgRes.json().catch(() => ({}));
-  if (!msgRes.ok || msgData.code !== 0) {
-    throw new Error(`Feishu IM send failed: status=${msgRes.status} body=${JSON.stringify(msgData)}`);
+  if (!msgRes.ok || msgData?.code !== 0) {
+    throw new DeliveryError('im_rejected');
   }
   return true;
 }
 
+// Pending rows survive a lost waitUntil. A single conditional write claims each
+// attempt, including retries after a Worker stopped before recording the result.
+const retryable = `(notify_status IN ('pending','failed','unconfigured')
+  OR (notify_status = 'sending' AND notify_updated_at < ?))`;
+const staleBefore = () => new Date(Date.now() - 5 * 60_000).toISOString();
+const missingColumns = err => /(?:no such column: (?:messages\.)?|has no column named )notify_/i.test(err?.message || '');
+const configured = value => Boolean(String(value || '').trim());
+
 async function notifyFeishu(env, record) {
+  const card = buildFeishuLetterCard(record);
+  return configured(env.FEISHU_WEBHOOK_URL)
+    ? sendFeishuWebhook(env, card)
+    : sendFeishuAppMessage(env, card);
+}
+
+async function deliver(env, id, initial) {
+  const enabled = configured(env.FEISHU_WEBHOOK_URL) ||
+    (configured(env.FEISHU_APP_ID) && configured(env.FEISHU_APP_SECRET) &&
+      (configured(env.FEISHU_CHAT_ID) || configured(env.FEISHU_OPEN_ID)));
+  const claimedAt = new Date().toISOString();
+  // Only a new pending letter may be claimed by the initial background job.
+  const condition = initial ? "notify_status = 'pending'" : retryable;
+  const params = [enabled ? 'sending' : 'unconfigured', enabled ? 1 : 0, claimedAt, id];
+  if (!initial) params.push(staleBefore());
+  const row = await env.DB.prepare(`UPDATE messages SET notify_status = ?,
+    notify_attempts = notify_attempts + ?, notify_updated_at = ?, notify_last_error = NULL
+    WHERE id = ? AND ${condition}
+    RETURNING id, name, content, created_at, notify_attempts`).bind(...params).first();
+  if (!row) return 'skipped';
+  if (!enabled) return 'unconfigured';
+
+  let status = 'sent', error = null;
   try {
-    const card = buildFeishuLetterCard(record);
-    if (String(env.FEISHU_WEBHOOK_URL || '').trim()) {
-      await sendFeishuWebhook(env, card);
-      return;
-    }
-    if (String(env.FEISHU_APP_ID || '').trim() && String(env.FEISHU_APP_SECRET || '').trim()) {
-      await sendFeishuAppMessage(env, card);
-    }
+    // The stored body already contains the reply address, if supplied.
+    await notifyFeishu(env, initial || row);
   } catch (err) {
-    console.error(JSON.stringify({
-      event: 'guestbook_feishu_notify_failed',
-      letterId: record.id,
-      error: err instanceof Error ? err.message : String(err),
-    }));
+    status = 'failed';
+    // Never persist response bodies, network URLs, tokens or letter text.
+    error = err instanceof DeliveryError ? err.message : 'network_or_timeout';
+  }
+  await env.DB.prepare(`UPDATE messages SET notify_status = ?, notify_last_error = ?, notify_updated_at = ?
+    WHERE id = ? AND notify_status = 'sending' AND notify_attempts = ?`)
+    .bind(status, error, new Date().toISOString(), id, row.notify_attempts).run();
+  return status;
+}
+
+async function notificationAdmin(request, env, retry) {
+  const reply = (body,status=200) => Response.json(body,{status,headers:JSON_NO_STORE});
+  if (!(await isOwnerAuthorized(request,env))) return reply({ok:false,error:'unauthorized'},401);
+  if (retry && request.method !== 'POST') return reply({ok:false,error:'method_not_allowed'},405);
+  try {
+    if (retry) {
+      const body = await request.json().catch(()=>null);
+      if (typeof body?.id !== 'string' || !body.id.trim() || body.id.length>128) {
+        return reply({ok:false,error:'invalid_id'},400);
+      }
+      const status = await deliver(env,body.id);
+      return reply({ok:status==='sent',status});
+    }
+    const { results } = await env.DB.prepare(`SELECT id, notify_status, notify_attempts,
+      notify_last_error, notify_updated_at, COUNT(*) OVER () AS total
+      FROM messages WHERE ${retryable} ORDER BY COALESCE(notify_updated_at,created_at),id LIMIT 50`)
+      .bind(staleBefore()).all();
+    return reply({ok:true,count:results[0]?.total ?? 0,messages:results.map(({total,...row})=>row)});
+  } catch (err) {
+    return reply({ok:false,error:missingColumns(err)?'migration_required':'storage_unavailable'},503);
   }
 }
 
@@ -316,12 +375,24 @@ async function handleGuestbook(request, env, ctx) {
     const created_at = new Date().toISOString();
     const storedContent = contact ? `${content}\n\n【回信方式】${contact}` : content;
 
-    await env.DB.prepare(
-      'INSERT INTO messages (id, name, content, created_at, ip) VALUES (?, ?, ?, ?, ?)'
-    ).bind(id, name, storedContent, created_at, ip).run();
+    const values = [id, name, storedContent, created_at, ip];
+    let tracked = true;
+    try {
+      await env.DB.prepare(
+        "INSERT INTO messages (id, name, content, created_at, ip, notify_status, notify_updated_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)"
+      ).bind(...values, created_at).run();
+    } catch (err) {
+      if (!missingColumns(err)) throw err;
+      tracked = false;
+      await env.DB.prepare(
+        'INSERT INTO messages (id, name, content, created_at, ip) VALUES (?, ?, ?, ?, ?)'
+      ).bind(...values).run();
+    }
 
     // 异步推送飞书通知（不阻塞访客提交，也不因推送波动丢失数据）
-    const notifyPromise = notifyFeishu(env, { id, name, contact, content, created_at });
+    const letter = { id, name, contact, content, created_at };
+    const notifyPromise = (tracked ? deliver(env, id, letter) : notifyFeishu(env, letter))
+      .catch(() => console.warn('guestbook_notification_unavailable'));
     if (ctx && typeof ctx.waitUntil === 'function') {
       ctx.waitUntil(notifyPromise);
     } else {

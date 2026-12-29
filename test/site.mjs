@@ -2,16 +2,22 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { readdir, readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 import { preview } from './preview.mjs';
 
 const root = new URL('../public/', import.meta.url);
+execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/build-catalog.mjs',root)),'--check'],{stdio:'inherit'});
+const {works:entries,sections,categories}=JSON.parse(await readFile(new URL('../data/catalog.json',root),'utf8'));
+const updates=JSON.parse(await readFile(new URL('../data/updates.json',root),'utf8'));
+const featured=entries.filter(w=>w.featuredRank).sort((a,b)=>a.featuredRank-b.featuredRank);
 const files = (await readdir(root)).filter(f => f.endsWith('.html'));
-const readers = ['india','axioms','agent-memory','ai-death-stranding','antigravity','job-radar','resume-studio'];
+const readers = entries.filter(w=>w.type===2 || ['job-radar','resume-studio'].includes(w.id)).map(w=>w.id);
 const archives = ['procurement','hermes','reddit','m'];
-const hubs = ['index','lab','play','talk','gate','about','booe','404'];
-const games = ['lantern','office-survivor','twenty-four','reflex','gomoku','ludo'];
-const works = ['yunque','pond','ink-field','courtyard',...readers,'hermes','reddit','zishen','procurement',...games];
+const hubs = [...sections.map(w=>w.id),'404'];
+const games=entries.filter(w=>w.type===4).sort((a,b)=>(a.playRank??Infinity)-(b.playRank??Infinity)).map(w=>w.id);
+const works=entries.map(w=>w.id);
 const variants = ['index.html?skin=warm','index.html?skin=night','index.html?mode=paper',
   'index.html?mode=editorial','courtyard.html?mode=editorial'];
 const stylesAndPages = (await readdir(root,{recursive:true})).filter(f=>/\.(html|css)$/i.test(f));
@@ -38,23 +44,27 @@ async function checkHome(page, file) {
     await page.waitForSelector('html[data-skin='+value+'] #theme[aria-checked='+String(value==='night')+']');
     const box = await page.locator('h1').boundingBox();
     assert(box && box.y >= 0 && box.y+box.height <= page.viewportSize().height, 'headline outside viewport');
-    assert.equal(await page.locator('h1').textContent(), '云阙');
+    assert.equal(await page.locator('h1').textContent(), featured[0].title);
     assert(await page.locator('#still').evaluate(e=>e.naturalWidth>0));
     if (value === 'warm') assert.equal(await page.locator('.projection').evaluate(e=>getComputedStyle(e).borderLeftWidth),'6px');
   }
   await check(skin);
+  const latest=updates.map(u=>u.date).sort().reverse().slice(0,3);
+  assert.deepEqual(await page.locator('#dates time').allTextContents(),latest.map(d=>d.replaceAll('-','.')));
   await page.click('#theme');
   await check(other);
   await page.click('#theme');
   await check(skin);
-  for (const id of ['yunque','axioms','job-radar','office-survivor']) {
+  for (const [i,{id}] of featured.entries()) {
+    const progress=await page.locator('.meter').evaluate(el=>parseFloat(el.style.getPropertyValue('--progress')));
+    assert(Math.abs(progress-100*(i+1)/featured.length)<0.001);
     assert.equal(await page.getAttribute('#enter','href'),id+'.html');
     await page.click('#next');
   }
   await page.click('#save');
   await page.click('#saved');
   assert.equal(await page.locator('#cards a').count(),1);
-  assert.equal(await page.getAttribute('#cards a','href'),'yunque.html');
+  assert.equal(await page.getAttribute('#cards a','href'),featured[0].id+'.html');
   await page.click('#saved');
   await page.click('#save');
   await page.click('#cards [data-work=pond]');
@@ -73,12 +83,13 @@ async function checkLibrary(page, site) {
   const paths = await page.locator('.projects a').evaluateAll(els=>els.map(e=>e.getAttribute('href')));
   assert.deepEqual(paths.sort(), works.map(id=>id+'.html').sort());
   assert.equal(paths.length,site.experiments+site.games);
-  for (const [filter,count] of [[1,4],[2,5],[3,6],[4,6],[0,21]]) {
+  for (const filter of [...categories.keys()].reverse()) {
+    const count=entries.filter(w=>!filter || w.type===filter).length;
     await page.click('[data-filter="'+filter+'"]');
     assert.equal(await page.locator('.projects a').count(),count);
   }
   await page.click('#list');
-  assert.equal(await page.locator('.rows .card').count(),21);
+  assert.equal(await page.locator('.rows .card').count(),works.length);
   await page.click('#grid');
   await page.locator('#cards img').evaluateAll(els=>Promise.all(els.map(e=>{e.loading='eager';return e.decode()})));
 }
@@ -192,13 +203,16 @@ try {
   browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
   const {site}=await (await fetch(base+'/stats.json')).json();
   assert.equal(site.pages,files.filter(f=>!['404.html','m.html'].includes(f)).length);
-  assert.equal(site.pages,28);
-  assert.equal(site.games,6);
-  assert.equal(site.experiments,15);
-  assert.equal(site.commits,19);
-  assert.equal(site.site_updated_at,'2026-12-29');
-  const source=await readFile(new URL('index.html',root),'utf8');
-  for (const id of works) assert(source.includes('href="'+id+'.html"'), 'static link '+id);
+  assert.equal(site.pages,entries.length+sections.length);
+  assert.equal(site.games,games.length);
+  assert.equal(site.experiments,entries.filter(w=>w.type!==4).length);
+  assert.equal(site.site_updated_at,[...updates.map(u=>u.date),...entries.map(w=>w.publishedAt)].sort().at(-1));
+  for(const file of ['index.html','lab.html']) {
+    const source=await readFile(new URL(file,root),'utf8');
+    assert(source.includes('<sup>'+works.length+'</sup>'));
+    assert(source.includes('name="catalog-version" content="'+site.version+'"'));
+    for (const id of works) assert(source.includes('href="'+id+'.html"'), 'static link '+id);
+  }
   for (const width of [1440,390,561,320]) {
     const full = width===1440 || width===390;
     const ctx=await browser.newContext({baseURL:base,viewport:{width,height:width===1440?900:844},
@@ -241,6 +255,10 @@ try {
         }
         if(['index.html','play.html','lab.html','booe.html'].includes(file))
           assert(result.links.includes('/pond.html'),'missing pond link');
+        const entry=entries.find(w=>file===w.id+'.html');
+        if (entry?.inResumeBrowsing) {
+          assert.equal(await page.evaluate(()=>localStorage.getItem('booe:last-visited')),entry.id);
+        }
         if (file==='lantern.html') {
           assert.equal(await page.locator('#hand button').count(),7);
           assert.equal(await page.locator('#lamps span').count(),7);
@@ -251,6 +269,10 @@ try {
           await page.click('#hand button:first-child');
           await page.click('#seal');
           await page.waitForFunction(()=>document.querySelector('#round').textContent==='第 2 盏');
+        }
+        if (file==='courtyard.html?mode=editorial') {
+          const expected=[...entries,...sections].filter(w=>w.inRandomTour).map(w=>w.id+'.html');
+          assert.deepEqual(await page.evaluate(()=>booeTourStops.map(w=>w.href)),expected);
         }
         await geometry(page,file,width);
         if(await page.locator('#theme').count())await checkHeader(page);
